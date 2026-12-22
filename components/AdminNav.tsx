@@ -3,6 +3,7 @@
 import React from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
+import { isAdminNavLinkActive } from '@/lib/admin_nav';
 
 export default function AdminNav({ userRole }: { userRole: number }) {
   const pathname = usePathname();
@@ -13,6 +14,7 @@ export default function AdminNav({ userRole }: { userRole: number }) {
     { label: '📝 Content CMS', href: '/admin/content' },
     { label: '💳 KCLSU Reconcile', href: '/admin/reconcile' },
     { label: '🛡️ BMC Form Release', href: '/admin/bmc' },
+    { label: '📋 BMC Form Formatter', href: '/admin/bmc-formatter' },
     { label: '📦 Operations Export', href: '/admin/export' },
     { label: '📷 Pass Scanner', href: '/admin/scan' },
     { label: '⚡ System Status', href: '/status' },
@@ -29,10 +31,7 @@ export default function AdminNav({ userRole }: { userRole: number }) {
               Admin Portal
             </span>
             {links.map((link) => {
-              const isActive =
-                link.href === '/admin'
-                  ? pathname === '/admin'
-                  : pathname.startsWith(link.href);
+              const isActive = isAdminNavLinkActive(pathname, link.href);
               return (
                 <Link
                   key={link.href}

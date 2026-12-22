@@ -35,3 +35,7 @@ _Avoid_: Purchase list, membership sheet, buyers list
 **Safety Gate**:
 The compulsory duty-of-care verification step requiring emergency contacts and mobile phone numbers before a climbing pass unlocks.
 _Avoid_: Safety form, onboarding gate, profile check
+
+**BMC Form Formatter**:
+The committee-only tool that normalizes raw Google Form insurance responses (and optionally merges an existing BMC club portal export) into the 20-column CSV required by the BMC portal, without mutating the database.
+_Avoid_: BMC Form Release, BMC Insurance Portal

@@ -1,0 +1,6 @@
+Year,Club Ref,BMC Ref,Title,Forenames,Surname,Dob,Address 1,Address 2,Address 3,Town,County,Postcode,Email,Home Tel.,Mobile Tel.,Membership Title,Membership Type,Contact Type,Member Status
+2027,,C900001,,Alice,Mercer,2005-10-01,1 Example Road,,,London,,SW1A 1AA,alice.mercer@example.com,,+44 7700900101,Vice President,Student,Main Club Contact,
+2027,,C900002,,Ben,Carter,2007-08-08,2 Sample Avenue,,,London,,EC1A 1BB,ben.carter@example.com,,+447700900102,President,Student,,
+2027,,C900003,,Clara,Novak,2006-09-17,3 Test Lane,,,Bristol,,BS1 1AA,clara.novak@example.com,,+447700900103,,Individual,,
+2027,,C900004,,daniel,o'keefe,2006-10-30,"4 Demo Court, Flat 2",,,London,,se11aa,daniel.okeefe@example.com,,07700900104,,Student,,
+2027,,C900005,,Elena,Rossi,1999-04-15,5 Placeholder Way,,,London,,W1A 1AA,elena.rossi@example.com,,03.85959E+11,,Student,,
