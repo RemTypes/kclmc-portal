@@ -195,6 +195,56 @@ describe('BMC Member Form to Export Formatter (TypeScript)', () => {
       assert.strictEqual(customRes.rows[0].Year, '2028');
       assert.strictEqual(customRes.stats.warnings.length, 0);
     });
+
+    test('parses multiline quoted address fields without splitting rows', () => {
+      const multilineCsv = [
+        'Timestamp,Forenames,Surname,Date of Birth,Address Line 1,Town/City,Postcode,Email Address,Mobile Number,Membership Type',
+        '01/10/2026 10:00:00,Clara,Peak,2004-06-15,"Flat 4\nAlpine House, Strand",London,WC2R 2LS,clara@example.com,+44 7700900101,Student',
+        '01/10/2026 10:05:00,Ben,Ridge,2003-08-20,22 High Street,London,SE1 9NQ,ben@example.com,07700900102,Student',
+      ].join('\n');
+
+      const { rows, stats } = convertBmcFormToExport(multilineCsv);
+      assert.strictEqual(stats.totalSubmissions, 2);
+      assert.strictEqual(rows.length, 2);
+      assert.strictEqual(rows[0].Forenames, 'Clara');
+      assert.strictEqual(rows[0]['Address 1'], 'Flat 4\nAlpine House, Strand');
+      assert.strictEqual(rows[0].Postcode, 'WC2R 2LS');
+      assert.strictEqual(rows[1].Forenames, 'Ben');
+    });
+
+    test('neutralizes CSV formula-injection payloads while preserving international phone numbers', () => {
+      const csv = serializeBmcExportCsv([
+        {
+          Year: '2027',
+          'Club Ref': '',
+          'BMC Ref': '',
+          Title: '',
+          Forenames: '=CMD|\' /C calc\'!A0',
+          Surname: '@SUM(1,2)',
+          Dob: '2004-01-01',
+          'Address 1': '-2+3',
+          'Address 2': '+cmd',
+          'Address 3': '',
+          Town: 'London',
+          County: '',
+          Postcode: 'SW1A 1AA',
+          Email: 'safe@example.com',
+          'Home Tel.': '',
+          'Mobile Tel.': '+44 7700900101',
+          'Membership Title': '',
+          'Membership Type': 'Student',
+          'Contact Type': '',
+          'Member Status': '',
+        },
+      ]);
+
+      const dataLine = csv.trim().split('\n')[1];
+      assert.ok(dataLine.includes("'=CMD|' /C calc'!A0"), `Expected escaped =CMD formula in: ${dataLine}`);
+      assert.ok(dataLine.includes("\"'@SUM(1,2)\""), `Expected escaped @SUM formula in: ${dataLine}`);
+      assert.ok(dataLine.includes("'-2+3"), `Expected escaped -2+3 formula in: ${dataLine}`);
+      assert.ok(dataLine.includes("'+cmd"), `Expected escaped +cmd formula in: ${dataLine}`);
+      assert.ok(dataLine.includes(',+44 7700900101,'), `Expected unescaped +44 phone in: ${dataLine}`);
+    });
   });
 
   describe('AdminNav active route matching', () => {

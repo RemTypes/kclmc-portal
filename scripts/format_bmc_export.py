@@ -2,6 +2,9 @@
 """
 KCLMC BMC Member Form to BMC Portal Export Converter & Sync Tool
 
+NOTE: Retained as a standalone Python fallback for the primary TypeScript
+implementation (`lib/bmc_export_formatter.ts` / `scripts/format_bmc_export.ts`).
+
 Converts Google Form responses ("BMC Personal Information Insurance Form")
 into the exact 20-column CSV format required by the British Mountaineering Council (BMC)
 club portal (`export.csv`).

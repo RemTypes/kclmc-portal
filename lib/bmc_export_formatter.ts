@@ -1,3 +1,5 @@
+import { escapeCsvCell, parseCsvRecords } from '@/lib/csv';
+
 export const BMC_EXPORT_HEADER = [
   'Year',
   'Club Ref',
@@ -237,45 +239,10 @@ export function normalizePersonKey(first: string, last: string): string {
 }
 
 /**
- * Parses raw CSV text handling quotes and multi-line fields.
+ * Parses raw RFC 4180 CSV text handling quotes, BOM, and multi-line fields.
  */
 export function parseCsvRows(csvText: string): Record<string, string>[] {
-  const normalized = csvText.replace(/^\uFEFF/, '');
-  if (!normalized.trim()) return [];
-  const lines = normalized.split(/\r?\n/);
-
-  const splitLine = (line: string): string[] => {
-    if (!line) return [];
-    const regex = /(?:^|,)(?:"([^"]*(?:""[^"]*)*)"|([^",]*))/g;
-    const cols: string[] = [];
-    let match;
-    while ((match = regex.exec(line)) !== null) {
-      const val = match[1] !== undefined ? match[1].replace(/""/g, '"') : match[2];
-      cols.push((val || '').trim());
-      if (match.index === regex.lastIndex) {
-        if (regex.lastIndex >= line.length) break;
-        regex.lastIndex++;
-      }
-    }
-    return cols;
-  };
-
-  const rawHeaders = splitLine(lines[0]);
-  const headers = rawHeaders.map(h => h.trim());
-  const rows: Record<string, string>[] = [];
-
-  for (let i = 1; i < lines.length; i++) {
-    const line = lines[i].trim();
-    if (!line) continue;
-    const cols = splitLine(line);
-    const row: Record<string, string> = {};
-    for (let j = 0; j < headers.length; j++) {
-      row[headers[j]] = cols[j] || '';
-    }
-    rows.push(row);
-  }
-
-  return rows;
+  return parseCsvRecords(csvText);
 }
 
 function findColumnValue(row: Record<string, string>, keywords: string[], exclude: string[] = []): string {
@@ -500,18 +467,17 @@ export function convertBmcFormToExport(
 }
 
 /**
- * Serializes rows into RFC 4180 CSV text.
+ * Serializes rows into formula-safe RFC 4180 CSV text.
  */
 export function serializeBmcExportCsv(rows: BmcExportRow[]): string {
-  const escapeCell = (val: string) => {
-    if (!val) return '';
-    if (val.includes(',') || val.includes('"') || val.includes('\n')) {
-      return `"${val.replace(/"/g, '""')}"`;
-    }
-    return val;
-  };
-
   const headerLine = BMC_EXPORT_HEADER.join(',');
-  const rowLines = rows.map(r => BMC_EXPORT_HEADER.map(h => escapeCell(r[h] || '')).join(','));
+  const rowLines = rows.map(r =>
+    BMC_EXPORT_HEADER.map(h =>
+      escapeCsvCell(r[h] || '', {
+        sanitizeFormula: true,
+        allowPlusPhone: h === 'Mobile Tel.' || h === 'Home Tel.',
+      })
+    ).join(',')
+  );
   return [headerLine, ...rowLines].join('\n') + '\n';
 }
