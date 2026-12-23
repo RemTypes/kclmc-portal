@@ -1,0 +1,11 @@
+Timestamp,Email address,Forename,Surname,Date of Birth,Address Line 1,Town/City,Postcode,Mobile Number with country code (e.g. +44),Membership type
+06/10/2026 13:14:31,alice.mercer@example.com,Alice,Mercer,01/10/2005,1 Example Road,London,SW1A 1AA,+44 7700900101,Recreational Student
+08/10/2026 09:12:59,ben.carter@example.com,Ben,Carter,08/08/2007,2 Sample Avenue,London,EC1A 1BB,+447700900102,Student
+08/10/2026 11:31:42,clara.novak@example.com,Clara,Novak,17/09/2006,3 Test Lane,Bristol,BS1 1AA,+447700900103,Associate
+08/10/2026 11:34:23,daniel.okeefe@example.com,daniel,o'keefe,30 October 2006,"4 Demo Court, Flat 2",London,SE1 1AA,07700900104,Student
+08/10/2026 11:36:13,elena.rossi@example.com,Elena,Rossi,15.04.1999,5 Placeholder Way,London,W1A 1AA,United Kingdom,Student
+09/10/2026 15:07:19,fiona.hale@example.com,Fiona,Hale,27/07/2006,"Flat 13, Synthetic House, Dummy Street","Lambeth, London",SE11 1AA,+44 7700900106,Student
+09/10/2026 15:52:44,george.park@example.com,GEORGE,PARK,2001.9.14,6 Fixture Close,London,SW8 1AA,+44 07700 900107,Student
+10/10/2026 19:40:06,hana.kim-sato@example.com,Hana,Kim-Sato,18.05.2006.,7 Mock Terrace,Oxford,OX11AA,7700900108,Associate
+11/10/2026 12:50:12,daniel.okeefe@example.com,Daniel,O'Keefe,30/10/2006,"4 Demo Court, Flat 2",London,SE1 1AA,+44 7700900104,Student
+27/10/2026 16:59:38,elena.rossi@example.com,Elena,Rossi,15/04/1999,5 Placeholder Way,London,W1A 1AA,+44 7700900105,Student

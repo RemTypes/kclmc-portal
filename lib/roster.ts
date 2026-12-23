@@ -1,3 +1,5 @@
+import { parseCsvMatrix } from '@/lib/csv';
+
 export interface KclsuMemberRecord {
   cardNumber: string; // KCL ID e.g. K1234567 or Associate ID e.g. ASSOC-2601
   name: string;       // Formatted name e.g. "Alex Honnold"
@@ -483,71 +485,7 @@ export function generateNextAssociateId(
  * escaped double-quotes, multiline values, and stripping UTF-8 BOM.
  */
 export function parseCsvRows(csvText: string): string[][] {
-  const clean = csvText.startsWith('\uFEFF') ? csvText.slice(1) : csvText;
-  const rows: string[][] = [];
-  let currentRow: string[] = [];
-  let currentField = '';
-  let inQuotes = false;
-  let i = 0;
-
-  while (i < clean.length) {
-    const char = clean[i];
-
-    if (inQuotes) {
-      if (char === '"') {
-        if (i + 1 < clean.length && clean[i + 1] === '"') {
-          currentField += '"';
-          i += 2;
-        } else {
-          inQuotes = false;
-          i++;
-        }
-      } else {
-        currentField += char;
-        i++;
-      }
-    } else {
-      if (char === '"') {
-        inQuotes = true;
-        i++;
-      } else if (char === ',') {
-        currentRow.push(currentField);
-        currentField = '';
-        i++;
-      } else if (char === '\r') {
-        if (i + 1 < clean.length && clean[i + 1] === '\n') {
-          i++;
-        }
-        currentRow.push(currentField);
-        currentField = '';
-        if (currentRow.length > 1 || (currentRow.length === 1 && currentRow[0].trim() !== '')) {
-          rows.push(currentRow);
-        }
-        currentRow = [];
-        i++;
-      } else if (char === '\n') {
-        currentRow.push(currentField);
-        currentField = '';
-        if (currentRow.length > 1 || (currentRow.length === 1 && currentRow[0].trim() !== '')) {
-          rows.push(currentRow);
-        }
-        currentRow = [];
-        i++;
-      } else {
-        currentField += char;
-        i++;
-      }
-    }
-  }
-
-  if (currentField.length > 0 || currentRow.length > 0) {
-    currentRow.push(currentField);
-    if (currentRow.length > 1 || (currentRow.length === 1 && currentRow[0].trim() !== '')) {
-      rows.push(currentRow);
-    }
-  }
-
-  return rows;
+  return parseCsvMatrix(csvText);
 }
 
 export function parseKclsuCsv(csvText: string): KclsuMemberRecord[] {
