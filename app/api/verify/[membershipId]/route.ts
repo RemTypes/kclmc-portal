@@ -1,17 +1,9 @@
 import { NextResponse } from 'next/server';
 import { memberRoster } from '@/lib/roster/service';
-import { checkRateLimit } from '@/lib/security/rate-limiter';
+import { checkRateLimit, consumeRequestQuota } from '@/lib/security/rate-limiter';
+import { getClientIp } from '@/lib/security/request-guards';
 import { getAuthenticatedUser } from '@/lib/auth/server';
-
-function getClientIp(request: Request): string {
-  const cfIp = request.headers.get('cf-connecting-ip');
-  if (cfIp) return cfIp.trim();
-  const forwarded = request.headers.get('x-forwarded-for');
-  if (forwarded) return forwarded.split(',')[0].trim();
-  const realIp = request.headers.get('x-real-ip');
-  if (realIp) return realIp.trim();
-  return '127.0.0.1';
-}
+import { getD1Database } from '@/lib/db/d1';
 
 function maskStudentId(id?: string | null): string | null {
   if (!id) return null;
@@ -38,6 +30,22 @@ export async function GET(
       {
         status: 429,
         headers: { 'Retry-After': String(rateCheck.retryAfterSeconds || 60) },
+      }
+    );
+  }
+
+  let db: any = null;
+  try {
+    db = await getD1Database();
+  } catch {}
+
+  const quota = await consumeRequestQuota(`verify:${ip}`, 30, 15 * 60 * 1000, db);
+  if (!quota.allowed) {
+    return NextResponse.json(
+      { valid: false, error: 'Rate limit exceeded. Too many verification attempts.' },
+      {
+        status: 429,
+        headers: { 'Retry-After': String(quota.retryAfterSeconds) },
       }
     );
   }

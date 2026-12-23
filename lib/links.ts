@@ -53,7 +53,7 @@ export function sanitizeLinkUrl(url: string | null | undefined): string {
   const clean = url.trim();
   if (!clean) return '#';
   if (/^(javascript|data|vbscript):/i.test(clean)) return '#';
-  if (clean.startsWith('/')) return clean;
+  if (clean.startsWith('/') && !clean.startsWith('//') && !clean.startsWith('/\\')) return clean;
   if (/^https?:\/\//i.test(clean)) return clean;
   if (clean.startsWith('mailto:')) return clean;
   if (/^[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}(\/.*)?$/.test(clean)) {

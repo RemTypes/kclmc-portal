@@ -3,6 +3,7 @@ import { createAdminClient, isSupabaseConfigured } from '@/lib/supabase/server';
 import { getAuthenticatedUser } from '@/lib/auth/server';
 import { supabaseMock } from '@/lib/supabase';
 import { PortalLink, sanitizeLinkUrl, resolveLinkId } from '@/lib/links';
+import { verifyCsrfOrigin } from '@/lib/security/request-guards';
 
 /**
  * Returns the database client for committee operations.
@@ -85,6 +86,11 @@ export async function GET(request: Request) {
  * Creates a new bio link card securely in the database (Role >= 1).
  */
 export async function POST(request: Request) {
+  const csrf = verifyCsrfOrigin(request);
+  if (!csrf.ok) {
+    return NextResponse.json({ error: csrf.error }, { status: 403 });
+  }
+
   try {
     const user = await getAuthenticatedUser(request);
     if (!user) {
@@ -148,6 +154,11 @@ export async function POST(request: Request) {
  * Updates an existing link in the database (Role >= 1).
  */
 export async function PATCH(request: Request) {
+  const csrf = verifyCsrfOrigin(request);
+  if (!csrf.ok) {
+    return NextResponse.json({ error: csrf.error }, { status: 403 });
+  }
+
   try {
     const user = await getAuthenticatedUser(request);
     if (!user) {
@@ -208,6 +219,11 @@ export async function PATCH(request: Request) {
  * Removes a link securely from the database (Role >= 1).
  */
 export async function DELETE(request: Request) {
+  const csrf = verifyCsrfOrigin(request);
+  if (!csrf.ok) {
+    return NextResponse.json({ error: csrf.error }, { status: 403 });
+  }
+
   try {
     const user = await getAuthenticatedUser(request);
     if (!user) {

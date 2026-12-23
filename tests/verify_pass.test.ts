@@ -475,7 +475,7 @@ describe('Milestone M2 Security Remediation Comprehensive Suite', () => {
       }
     });
 
-    it('rejects arbitrary 20-character tokens in production when TURNSTILE_SECRET_KEY is unset', () => {
+    it('always fails closed in production for synchronous verifyCaptchaToken', () => {
       const origEnv = process.env.NODE_ENV;
       const origKey = process.env.TURNSTILE_SECRET_KEY;
       try {
@@ -483,14 +483,13 @@ describe('Milestone M2 Security Remediation Comprehensive Suite', () => {
         delete process.env.TURNSTILE_SECRET_KEY;
 
         expect(verifyCaptchaToken('random_string_20_chars_long')).toBe(false);
+        expect(verifyCaptchaToken('cf_turnstile_token_12345')).toBe(false);
+        expect(verifyCaptchaToken('kclmc_captcha_verified_123')).toBe(false);
 
-        // Turnstile and simulation prefixes are still allowed
-        expect(verifyCaptchaToken('cf_turnstile_token_12345')).toBe(true);
-        expect(verifyCaptchaToken('kclmc_captcha_verified_123')).toBe(true);
-
-        // When TURNSTILE_SECRET_KEY is configured in production, 20+ char tokens are accepted
+        // Even when TURNSTILE_SECRET_KEY is configured, synchronous helper fails closed in production
         process.env.TURNSTILE_SECRET_KEY = '0x4AAAAAAATestKey';
-        expect(verifyCaptchaToken('random_string_20_chars_long')).toBe(true);
+        expect(verifyCaptchaToken('random_string_20_chars_long')).toBe(false);
+        expect(verifyCaptchaToken('cf_turnstile_token_12345')).toBe(false);
       } finally {
         (process.env as any).NODE_ENV = origEnv;
         if (origKey !== undefined) {

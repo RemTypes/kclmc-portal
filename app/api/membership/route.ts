@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { getAuthenticatedUser } from '@/lib/auth/server';
 import { memberRoster } from '@/lib/roster/service';
+import { verifyCsrfOrigin } from '@/lib/security/request-guards';
 
 export const dynamic = 'force-dynamic';
 
@@ -31,6 +32,11 @@ export async function GET(request?: Request): Promise<NextResponse> {
  * Updates climber safety profile notes (phone, emergency contact).
  */
 export async function POST(request: Request): Promise<NextResponse> {
+  const csrf = verifyCsrfOrigin(request);
+  if (!csrf.ok) {
+    return NextResponse.json({ error: csrf.error }, { status: 403 });
+  }
+
   try {
     const user = await getAuthenticatedUser(request);
 

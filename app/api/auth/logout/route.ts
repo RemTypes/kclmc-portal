@@ -1,10 +1,16 @@
 import { NextResponse } from 'next/server';
 import { clearSessionCookies } from '@/lib/security/cookies';
+import { verifyCsrfOrigin } from '@/lib/security/request-guards';
 import { createServerClient } from '@supabase/ssr';
 import { getCloudflareEnv, getD1Database } from '@/lib/db/d1';
 import { createBetterAuth } from '@/lib/auth/better-auth';
 
 export async function POST(request: Request) {
+  const csrf = verifyCsrfOrigin(request);
+  if (!csrf.ok) {
+    return NextResponse.json({ error: csrf.error }, { status: 403 });
+  }
+
   // 1. Revoke Better Auth session in D1
   try {
     const env = await getCloudflareEnv();

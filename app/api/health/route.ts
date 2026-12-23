@@ -2,12 +2,23 @@ import { NextResponse } from 'next/server';
 import { createClient, isSupabaseConfigured } from '@/lib/supabase/server';
 import { validateProductionSecrets } from '@/lib/security/env-guard';
 import { aiSpendingConfig } from '@/config/ai.config';
+import { getAuthenticatedUser } from '@/lib/auth/server';
 
 export const dynamic = 'force-dynamic';
 
-export async function GET() {
+export async function GET(request: Request): Promise<NextResponse>;
+export async function GET(): Promise<NextResponse>;
+export async function GET(request?: Request): Promise<NextResponse> {
   const start = Date.now();
   const timestamp = new Date().toISOString();
+
+  let isCommittee = false;
+  if (request) {
+    try {
+      const user = await getAuthenticatedUser(request);
+      isCommittee = Boolean(user && user.role >= 1);
+    } catch {}
+  }
 
   try {
     let dbStatus: 'operational' | 'degraded' | 'unconfigured' = 'unconfigured';
@@ -80,8 +91,12 @@ export async function GET() {
         security_guard: {
           status: envValidation.isValid ? 'operational' : 'degraded',
           valid: envValidation.isValid,
-          errors: envValidation.errors,
-          warnings: envValidation.warnings,
+          ...(isCommittee
+            ? {
+                errors: envValidation.errors,
+                warnings: envValidation.warnings,
+              }
+            : {}),
         },
       },
     };

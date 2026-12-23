@@ -1,19 +1,10 @@
 import { NextResponse } from 'next/server';
-import { checkRateLimit, recordFailedAttempt, recordSuccessfulAttempt, verifyCaptchaToken } from '@/lib/security/rate-limiter';
+import { checkRateLimit, recordFailedAttempt, recordSuccessfulAttempt, verifyCaptchaTokenServer } from '@/lib/security/rate-limiter';
+import { getClientIp } from '@/lib/security/request-guards';
 import { sanitizeEmail } from '@/lib/auth';
 import { getCloudflareEnv, getD1Database } from '@/lib/db/d1';
 import { createBetterAuth } from '@/lib/auth/better-auth';
 import { createServerClient } from '@supabase/ssr';
-
-function getClientIp(request: Request): string {
-  const cfIp = request.headers.get('cf-connecting-ip');
-  if (cfIp) return cfIp.trim();
-  const forwarded = request.headers.get('x-forwarded-for');
-  if (forwarded) return forwarded.split(',')[0].trim();
-  const realIp = request.headers.get('x-real-ip');
-  if (realIp) return realIp.trim();
-  return '127.0.0.1';
-}
 
 export async function POST(request: Request) {
   const ip = getClientIp(request);
@@ -48,8 +39,10 @@ export async function POST(request: Request) {
     }
 
     // 2. CAPTCHA enforcement after 3 attempts
+    const env = await getCloudflareEnv();
     if (rateCheck.requiresCaptcha) {
-      if (!captchaToken || !verifyCaptchaToken(captchaToken)) {
+      const captchaValid = await verifyCaptchaTokenServer(captchaToken, ip, env);
+      if (!captchaValid) {
         return NextResponse.json(
           {
             error: 'Security verification required. Please complete the CAPTCHA.',
@@ -62,7 +55,6 @@ export async function POST(request: Request) {
 
     // 3. Dispatch Password Reset via Better Auth on D1 & Cloudflare Email Service
     const origin = new URL(request.url).origin;
-    const env = await getCloudflareEnv();
     const db = (await getD1Database()) || env?.DB;
 
     let dispatched = false;

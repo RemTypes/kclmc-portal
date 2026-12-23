@@ -12,7 +12,8 @@
 
 import { NextResponse } from 'next/server';
 import { createServerClient } from '@supabase/ssr';
-import { checkRateLimit, recordFailedAttempt, recordSuccessfulAttempt, verifyCaptchaToken } from '@/lib/security/rate-limiter';
+import { checkRateLimit, recordFailedAttempt, recordSuccessfulAttempt, verifyCaptchaTokenServer } from '@/lib/security/rate-limiter';
+import { getClientIp } from '@/lib/security/request-guards';
 import {
   requiresMandatory2FA,
   create2FAChallenge,
@@ -115,15 +116,7 @@ export interface VerifyTwoFactorParams {
   cookieHeader?: string;
 }
 
-export function extractClientIp(request: Request): string {
-  const cfIp = request.headers.get('cf-connecting-ip');
-  if (cfIp) return cfIp.trim();
-  const forwarded = request.headers.get('x-forwarded-for');
-  if (forwarded) return forwarded.split(',')[0].trim();
-  const realIp = request.headers.get('x-real-ip');
-  if (realIp) return realIp.trim();
-  return '127.0.0.1';
-}
+export const extractClientIp = getClientIp;
 
 /**
  * Encapsulated Authentication & Session Manager
@@ -185,7 +178,13 @@ export class AuthSessionService {
 
     // 2. Enforce CAPTCHA if failure threshold was triggered
     if (rateCheck.requiresCaptcha) {
-      if (!captchaToken || !verifyCaptchaToken(captchaToken)) {
+      let captchaEnv: Record<string, any> | undefined;
+      try {
+        const { getCloudflareEnv } = await import('@/lib/db/d1');
+        captchaEnv = await getCloudflareEnv();
+      } catch {}
+      const captchaValid = await verifyCaptchaTokenServer(captchaToken, ip, captchaEnv);
+      if (!captchaValid) {
         return {
           status: 'requires_captcha',
           error: 'Security verification required. Please complete the CAPTCHA challenge.',

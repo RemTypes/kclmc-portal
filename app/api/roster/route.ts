@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { getAuthenticatedUser } from '@/lib/auth/server';
 import { memberRoster } from '@/lib/roster/service';
+import { verifyCsrfOrigin } from '@/lib/security/request-guards';
 
 /**
  * GET /api/roster
@@ -30,6 +31,11 @@ export async function GET(request?: Request): Promise<NextResponse> {
  * Ingests and synchronizes KCLSU roster sales records OR creates a manual Associate Member (Role >= 1).
  */
 export async function POST(request: Request) {
+  const csrf = verifyCsrfOrigin(request);
+  if (!csrf.ok) {
+    return NextResponse.json({ error: csrf.error }, { status: 403 });
+  }
+
   try {
     const user = await getAuthenticatedUser(request);
     if (!user || user.role < 1) {
@@ -89,6 +95,11 @@ export async function POST(request: Request) {
  * Manually edits a member's full name, tier, SU status, email, or university in the roster (Role >= 1).
  */
 export async function PATCH(request: Request) {
+  const csrf = verifyCsrfOrigin(request);
+  if (!csrf.ok) {
+    return NextResponse.json({ error: csrf.error }, { status: 403 });
+  }
+
   try {
     const user = await getAuthenticatedUser(request);
     if (!user || user.role < 1) {
@@ -158,6 +169,11 @@ export async function PATCH(request: Request) {
  * Deletes a roster/associate member record by cardNumber (Role >= 1).
  */
 export async function DELETE(request: Request) {
+  const csrf = verifyCsrfOrigin(request);
+  if (!csrf.ok) {
+    return NextResponse.json({ error: csrf.error }, { status: 403 });
+  }
+
   try {
     const user = await getAuthenticatedUser(request);
     if (!user || user.role < 1) {

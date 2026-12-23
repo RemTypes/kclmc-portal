@@ -6,8 +6,19 @@
  * - Accessible typography, fallback plain text, SPF/DKIM spam-optimized headers
  */
 
+function escapeHtml(value: string): string {
+  return String(value ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
 export function renderPasswordResetEmail(name: string, resetUrl: string): { html: string; text: string } {
   const plainName = name || "Climber";
+  const safeName = escapeHtml(plainName);
+  const safeResetUrl = escapeHtml(resetUrl);
   const text = `Hi ${plainName},
 
 We received a request to reset your password for the King's College London Mountaineering Club (KCLMC) Portal.
@@ -46,14 +57,14 @@ kclmc.org`;
             <td style="padding: 35px 40px;">
               <h2 style="margin: 0 0 16px 0; color: #ffffff; font-size: 20px; font-weight: 600;">Reset Your Password</h2>
               <p style="margin: 0 0 20px 0; color: #cbd5e1; font-size: 15px; line-height: 1.6;">
-                Hi <strong style="color: #ffffff;">${plainName}</strong>, we received a request to reset your password for your KCLMC Portal account.
+                Hi <strong style="color: #ffffff;">${safeName}</strong>, we received a request to reset your password for your KCLMC Portal account.
               </p>
               
               <!-- Action Button -->
               <table role="presentation" cellspacing="0" cellpadding="0" style="margin: 28px 0;">
                 <tr>
                   <td align="center" style="border-radius: 12px; background-color: #FFBD59;">
-                    <a href="${resetUrl}" target="_blank" style="display: inline-block; padding: 14px 32px; font-size: 15px; font-weight: 700; color: #041F1E; text-decoration: none; border-radius: 12px; letter-spacing: 0.3px;">
+                    <a href="${safeResetUrl}" target="_blank" style="display: inline-block; padding: 14px 32px; font-size: 15px; font-weight: 700; color: #041F1E; text-decoration: none; border-radius: 12px; letter-spacing: 0.3px;">
                       Reset Password →
                     </a>
                   </td>
@@ -87,6 +98,7 @@ kclmc.org`;
 }
 
 export function renderMagicLinkEmail(magicUrl: string): { html: string; text: string } {
+  const safeMagicUrl = escapeHtml(magicUrl);
   const text = `Hi Climber,
 
 Click the link below to sign in to the King's College London Mountaineering Club (KCLMC) Portal:
@@ -130,7 +142,7 @@ kclmc.org`;
               <table role="presentation" cellspacing="0" cellpadding="0" style="margin: 28px 0;">
                 <tr>
                   <td align="center" style="border-radius: 12px; background-color: #FFBD59;">
-                    <a href="${magicUrl}" target="_blank" style="display: inline-block; padding: 14px 32px; font-size: 15px; font-weight: 700; color: #041F1E; text-decoration: none; border-radius: 12px; letter-spacing: 0.3px;">
+                    <a href="${safeMagicUrl}" target="_blank" style="display: inline-block; padding: 14px 32px; font-size: 15px; font-weight: 700; color: #041F1E; text-decoration: none; border-radius: 12px; letter-spacing: 0.3px;">
                       Sign In to KCLMC Portal →
                     </a>
                   </td>

@@ -1,6 +1,9 @@
 import { NextResponse } from 'next/server';
 import { getAuthenticatedUser } from '@/lib/auth/server';
 import { memberRoster } from '@/lib/roster/service';
+import { verifyCsrfOrigin, getClientIp } from '@/lib/security/request-guards';
+import { consumeRequestQuota } from '@/lib/security/rate-limiter';
+import { getD1Database } from '@/lib/db/d1';
 
 export const dynamic = 'force-dynamic';
 
@@ -9,6 +12,11 @@ export const dynamic = 'force-dynamic';
  * Links a student ID to an authenticated Climber account, validating against KCLSU purchases.
  */
 export async function POST(request: Request) {
+  const csrf = verifyCsrfOrigin(request);
+  if (!csrf.ok) {
+    return NextResponse.json({ error: csrf.error }, { status: 403 });
+  }
+
   try {
     const user = await getAuthenticatedUser(request);
 
@@ -16,6 +24,26 @@ export async function POST(request: Request) {
       return NextResponse.json(
         { error: 'Authentication required. Please sign in to link your membership.' },
         { status: 401, headers: { 'Content-Type': 'application/json' } }
+      );
+    }
+
+    const ip = getClientIp(request);
+    let db: any = null;
+    try {
+      db = await getD1Database();
+    } catch {}
+
+    const quota = await consumeRequestQuota(`link:${user.id}:${ip}`, 10, 15 * 60 * 1000, db);
+    if (!quota.allowed) {
+      return NextResponse.json(
+        { error: 'Too many linking attempts. Please try again later.' },
+        {
+          status: 429,
+          headers: {
+            'Content-Type': 'application/json',
+            'Retry-After': String(quota.retryAfterSeconds),
+          },
+        }
       );
     }
 

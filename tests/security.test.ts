@@ -33,6 +33,11 @@ import { POST as authLogoutPost } from '@/app/api/auth/logout/route';
 import { GET as authMeGet } from '@/app/api/auth/me/route';
 import { GET as membershipGet, POST as membershipPost } from '@/app/api/membership/route';
 import { GET as bmcInsuranceGet } from '@/app/api/admin/bmc-insurance/route';
+import { POST as betterAuthPost } from '@/app/api/auth/[...all]/route';
+import { sanitizeLinkUrl } from '@/lib/links';
+import { renderPasswordResetEmail } from '@/lib/email/templates/auth-emails';
+import { generateMembersVCard } from '@/lib/safety';
+import { verifyCsrfOrigin } from '@/lib/security/request-guards';
 import { NextResponse } from 'next/server';
 
 describe('Security Testing Suite', () => {
@@ -1577,6 +1582,146 @@ describe('Security Testing Suite', () => {
       const memberReq = new Request('http://localhost:3000/api/admin/bmc-insurance');
       const memberRes = await bmcInsuranceGet(memberReq);
       expect(memberRes.status).toBe(403);
+    });
+  });
+
+  // =========================================================================
+  // 16. PR 2 REGRESSION TESTS: CSRF, QUOTAS, TURNSTILE, ESCAPING, BETTER AUTH
+  // =========================================================================
+  describe('PR 2 Security Hardening Regression Suite', () => {
+    beforeEach(() => {
+      clearRateLimitStores();
+      vi.mocked(isSupabaseConfigured).mockReturnValue(false);
+    });
+
+    it('rejects protocol-relative and backslash open redirects in sanitizeLinkUrl', () => {
+      expect(sanitizeLinkUrl('//evil.com')).toBe('#');
+      expect(sanitizeLinkUrl('/\\evil.com')).toBe('#');
+      expect(sanitizeLinkUrl('/membership')).toBe('/membership');
+    });
+
+    it('HTML-escapes dynamic fields in renderPasswordResetEmail', () => {
+      const { html } = renderPasswordResetEmail(
+        '<img src=x onerror=alert(1)>',
+        'https://kclmc.org/reset?a=1&b="><script>alert(1)</script>'
+      );
+      expect(html).not.toContain('<img src=x onerror=alert(1)>');
+      expect(html).not.toContain('<script>alert(1)</script>');
+      expect(html).toContain('&lt;img src=x onerror=alert(1)&gt;');
+      expect(html).toContain('&amp;b=&quot;&gt;&lt;script&gt;alert(1)&lt;/script&gt;');
+    });
+
+    it('strips CRLF/NUL and escapes delimiters in generateMembersVCard', () => {
+      const vcard = generateMembersVCard([
+        {
+          name: 'Alex; Honnold, Jr.\r\nTEL:999\\Test\0',
+          phone: '07123456789',
+          cardNumber: 'K26122068',
+          tier: 'social',
+          email: 'alex@kcl.ac.uk\r\nX-EVIL:1',
+        },
+      ]);
+      expect(vcard).not.toContain('\r\nTEL:999');
+      expect(vcard).not.toContain('\r\nX-EVIL:1');
+      expect(vcard).not.toContain('\0');
+      expect(vcard).toContain('Alex\\; Honnold\\, Jr.TEL:999\\\\Test');
+    });
+
+    it('blocks cross-site Sec-Fetch-Site and mismatched Origin in verifyCsrfOrigin', () => {
+      const crossSiteReq = new Request('https://kclmc.org/api/links', {
+        method: 'POST',
+        headers: { 'Sec-Fetch-Site': 'cross-site' },
+      });
+      expect(verifyCsrfOrigin(crossSiteReq).ok).toBe(false);
+
+      const badOriginReq = new Request('https://kclmc.org/api/links', {
+        method: 'POST',
+        headers: { Origin: 'https://evil.example' },
+      });
+      expect(verifyCsrfOrigin(badOriginReq).ok).toBe(false);
+
+      const sameOriginReq = new Request('https://kclmc.org/api/links', {
+        method: 'POST',
+        headers: { Origin: 'https://kclmc.org', 'Sec-Fetch-Site': 'same-origin' },
+      });
+      expect(verifyCsrfOrigin(sameOriginReq).ok).toBe(true);
+
+      const noOriginReq = new Request('https://kclmc.org/api/links', {
+        method: 'POST',
+      });
+      expect(verifyCsrfOrigin(noOriginReq).ok).toBe(true);
+    });
+
+    it('enforces consumeRequestQuota HTTP 429 on /api/verify/[membershipId]', async () => {
+      const ip = '198.51.100.42';
+      for (let i = 0; i < 30; i++) {
+        const req = new Request('http://localhost:3000/api/verify/K99999999', {
+          headers: { 'cf-connecting-ip': ip },
+        });
+        const res = await verifyGet(req, { params: Promise.resolve({ membershipId: 'K99999999' }) });
+        expect(res.status).toBe(404);
+      }
+
+      const blockedReq = new Request('http://localhost:3000/api/verify/K99999999', {
+        headers: { 'cf-connecting-ip': ip },
+      });
+      const blockedRes = await verifyGet(blockedReq, { params: Promise.resolve({ membershipId: 'K99999999' }) });
+      expect(blockedRes.status).toBe(429);
+      expect(blockedRes.headers.get('Retry-After')).toBeTruthy();
+    });
+
+    it('enforces consumeRequestQuota HTTP 429 on POST /api/auth/[...all]', async () => {
+      const ip = '198.51.100.43';
+      for (let i = 0; i < 15; i++) {
+        const req = new Request('http://localhost:3000/api/auth/sign-in/email', {
+          method: 'POST',
+          headers: { 'cf-connecting-ip': ip },
+        });
+        const res = await betterAuthPost(req);
+        expect(res.status).toBe(403);
+      }
+
+      const blockedReq = new Request('http://localhost:3000/api/auth/sign-in/email', {
+        method: 'POST',
+        headers: { 'cf-connecting-ip': ip },
+      });
+      const blockedRes = await betterAuthPost(blockedReq);
+      expect(blockedRes.status).toBe(429);
+      expect(blockedRes.headers.get('Retry-After')).toBeTruthy();
+    });
+
+    it('always returns false for verifyCaptchaToken("cf_123") when NODE_ENV === production', () => {
+      const origEnv = process.env.NODE_ENV;
+      try {
+        (process.env as any).NODE_ENV = 'production';
+        expect(verifyCaptchaToken('cf_123')).toBe(false);
+      } finally {
+        (process.env as any).NODE_ENV = origEnv;
+      }
+    });
+
+    it('fails closed on unparseable magic-link body (400) and blocks /reset-password (403) in /api/auth/[...all]', async () => {
+      const badMagicReq = new Request('http://localhost:3000/api/auth/sign-in/magic-link', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'cf-connecting-ip': '198.51.100.44',
+        },
+        body: '{invalid-json',
+      });
+      const badMagicRes = await betterAuthPost(badMagicReq);
+      expect(badMagicRes.status).toBe(400);
+
+      const resetReq = new Request('http://localhost:3000/api/auth/reset-password', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'cf-connecting-ip': '198.51.100.45',
+        },
+        body: JSON.stringify({ token: 'abc', newPassword: 'Password123!' }),
+      });
+      const resetRes = await betterAuthPost(resetReq);
+      expect(resetRes.status).toBe(403);
     });
   });
 });

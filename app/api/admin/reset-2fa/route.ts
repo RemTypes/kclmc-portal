@@ -3,6 +3,7 @@ import { getAuthenticatedUser } from '@/lib/auth/server';
 import { getCloudflareEnv, getD1Database } from '@/lib/db/d1';
 import { clear2FAStores } from '@/lib/security/two-factor';
 import { createAdminClient } from '@/lib/supabase/server';
+import { verifyCsrfOrigin } from '@/lib/security/request-guards';
 
 /**
  * GET /api/admin/reset-2fa
@@ -52,6 +53,11 @@ export async function GET(request?: Request): Promise<NextResponse> {
  * and clears legacy Supabase 2FA metadata, prompting clean re-enrollment on next login.
  */
 export async function POST(request: Request): Promise<NextResponse> {
+  const csrf = verifyCsrfOrigin(request);
+  if (!csrf.ok) {
+    return NextResponse.json({ error: csrf.error }, { status: 403 });
+  }
+
   const user = await getAuthenticatedUser(request);
   if (!user || user.role < 2) {
     return NextResponse.json({ error: 'Unauthorized: SuperAdmin clearance required' }, { status: 403 });

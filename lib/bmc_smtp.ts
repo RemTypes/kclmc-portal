@@ -32,19 +32,42 @@ function extractRawEmail(input: string): string {
   return (match ? match[1] : input).trim();
 }
 
+function stripControlChars(input: string): string {
+  return String(input || '').replace(/[\r\n\0]/g, '');
+}
+
+function stuffLeadingDots(body: string): string {
+  return String(body || '').replace(/^\./gm, '..');
+}
+
+function isValidEnvelopeAddress(addr: string): boolean {
+  if (!addr || !addr.includes('@')) return false;
+  if (/[\s<>]/.test(addr)) return false;
+  return true;
+}
+
 /**
  * Zero-dependency TLS SMTP sender function (works seamlessly with Gmail, Purelymail, or standard SMTP).
  */
 export async function sendSmtpEmail(
   options: SmtpEmailOptions
 ): Promise<SmtpSendResult> {
+  const { port, user, pass, from, to, text, html } = options;
+  const host = stripControlChars(options.host).trim();
+  const rawFrom = stripControlChars(extractRawEmail(from || user)).trim();
+  const rawTo = stripControlChars(extractRawEmail(to)).trim();
+  const displayFrom = stripControlChars(
+    from && from.includes('<') ? from : `"KCLMC Committee" <${rawFrom}>`
+  ).trim();
+  const subject = stripControlChars(options.subject).trim();
+  const safeText = stuffLeadingDots(text);
+  const safeHtml = stuffLeadingDots(html);
+
+  if (!isValidEnvelopeAddress(rawFrom) || !isValidEnvelopeAddress(rawTo)) {
+    return { success: false, error: 'Invalid email address' };
+  }
+
   return new Promise((resolve) => {
-    const { host, port, user, pass, from, to, subject, text, html } = options;
-
-    const rawFrom = extractRawEmail(from || user);
-    const rawTo = extractRawEmail(to);
-    const displayFrom = from.includes('<') ? from : `"KCLMC Committee" <${from || user}>`;
-
     let responseBuffer = '';
     let currentStep = 0;
     const boundary = `kclmc_boundary_${Date.now()}_${Math.random().toString(36).substring(2, 8)}`;
@@ -82,7 +105,10 @@ export async function sendSmtpEmail(
         sendCmd(Buffer.from(user).toString('base64'));
       } else if (currentStep === 3 && code === 334) {
         currentStep = 4;
-        sendCmd(Buffer.from(pass.replace(/\s+/g, '')).toString('base64'));
+        const effectivePass = host.toLowerCase().includes('gmail.com')
+          ? pass.replace(/\s+/g, '')
+          : pass;
+        sendCmd(Buffer.from(effectivePass).toString('base64'));
       } else if (currentStep === 4 && code === 235) {
         currentStep = 5;
         sendCmd(`MAIL FROM:<${rawFrom}>`);
@@ -106,13 +132,13 @@ export async function sendSmtpEmail(
           'Content-Type: text/plain; charset="UTF-8"',
           'Content-Transfer-Encoding: 7bit',
           '',
-          text,
+          safeText,
           '',
           `--${boundary}`,
           'Content-Type: text/html; charset="UTF-8"',
           'Content-Transfer-Encoding: 7bit',
           '',
-          html,
+          safeHtml,
           '',
           `--${boundary}--`,
           '.',

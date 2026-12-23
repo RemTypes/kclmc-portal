@@ -2,6 +2,9 @@ import { NextResponse } from 'next/server';
 import { createAdminClient, isSupabaseConfigured } from '@/lib/supabase/server';
 import { getAuthenticatedUser } from '@/lib/auth/server';
 import { modulesConfig } from '@/config/modules.config';
+import { verifyCsrfOrigin, getClientIp } from '@/lib/security/request-guards';
+import { consumeRequestQuota } from '@/lib/security/rate-limiter';
+import { getD1Database } from '@/lib/db/d1';
 import type { MerchOrder } from '@/types/database';
 
 function isModuleEnabled(moduleKey: string): boolean {
@@ -49,6 +52,22 @@ export async function GET(request: Request) {
 
   try {
     if (code) {
+      const ip = getClientIp(request);
+      let db: any = null;
+      try {
+        db = await getD1Database();
+      } catch {}
+      const quota = await consumeRequestQuota(`orders_get:${ip}`, 30, 15 * 60 * 1000, db);
+      if (!quota.allowed) {
+        return NextResponse.json(
+          { error: 'Too many order lookup requests. Please try again later.' },
+          {
+            status: 429,
+            headers: { 'Retry-After': String(quota.retryAfterSeconds) },
+          }
+        );
+      }
+
       const cleanCode = typeof code === 'string' ? code.trim().toUpperCase() : '';
       if (!cleanCode || cleanCode.length > 32 || !/^[A-Z0-9_-]{3,32}$/.test(cleanCode)) {
         return NextResponse.json({ error: 'Invalid order code format' }, { status: 400 });
@@ -144,6 +163,27 @@ export async function GET(request: Request) {
 }
 
 export async function POST(request: Request) {
+  const csrf = verifyCsrfOrigin(request);
+  if (!csrf.ok) {
+    return NextResponse.json({ error: csrf.error }, { status: 403 });
+  }
+
+  const ip = getClientIp(request);
+  let db: any = null;
+  try {
+    db = await getD1Database();
+  } catch {}
+  const quota = await consumeRequestQuota(`orders_post:${ip}`, 10, 15 * 60 * 1000, db);
+  if (!quota.allowed) {
+    return NextResponse.json(
+      { error: 'Too many order submissions. Please try again later.' },
+      {
+        status: 429,
+        headers: { 'Retry-After': String(quota.retryAfterSeconds) },
+      }
+    );
+  }
+
   try {
     const body = await request.json();
     const rawBrand = String(body.brand || '').toUpperCase().trim();
@@ -229,6 +269,11 @@ export async function POST(request: Request) {
 }
 
 export async function PUT(request: Request) {
+  const csrf = verifyCsrfOrigin(request);
+  if (!csrf.ok) {
+    return NextResponse.json({ error: csrf.error }, { status: 403 });
+  }
+
   try {
     const body = await request.json();
     const { code, status } = body;
