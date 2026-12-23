@@ -36,10 +36,13 @@ const BANNED_SECRETS = new Set([
   "kclmc-d1-auth-edge-seal:25583bc2-683b-49ac-a5c0-2419a66f651a",
 ]);
 
-const CROSS_ISOLATE_AUTH_FALLBACK_SECRET = crypto
-  .createHash("sha256")
-  .update("kclmc-better-auth-cross-isolate-v2:d1-25583bc2-683b-49ac-a5c0-2419a66f651a")
-  .digest("hex");
+let ephemeralDevAuthSecret: string | null = null;
+function getEphemeralDevAuthSecret(): string {
+  if (!ephemeralDevAuthSecret) {
+    ephemeralDevAuthSecret = crypto.randomBytes(32).toString("hex");
+  }
+  return ephemeralDevAuthSecret;
+}
 
 export function createBetterAuth(env: BetterAuthEnv) {
   if (!env?.DB) {
@@ -59,13 +62,30 @@ export function createBetterAuth(env: BetterAuthEnv) {
   const validSecret = candidateSecrets.find(
     (s): s is string => typeof s === "string" && s.length > 0 && !BANNED_SECRETS.has(s)
   );
-  const secret = validSecret || CROSS_ISOLATE_AUTH_FALLBACK_SECRET;
+  if (!validSecret && process.env.NODE_ENV === "production" && process.env.NEXT_PHASE !== "phase-production-build") {
+    throw new Error("[BetterAuth] Missing mandatory BETTER_AUTH_SECRET in production.");
+  }
+  const secret = validSecret || getEphemeralDevAuthSecret();
 
   const baseURL =
     env.BETTER_AUTH_URL ||
     process.env.BETTER_AUTH_URL ||
     process.env.NEXT_PUBLIC_APP_URL ||
     "https://kclmc.org";
+
+  const previewOrigin = env.TRUSTED_PREVIEW_ORIGIN || process.env.TRUSTED_PREVIEW_ORIGIN;
+  const trustedOrigins = Array.from(
+    new Set(
+      [
+        "https://kclmc.org",
+        baseURL.startsWith("https://") ? baseURL : undefined,
+        previewOrigin && previewOrigin.startsWith("https://") ? previewOrigin : undefined,
+        ...(process.env.NODE_ENV !== "production"
+          ? ["http://localhost:3000", "http://127.0.0.1:3000"]
+          : []),
+      ].filter((o): o is string => Boolean(o))
+    )
+  );
 
   return betterAuth({
     database: {
@@ -74,15 +94,7 @@ export function createBetterAuth(env: BetterAuthEnv) {
     },
     secret,
     baseURL,
-    trustedOrigins: [
-      "https://kclmc.org",
-      "https://*.kclmc.org",
-      "https://kclmc-portal.remy-preston.workers.dev",
-      "https://*.remy-preston.workers.dev",
-      ...(process.env.NODE_ENV !== "production"
-        ? ["http://localhost:3000", "http://127.0.0.1:3000"]
-        : []),
-    ],
+    trustedOrigins,
     user: {
       additionalFields: {
         role: {
@@ -96,7 +108,7 @@ export function createBetterAuth(env: BetterAuthEnv) {
     databaseHooks: {
       user: {
         create: {
-          before: async (user) => {
+          before: async (user: { email: string; [key: string]: any }) => {
             return {
               data: {
                 ...user,
@@ -110,7 +122,7 @@ export function createBetterAuth(env: BetterAuthEnv) {
     emailAndPassword: {
       enabled: true,
       requireEmailVerification: false,
-      sendResetPassword: async ({ user, url }) => {
+      sendResetPassword: async ({ user, url }: { user: { name?: string | null; email: string }; url: string }) => {
         const recipientName = user.name || user.email.split("@")[0] || "Climber";
         const { html, text } = renderPasswordResetEmail(recipientName, url);
         await sendEmail(env, {
@@ -134,7 +146,7 @@ export function createBetterAuth(env: BetterAuthEnv) {
     },
     plugins: [
       magicLink({
-        sendMagicLink: async ({ email, url }) => {
+        sendMagicLink: async ({ email, url }: { email: string; url: string }) => {
           const recipientName = email.split("@")[0] || "Climber";
           const { html, text } = renderMagicLinkEmail(url);
           await sendEmail(env, {
@@ -148,7 +160,7 @@ export function createBetterAuth(env: BetterAuthEnv) {
       }),
     ],
     hooks: {
-      before: createAuthMiddleware(async (ctx) => {
+      before: createAuthMiddleware(async (ctx: { path?: string; body?: unknown }) => {
         // JIT Password Auto-Bump Hook: Catches migrated Supabase users on sign-in
         if (ctx.path === "/sign-in/email") {
           const { email, password } = (ctx.body || {}) as { email?: string; password?: string };

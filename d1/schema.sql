@@ -68,6 +68,19 @@ CREATE INDEX IF NOT EXISTS idx_account_user ON "account" ("userId");
 CREATE INDEX IF NOT EXISTS idx_verification_identifier ON "verification" ("identifier");
 CREATE INDEX IF NOT EXISTS idx_twoFactor_user ON "twoFactor" ("userId");
 
+CREATE TABLE IF NOT EXISTS two_factor_challenges (
+  id TEXT PRIMARY KEY,
+  user_id TEXT NOT NULL,
+  email TEXT NOT NULL,
+  role INTEGER NOT NULL DEFAULT 0,
+  attempts_left INTEGER NOT NULL DEFAULT 3,
+  expires_at INTEGER NOT NULL,
+  consumed_at INTEGER,
+  created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+
+CREATE INDEX IF NOT EXISTS idx_two_factor_challenges_expires ON two_factor_challenges(expires_at);
+
 -- 1. USERS & CREDENTIALS (Edge Native Auth)
 CREATE TABLE IF NOT EXISTS users (
   id TEXT PRIMARY KEY,

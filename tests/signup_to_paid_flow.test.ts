@@ -29,7 +29,7 @@ describe('Signup to Paid Flow Integration (Checklist Item 14)', () => {
     expect(socialMember?.name).toBe('Alex Honnold');
     expect(socialMember?.tier).toBe('social');
 
-    // K25008223 is Remy Preston (Recreational Tier)
+    // K25008223 is Wolfgang Gullich (Recreational Tier)
     const recMember = findMemberByCardNumber('K25008223');
     expect(recMember).toBeDefined();
     expect(recMember?.tier).toBe('recreational');

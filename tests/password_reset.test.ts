@@ -67,5 +67,73 @@ describe('Password Reset Lifecycle Tests (Checklist Item 10)', () => {
       const data = await res.json();
       expect(data.error).toMatch(/password/i);
     });
+
+    it('revokes sessions and blocks auto-login for committee members after Better Auth password reset (2FA enforcement)', async () => {
+      const { setD1DatabaseOverride } = await import('@/lib/db/d1');
+      const betterAuthModule = await import('@/lib/auth/better-auth');
+      const deletedUserIds: string[] = [];
+
+      const spy = vi.spyOn(betterAuthModule, 'createBetterAuth').mockReturnValue({
+        api: {
+          resetPassword: vi.fn().mockResolvedValue(
+            new Response(JSON.stringify({ status: true, user: { id: 'comm-u1', email: 'president@kclmc.org' } }), {
+              status: 200,
+              headers: {
+                'Content-Type': 'application/json',
+                'set-cookie': 'better-auth.session_token=should-not-be-returned; Path=/; HttpOnly',
+              },
+            })
+          ),
+        },
+      } as any);
+
+      const mockDb: any = {
+        prepare: (sql: string) => {
+          let args: any[] = [];
+          const stmt = {
+            bind: (...vals: any[]) => { args = vals; return stmt; },
+            first: async () => null,
+            all: async () => ({ results: [], success: true }),
+            run: async () => {
+              if (sql.includes('DELETE FROM "session" WHERE "userId" = ?')) {
+                deletedUserIds.push(args[0]);
+              }
+              return { success: true };
+            },
+          };
+          return stmt;
+        },
+        batch: async () => [],
+        exec: async () => ({ count: 0, duration: 0 }),
+      };
+
+      setD1DatabaseOverride(mockDb);
+      try {
+        const req = new Request('http://localhost:3000/api/auth/reset-password', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'x-forwarded-for': '192.168.10.99',
+          },
+          body: JSON.stringify({
+            password: 'KCLMC-Alpine#Summit2026!',
+            token: 'valid-reset-token-abc',
+          }),
+        });
+
+        const res = await resetPasswordHandler(req);
+        expect(res.status).toBe(200);
+        const data = await res.json();
+        expect(data.requiresLogin).toBe(true);
+        expect(data.destination).toBe('/login');
+        expect(deletedUserIds).toContain('comm-u1');
+        const setCookie = res.headers.get('set-cookie') || '';
+        expect(setCookie).not.toContain('should-not-be-returned');
+        expect(setCookie).not.toContain('kclmc_session=active');
+      } finally {
+        setD1DatabaseOverride(null);
+        spy.mockRestore();
+      }
+    });
   });
 });

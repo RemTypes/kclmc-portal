@@ -23,6 +23,9 @@ import {
   getUserHashedBackupCodes,
   setUserHashedBackupCodes,
   verify2FAChallenge,
+  unsealChallenge,
+  register2FAChallengeInD1,
+  verifyAndConsume2FAChallengeInD1,
   seal2FAAttestation,
   verify2FAAttestation,
   resolveValid2FASecret,
@@ -432,6 +435,17 @@ export class AuthSessionService {
           cfSecret
         );
 
+        if (d1Database) {
+          await register2FAChallengeInD1(d1Database, {
+            challengeId: setup.challengeId,
+            userId: user.id,
+            email: cleanEmail,
+            role: userRole,
+            attemptsLeft: 5,
+            expiresAt: setup.expiresAt,
+          });
+        }
+
         return {
           status: 'requires_2fa_setup',
           challengeToken: setup.challengeToken,
@@ -454,6 +468,17 @@ export class AuthSessionService {
         userBackupCodesList,
         cfSecret
       );
+
+      if (d1Database) {
+        await register2FAChallengeInD1(d1Database, {
+          challengeId: challenge.challengeId,
+          userId: user.id,
+          email: cleanEmail,
+          role: userRole,
+          attemptsLeft: 3,
+          expiresAt: challenge.expiresAt,
+        });
+      }
 
       return {
         status: 'requires_2fa_verify',
@@ -538,13 +563,38 @@ export class AuthSessionService {
     }
 
     let cfSecret = secretKeyOverride;
+    let d1Db: any = null;
     try {
-      const { getCloudflareEnv } = await import('@/lib/db/d1');
+      const { getCloudflareEnv, getD1Database } = await import('@/lib/db/d1');
       const env = await getCloudflareEnv();
       cfSecret = resolveValid2FASecret(env, secretKeyOverride);
+      d1Db = (await getD1Database()) || env?.DB || null;
     } catch {}
 
+    const unsealedPreview = unsealChallenge(effectiveToken, cfSecret);
+    const pendingSessionToken = unsealedPreview?.sessionData?.session?.token;
+
     const result = verify2FAChallenge(effectiveToken, code, cfSecret);
+
+    // Enforce stateful D1 challenge tracking (replay protection & cross-isolate attempt decrement)
+    const effectiveChallengeId = result.challengeId || unsealedPreview?.challengeId;
+    if (d1Db && effectiveChallengeId) {
+      const d1State = await verifyAndConsume2FAChallengeInD1(
+        d1Db,
+        effectiveChallengeId,
+        Boolean(result.success && result.sessionData),
+        pendingSessionToken
+      );
+      if (d1State.enforced && !d1State.valid) {
+        if (!result.success) {
+          recordFailedAttempt(twoFactorRateKey, undefined, 'Invalid 2FA code');
+        }
+        return {
+          status: 'invalid_code',
+          error: d1State.reason || result.error || 'Invalid or expired 2FA session. Please log in again.',
+        };
+      }
+    }
 
     if (!result.success || !result.sessionData) {
       // Only record a failed attempt for an incorrect code against a valid challenge,

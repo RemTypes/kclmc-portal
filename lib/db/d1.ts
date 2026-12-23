@@ -37,6 +37,10 @@ export async function getD1Database(): Promise<D1Database | null> {
     return dbOverride;
   }
 
+  if (process.env.NEXT_PHASE === 'phase-production-build') {
+    return null;
+  }
+
   // Check direct Cloudflare context symbol first (fast path across all OpenNext isolates including middleware)
   try {
     const cfSymbol = Symbol.for('__cloudflare-context__');
@@ -83,6 +87,9 @@ export async function getD1Database(): Promise<D1Database | null> {
  * Returns the Cloudflare Worker environment bindings (DB, EMAIL, etc.).
  */
 export async function getCloudflareEnv(): Promise<Record<string, any>> {
+  if (process.env.NEXT_PHASE === 'phase-production-build') {
+    return {};
+  }
   // Check direct Cloudflare context symbol first (fast path across all OpenNext isolates including middleware)
   try {
     const cfSymbol = Symbol.for('__cloudflare-context__');

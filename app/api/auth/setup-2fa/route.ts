@@ -1,7 +1,12 @@
 import { NextResponse } from 'next/server';
 import { getAuthenticatedUser } from '@/lib/auth/server';
 import { getCloudflareEnv, getD1Database } from '@/lib/db/d1';
-import { create2FAEnrollmentChallenge, verify2FAAttestation, resolveValid2FASecret } from '@/lib/security/two-factor';
+import {
+  create2FAEnrollmentChallenge,
+  register2FAChallengeInD1,
+  verify2FAAttestation,
+  resolveValid2FASecret,
+} from '@/lib/security/two-factor';
 
 /**
  * GET /api/auth/setup-2fa
@@ -20,18 +25,6 @@ export async function GET(request?: Request): Promise<NextResponse> {
     const env = await getCloudflareEnv();
     const db = (await getD1Database()) || env?.DB;
     if (db) {
-      await db
-        .exec(
-          `CREATE TABLE IF NOT EXISTS "twoFactor" (
-            id TEXT PRIMARY KEY,
-            secret TEXT NOT NULL,
-            backupCodes TEXT,
-            userId TEXT NOT NULL UNIQUE,
-            verified INTEGER DEFAULT 1
-          );`
-        )
-        .catch(() => {});
-
       const row = (await db
         .prepare('SELECT id, verified FROM "twoFactor" WHERE userId = ?')
         .bind(user.id)
@@ -105,6 +98,17 @@ export async function POST(request?: Request): Promise<NextResponse> {
     { session: {} },
     cfSecret
   );
+
+  if (db) {
+    await register2FAChallengeInD1(db, {
+      challengeId: setup.challengeId,
+      userId: user.id,
+      email: user.email,
+      role: user.role,
+      attemptsLeft: 5,
+      expiresAt: setup.expiresAt,
+    });
+  }
 
   const response = NextResponse.json({
     success: true,

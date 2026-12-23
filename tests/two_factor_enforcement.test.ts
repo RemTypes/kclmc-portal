@@ -181,46 +181,182 @@ describe('Two-Factor Enforcement & Cloudflare Edge Hardening (M1)', () => {
   });
 
   describe('Cross-Isolate 2FA Acceptance & Rate Limit Isolation', () => {
-    it('accepts valid 2FA TOTP on the first attempt across isolates even when BETTER_AUTH_SECRET is banned or unset in production', async () => {
+    it('fails closed in production when BETTER_AUTH_SECRET is banned or unset', async () => {
       const origNodeEnv = process.env.NODE_ENV;
       const origSecret = process.env.BETTER_AUTH_SECRET;
       const origSupabase = process.env.SUPABASE_SERVICE_ROLE_KEY;
       try {
         (process.env as Record<string, string | undefined>).NODE_ENV = 'production';
-        // Simulate banned secret present in BETTER_AUTH_SECRET while SUPABASE_SERVICE_ROLE_KEY is unset
         process.env.BETTER_AUTH_SECRET = '1ee648c7f7b07ffcce236264aad790a17d390b39ba5f2c9df02a7d5919925278';
         delete process.env.SUPABASE_SERVICE_ROLE_KEY;
 
-        const totpSecret = 'JBSWY3DPEHPK3PXP';
-        const cfSecret = resolveValid2FASecret(process.env);
-        const challenge = create2FAChallenge(
-          'committee-iso-user',
-          'president@kclmc.org',
-          1,
-          { session: { token: 'ba-session-token' } },
-          totpSecret,
-          [],
-          cfSecret
-        );
+        expect(() =>
+          create2FAChallenge(
+            'committee-iso-user',
+            'president@kclmc.org',
+            1,
+            { session: { token: 'ba-session-token' } },
+            'JBSWY3DPEHPK3PXP'
+          )
+        ).toThrow(/Missing mandatory server-side secret key/i);
 
-        // Simulate verification landing on a completely separate Cloudflare Worker isolate (empty memory)
-        clear2FAStores();
-        clearRateLimitStores();
-
-        const validCode = calculateTOTP(totpSecret);
-        const outcome = await authSession.verifyTwoFactor({
-          challengeToken: challenge.challengeToken,
-          code: validCode,
-          ip: '203.0.113.50',
-        });
-
-        expect(outcome.status).toBe('authenticated');
+        expect(() =>
+          createBetterAuth({
+            DB: { prepare: vi.fn() } as any,
+            BETTER_AUTH_SECRET: '1ee648c7f7b07ffcce236264aad790a17d390b39ba5f2c9df02a7d5919925278',
+          })
+        ).toThrow(/Missing mandatory BETTER_AUTH_SECRET/i);
       } finally {
         (process.env as Record<string, string | undefined>).NODE_ENV = origNodeEnv;
         if (origSecret !== undefined) process.env.BETTER_AUTH_SECRET = origSecret;
         else delete process.env.BETTER_AUTH_SECRET;
         if (origSupabase !== undefined) process.env.SUPABASE_SERVICE_ROLE_KEY = origSupabase;
         else delete process.env.SUPABASE_SERVICE_ROLE_KEY;
+      }
+    });
+
+    it('accepts valid 2FA TOTP across isolates with valid secret and blocks replay/brute-force via D1', async () => {
+      const origNodeEnv = process.env.NODE_ENV;
+      const origSecret = process.env.BETTER_AUTH_SECRET;
+      const { setD1DatabaseOverride } = await import('@/lib/db/d1');
+      const challengeRows = new Map<string, any>();
+      const deletedSessions: string[] = [];
+
+      const mockD1: any = {
+        prepare: (sql: string) => {
+          let args: any[] = [];
+          const stmt = {
+            bind: (...vals: any[]) => { args = vals; return stmt; },
+            first: async () => {
+              if (sql.includes('FROM two_factor_challenges WHERE id = ?')) {
+                return challengeRows.get(args[0]) || null;
+              }
+              return null;
+            },
+            all: async () => ({ results: [], success: true }),
+            run: async () => {
+              if (sql.includes('INSERT INTO two_factor_challenges')) {
+                challengeRows.set(args[0], {
+                  id: args[0],
+                  user_id: args[1],
+                  email: args[2],
+                  role: args[3],
+                  attempts_left: args[4],
+                  expires_at: args[5],
+                  consumed_at: null,
+                });
+              } else if (sql.includes('SET consumed_at = ? WHERE id = ? AND consumed_at IS NULL')) {
+                const row = challengeRows.get(args[1]);
+                if (row && row.consumed_at === null && row.attempts_left > 0) {
+                  row.consumed_at = args[0];
+                  return { success: true, meta: { changes: 1 } };
+                }
+                return { success: true, meta: { changes: 0 } };
+              } else if (sql.includes('SET attempts_left = CASE')) {
+                const row = challengeRows.get(args[0]);
+                if (row && row.attempts_left > 0) row.attempts_left -= 1;
+              } else if (sql.includes('DELETE FROM "session" WHERE token = ?')) {
+                deletedSessions.push(args[0]);
+              }
+              return { success: true, meta: { changes: 1 } };
+            },
+          };
+          return stmt;
+        },
+        batch: async () => [],
+        exec: async () => ({ count: 0, duration: 0 }),
+      };
+
+      try {
+        (process.env as Record<string, string | undefined>).NODE_ENV = 'production';
+        process.env.BETTER_AUTH_SECRET = 'valid-production-secret-32-bytes-minimum-entropy';
+        setD1DatabaseOverride(mockD1);
+
+        const totpSecret = 'JBSWY3DPEHPK3PXP';
+        const challenge = create2FAChallenge(
+          'committee-iso-user',
+          'president@kclmc.org',
+          1,
+          { session: { token: 'ba-session-token-1' } },
+          totpSecret,
+          [],
+          process.env.BETTER_AUTH_SECRET
+        );
+        const { register2FAChallengeInD1 } = await import('@/lib/security/two-factor');
+        await register2FAChallengeInD1(mockD1, {
+          challengeId: challenge.challengeId,
+          userId: 'committee-iso-user',
+          email: 'president@kclmc.org',
+          role: 1,
+          attemptsLeft: 3,
+          expiresAt: challenge.expiresAt,
+        });
+
+        // Simulate separate isolate
+        clear2FAStores();
+        clearRateLimitStores();
+
+        // 1st valid code succeeds
+        const validCode = calculateTOTP(totpSecret);
+        const outcome = await authSession.verifyTwoFactor({
+          challengeToken: challenge.challengeToken,
+          code: validCode,
+          ip: '203.0.113.50',
+        });
+        expect(outcome.status).toBe('authenticated');
+
+        // Replay of the exact same challenge token on a different isolate is rejected by D1
+        clear2FAStores();
+        const replayOutcome = await authSession.verifyTwoFactor({
+          challengeToken: challenge.challengeToken,
+          code: validCode,
+          ip: '203.0.113.51',
+        });
+        expect(replayOutcome.status).toBe('invalid_code');
+
+        // Brute force across 3 fresh isolates exhausts D1 attempts_left and revokes session
+        const bfChallenge = create2FAChallenge(
+          'committee-bf-user',
+          'treasurer@kclmc.org',
+          1,
+          { session: { token: 'ba-session-token-bf' } },
+          totpSecret,
+          [],
+          process.env.BETTER_AUTH_SECRET
+        );
+        await register2FAChallengeInD1(mockD1, {
+          challengeId: bfChallenge.challengeId,
+          userId: 'committee-bf-user',
+          email: 'treasurer@kclmc.org',
+          role: 1,
+          attemptsLeft: 3,
+          expiresAt: bfChallenge.expiresAt,
+        });
+
+        for (let i = 0; i < 3; i++) {
+          clear2FAStores();
+          const fail = await authSession.verifyTwoFactor({
+            challengeToken: bfChallenge.challengeToken,
+            code: '000000',
+            ip: `203.0.113.${60 + i}`,
+          });
+          expect(fail.status).toBe('invalid_code');
+        }
+        expect(deletedSessions).toContain('ba-session-token-bf');
+
+        // Even valid TOTP after exhaustion is rejected
+        clear2FAStores();
+        const afterExhaust = await authSession.verifyTwoFactor({
+          challengeToken: bfChallenge.challengeToken,
+          code: validCode,
+          ip: '203.0.113.99',
+        });
+        expect(afterExhaust.status).toBe('invalid_code');
+      } finally {
+        setD1DatabaseOverride(null);
+        (process.env as Record<string, string | undefined>).NODE_ENV = origNodeEnv;
+        if (origSecret !== undefined) process.env.BETTER_AUTH_SECRET = origSecret;
+        else delete process.env.BETTER_AUTH_SECRET;
       }
     });
 

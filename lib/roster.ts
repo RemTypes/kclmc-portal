@@ -236,8 +236,8 @@ export const INITIAL_KCLSU_ROSTER: KclsuMemberRecord[] = [
   },
   {
     cardNumber: 'K25008223',
-    name: 'Remy Preston',
-    rawPurchaser: 'PRESTON, Remy',
+    name: 'Wolfgang Gullich',
+    rawPurchaser: 'GULLICH, Wolfgang',
     tier: 'recreational',
     productName: '[10002480] Climbing/Mountaineering Recreational Membership',
     transactionId: '31610582',
