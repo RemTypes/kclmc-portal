@@ -3,6 +3,23 @@ import { NextResponse, type NextRequest } from 'next/server';
 import { getModuleByRoute } from './config/modules.config';
 import { getAuthenticatedUserRole, getUserRole } from './lib/auth';
 
+function isProtectedAdminApi(path: string, request: NextRequest): boolean {
+  const isOrdersAdminApi =
+    path.startsWith('/api/orders') &&
+    (request.method === 'PUT' ||
+      request.method === 'DELETE' ||
+      (request.method === 'GET' && !request.nextUrl.searchParams.has('code')));
+
+  return (
+    path.startsWith('/api/admin') ||
+    path.startsWith('/api/reconcile') ||
+    (path.startsWith('/api/roster') && !path.startsWith('/api/roster/link')) ||
+    (path.startsWith('/api/links') && request.method !== 'GET') ||
+    isOrdersAdminApi ||
+    (path === '/api/telemetry' && request.method === 'GET')
+  );
+}
+
 export async function middleware(request: NextRequest) {
   let supabaseResponse = NextResponse.next({
     request,
@@ -23,7 +40,7 @@ export async function middleware(request: NextRequest) {
   const moduleDef = getModuleByRoute(path);
   if (moduleDef && !moduleDef.enabled && !path.startsWith('/admin')) {
     const hasAuthCookie = request.cookies.getAll().some(
-      c => c.name.startsWith('sb-') || c.name === 'kclmc_session' || c.name.includes('better-auth.session_token')
+      c => c.name.startsWith('sb-') || c.name.includes('better-auth.session_token')
     );
     if (!hasAuthCookie) {
       return NextResponse.redirect(new URL(`/403?from=${encodeURIComponent(path)}&req=disabled`, request.url));
@@ -74,21 +91,7 @@ export async function middleware(request: NextRequest) {
           }
 
           // Admin API checks
-          const isOrdersAdminApi =
-            path.startsWith('/api/orders') &&
-            (request.method === 'PUT' ||
-              request.method === 'DELETE' ||
-              (request.method === 'GET' && !request.nextUrl.searchParams.has('code')));
-
-          const isAdminApi =
-            path.startsWith('/api/admin') ||
-            path.startsWith('/api/reconcile') ||
-            (path.startsWith('/api/roster') && !path.startsWith('/api/roster/link')) ||
-            (path.startsWith('/api/links') && request.method !== 'GET') ||
-            isOrdersAdminApi ||
-            (path === '/api/telemetry' && request.method === 'GET');
-
-          if (isAdminApi && role < 1) {
+          if (isProtectedAdminApi(path, request) && role < 1) {
             return NextResponse.json({ error: 'Unauthorized: Committee access required' }, { status: 403 });
           }
 
@@ -129,25 +132,12 @@ export async function middleware(request: NextRequest) {
       url.searchParams.set('next', path);
       return NextResponse.redirect(url);
     }
-    const isOrdersAdminApi =
-      path.startsWith('/api/orders') &&
-      (request.method === 'PUT' ||
-        request.method === 'DELETE' ||
-        (request.method === 'GET' && !request.nextUrl.searchParams.has('code')));
-
-    if (
-      path.startsWith('/api/admin') ||
-      path.startsWith('/api/reconcile') ||
-      (path.startsWith('/api/roster') && !path.startsWith('/api/roster/link')) ||
-      (path.startsWith('/api/links') && request.method !== 'GET') ||
-      isOrdersAdminApi ||
-      (path === '/api/telemetry' && request.method === 'GET')
-    ) {
+    if (isProtectedAdminApi(path, request)) {
       return NextResponse.json({ error: 'Unauthorized: Committee access required' }, { status: 403 });
     }
 
     if (moduleDef && !moduleDef.enabled) {
-      return NextResponse.redirect(new URL('/dashboard?module_disabled=1', request.url));
+      return NextResponse.redirect(new URL(`/403?from=${encodeURIComponent(path)}&req=disabled`, request.url));
     }
     return supabaseResponse;
   }
@@ -180,21 +170,7 @@ export async function middleware(request: NextRequest) {
   } = await supabase.auth.getUser();
 
   // 3. Server-side middleware protection for Admin API endpoints
-  const isOrdersAdminApi =
-    path.startsWith('/api/orders') &&
-    (request.method === 'PUT' ||
-      request.method === 'DELETE' ||
-      (request.method === 'GET' && !request.nextUrl.searchParams.has('code')));
-
-  const isAdminApi =
-    path.startsWith('/api/admin') ||
-    path.startsWith('/api/reconcile') ||
-    (path.startsWith('/api/roster') && !path.startsWith('/api/roster/link')) ||
-    (path.startsWith('/api/links') && request.method !== 'GET') ||
-    isOrdersAdminApi ||
-    (path === '/api/telemetry' && request.method === 'GET');
-
-  if (isAdminApi) {
+  if (isProtectedAdminApi(path, request)) {
     const role = user ? await getAuthenticatedUserRole(supabase, user) : 0;
     if (role < 1) {
       return NextResponse.json(

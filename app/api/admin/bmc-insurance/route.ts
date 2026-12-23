@@ -11,9 +11,17 @@ import {
   BmcMemberRecipient,
 } from '@/lib/bmc_insurance';
 import { sendSmtpEmail } from '@/lib/bmc_smtp';
+import { verifyCsrfOrigin } from '@/lib/security/request-guards';
+import { getCloudflareEnv } from '@/lib/db/d1';
 
 export async function POST(request: Request) {
   try {
+    const cfEnv = await getCloudflareEnv();
+    const csrf = verifyCsrfOrigin(request, cfEnv);
+    if (!csrf.ok) {
+      return NextResponse.json({ error: csrf.error }, { status: 403 });
+    }
+
     const user = await getAuthenticatedUser(request);
     if (!user) {
       return NextResponse.json({ error: 'Unauthorized: Sign in required' }, { status: 401 });
@@ -35,19 +43,15 @@ export async function POST(request: Request) {
       syncRecords,
     } = body;
 
-    // Resolve SMTP settings (supports body overrides, Gmail, Purelymail)
-    const isGmail = Boolean(
-      body.smtpHost?.includes('gmail') ||
-      body.smtpUser?.includes('gmail') ||
-      body.gmailUser ||
-      process.env.GMAIL_USER ||
-      process.env.GMAIL_APP_PASS
-    );
-    const smtpHost = body.smtpHost || process.env.SMTP_HOST || (isGmail ? 'smtp.gmail.com' : 'smtp.purelymail.com');
-    const smtpPort = parseInt(body.smtpPort || process.env.SMTP_PORT || '465', 10);
-    const smtpUser = body.smtpUser || body.gmailUser || process.env.GMAIL_USER || process.env.SMTP_USER || '';
-    const smtpPass = body.smtpPass || body.gmailAppPass || process.env.GMAIL_APP_PASS || process.env.SMTP_PASS || '';
-    const smtpFrom = body.smtpFrom || process.env.SMTP_FROM || smtpUser || 'kclmc.committee@gmail.com';
+    // Resolve SMTP settings exclusively from server environment (no request-body overrides)
+    const gmailUser = cfEnv?.GMAIL_USER || process.env.GMAIL_USER || '';
+    const gmailAppPass = cfEnv?.GMAIL_APP_PASS || process.env.GMAIL_APP_PASS || '';
+    const isGmail = Boolean(gmailUser || gmailAppPass);
+    const smtpHost = cfEnv?.SMTP_HOST || process.env.SMTP_HOST || (isGmail ? 'smtp.gmail.com' : 'smtp.purelymail.com');
+    const smtpPort = parseInt(String(cfEnv?.SMTP_PORT || process.env.SMTP_PORT || '465'), 10);
+    const smtpUser = gmailUser || cfEnv?.SMTP_USER || process.env.SMTP_USER || '';
+    const smtpPass = gmailAppPass || cfEnv?.SMTP_PASS || process.env.SMTP_PASS || '';
+    const smtpFrom = cfEnv?.SMTP_FROM || process.env.SMTP_FROM || smtpUser || 'kclmc.committee@gmail.com';
 
     // ACTION: Status & SMTP readiness check
     if (action === 'status') {
@@ -259,7 +263,7 @@ export async function POST(request: Request) {
     if (action === 'send-batch') {
       if (!smtpUser || !smtpPass) {
         return NextResponse.json({
-          error: 'SMTP credentials (SMTP_USER / GMAIL_USER) are not configured. Please configure environment variables or supply them in Settings.',
+          error: 'SMTP credentials (SMTP_USER / GMAIL_USER) are not configured. Please configure environment variables on the server.',
         }, { status: 400 });
       }
 
@@ -348,7 +352,7 @@ export async function POST(request: Request) {
     if (action === 'send') {
       if (!smtpUser || !smtpPass) {
         return NextResponse.json({
-          error: 'SMTP credentials (SMTP_USER / GMAIL_USER) are not configured. Please configure environment variables or supply them in Settings.',
+          error: 'SMTP credentials (SMTP_USER / GMAIL_USER) are not configured. Please configure environment variables on the server.',
         }, { status: 400 });
       }
 
@@ -475,15 +479,15 @@ export async function GET(request: Request) {
       return NextResponse.json({ error: 'Forbidden: Committee clearance required' }, { status: 403 });
     }
 
-    const isGmail = Boolean(
-      process.env.GMAIL_USER ||
-      process.env.GMAIL_APP_PASS
-    );
-    const smtpHost = process.env.SMTP_HOST || (isGmail ? 'smtp.gmail.com' : 'smtp.purelymail.com');
-    const smtpPort = parseInt(process.env.SMTP_PORT || '465', 10);
-    const smtpUser = process.env.GMAIL_USER || process.env.SMTP_USER || '';
-    const smtpPass = process.env.GMAIL_APP_PASS || process.env.SMTP_PASS || '';
-    const smtpFrom = process.env.SMTP_FROM || smtpUser || 'kclmc.committee@gmail.com';
+    const cfEnv = await getCloudflareEnv();
+    const gmailUser = cfEnv?.GMAIL_USER || process.env.GMAIL_USER || '';
+    const gmailAppPass = cfEnv?.GMAIL_APP_PASS || process.env.GMAIL_APP_PASS || '';
+    const isGmail = Boolean(gmailUser || gmailAppPass);
+    const smtpHost = cfEnv?.SMTP_HOST || process.env.SMTP_HOST || (isGmail ? 'smtp.gmail.com' : 'smtp.purelymail.com');
+    const smtpPort = parseInt(String(cfEnv?.SMTP_PORT || process.env.SMTP_PORT || '465'), 10);
+    const smtpUser = gmailUser || cfEnv?.SMTP_USER || process.env.SMTP_USER || '';
+    const smtpPass = gmailAppPass || cfEnv?.SMTP_PASS || process.env.SMTP_PASS || '';
+    const smtpFrom = cfEnv?.SMTP_FROM || process.env.SMTP_FROM || smtpUser || 'kclmc.committee@gmail.com';
 
     return NextResponse.json({
       success: true,

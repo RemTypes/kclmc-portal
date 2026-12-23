@@ -1,22 +1,13 @@
 import { NextResponse } from 'next/server';
 import { createServerClient } from '@supabase/ssr';
 import { checkRateLimit, recordFailedAttempt, recordSuccessfulAttempt } from '@/lib/security/rate-limiter';
+import { getClientIp } from '@/lib/security/request-guards';
 import { validatePasswordStrength } from '@/lib/security/password-validator';
 import { setSessionCookies } from '@/lib/security/cookies';
 import { sanitizeEmail, sanitizeStudentId, sanitizeUniversity } from '@/lib/auth';
 import { trackServerEvent } from '@/lib/telemetry-server';
 import { memberRoster } from '@/lib/roster/service';
 import { autoBumpUserPasswordInD1 } from '@/lib/security/password-hasher';
-
-function getClientIp(request: Request): string {
-  const cfIp = request.headers.get('cf-connecting-ip');
-  if (cfIp) return cfIp.trim();
-  const forwarded = request.headers.get('x-forwarded-for');
-  if (forwarded) return forwarded.split(',')[0].trim();
-  const realIp = request.headers.get('x-real-ip');
-  if (realIp) return realIp.trim();
-  return '127.0.0.1';
-}
 
 export async function POST(request: Request) {
   const ip = getClientIp(request);

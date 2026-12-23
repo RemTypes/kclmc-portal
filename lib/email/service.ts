@@ -44,6 +44,14 @@ export async function sendEmail(
     }
   }
 
+  // Fail closed in production when the Cloudflare EMAIL binding is unavailable
+  if (process.env.NODE_ENV === 'production') {
+    return {
+      success: false,
+      error: 'Cloudflare EMAIL binding unavailable in production',
+    };
+  }
+
   // Development / Staging simulation: Output formatted email link to console
   console.log("\n========================================================");
   console.log(`📧 [EMAIL DISPATCH - LOCAL SIMULATION]`);

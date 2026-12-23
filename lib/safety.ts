@@ -149,6 +149,18 @@ export interface VCardOptions {
  * - Default mode: Only members with verified mobile phone numbers (ready for WhatsApp addition).
  * - includePending mode: All roster members (including emergency contacts and KCL emails for pending members).
  */
+/**
+ * Escapes a vCard 3.0 property value per RFC 2426, stripping control chars
+ * (CR, LF, NUL) to prevent vCard line/property injection and escaping `\`, `;`, `,`.
+ */
+function escapeVCardField(value: string | null | undefined): string {
+  return String(value ?? '')
+    .replace(/[\r\n\0]/g, '')
+    .replace(/\\/g, '\\\\')
+    .replace(/;/g, '\\;')
+    .replace(/,/g, '\\,');
+}
+
 export function generateMembersVCard(
   members: VCardMemberInput[],
   options?: VCardOptions
@@ -174,6 +186,12 @@ export function generateMembersVCard(
     const taggedFirstName = `KCLMC 26/27 - ${firstName}`;
     const tierLabel = (m.tier || 'member').toUpperCase();
 
+    const safeCardNum = escapeVCardField(cardNum);
+    const safeMemberName = escapeVCardField(memberName);
+    const safeLastName = escapeVCardField(lastName);
+    const safeTaggedFirstName = escapeVCardField(taggedFirstName);
+    const safeTierLabel = escapeVCardField(tierLabel);
+
     const hasPhone = Boolean(m.phone && validatePhoneNumber(m.phone));
     const cleanPhone = hasPhone ? formatPhoneNumberForWhatsApp(m.phone) : '';
 
@@ -183,8 +201,8 @@ export function generateMembersVCard(
       'PRODID:-//KCLMC//Climbing Pass Roster//EN',
       `REV:${nowIso}`,
       `UID:kclmc-26-27-${uidKey}`,
-      `FN:KCLMC 26/27 - ${memberName}`,
-      `N:${lastName};${taggedFirstName};;;`,
+      `FN:KCLMC 26/27 - ${safeMemberName}`,
+      `N:${safeLastName};${safeTaggedFirstName};;;`,
       'ORG:KCLMC 26/27',
       'TITLE:KCLMC 26/27 Member',
       'NICKNAME:KCLMC 26/27',
@@ -197,16 +215,16 @@ export function generateMembersVCard(
     }
 
     if (m.email) {
-      lines.push(`EMAIL;TYPE=INTERNET,HOME:${m.email.trim()}`);
+      lines.push(`EMAIL;TYPE=INTERNET,HOME:${escapeVCardField(m.email.trim())}`);
     } else if (/^K\d+$/i.test(cardNum)) {
-      lines.push(`EMAIL;TYPE=INTERNET,HOME:${cardNum.toLowerCase()}@kcl.ac.uk`);
+      lines.push(`EMAIL;TYPE=INTERNET,HOME:${escapeVCardField(cardNum.toLowerCase())}@kcl.ac.uk`);
     }
 
     if (hasPhone) {
-      lines.push(`NOTE:KCLSU ID: ${cardNum} | Tier: ${tierLabel} | Verified Pass`);
+      lines.push(`NOTE:KCLSU ID: ${safeCardNum} | Tier: ${safeTierLabel} | Verified Pass`);
     } else {
-      const emergencyInfo = m.emergencyContactName ? ` | Emergency: ${m.emergencyContactName}` : '';
-      lines.push(`NOTE:KCLSU ID: ${cardNum} | Tier: ${tierLabel} | Mobile Pending Verification${emergencyInfo}`);
+      const emergencyInfo = m.emergencyContactName ? ` | Emergency: ${escapeVCardField(m.emergencyContactName)}` : '';
+      lines.push(`NOTE:KCLSU ID: ${safeCardNum} | Tier: ${safeTierLabel} | Mobile Pending Verification${emergencyInfo}`);
     }
 
     lines.push('CATEGORIES:KCLMC 26/27');

@@ -1,16 +1,24 @@
 import { getCloudflareEnv, getD1Database } from "@/lib/db/d1";
 import { createBetterAuth } from "@/lib/auth/better-auth";
-import { checkRateLimit } from "@/lib/security/rate-limiter";
+import { checkRateLimit, consumeRequestQuota } from "@/lib/security/rate-limiter";
+import { getClientIp } from "@/lib/security/request-guards";
 import { getUserRole } from "@/lib/auth";
 
 export const dynamic = 'force-dynamic';
 
 async function handler(request: Request) {
   const url = new URL(request.url);
-  const ip =
-    request.headers.get("cf-connecting-ip") ||
-    request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ||
-    "127.0.0.1";
+  const ip = getClientIp(request);
+
+  let normalizedPath = '';
+  try {
+    normalizedPath = decodeURIComponent(url.pathname).replace(/\/+/g, '/').replace(/\/$/, '');
+  } catch {
+    return new Response(
+      JSON.stringify({ error: "Malformed request path." }),
+      { status: 400, headers: { "Content-Type": "application/json" } }
+    );
+  }
 
   const env = await getCloudflareEnv();
   const db = (await getD1Database()) || env?.DB;
@@ -20,63 +28,113 @@ async function handler(request: Request) {
     if (!rate.allowed) {
       return new Response(
         JSON.stringify({ error: "Too many requests. Please try again later." }),
-        { status: 429, headers: { "Content-Type": "application/json" } }
+        {
+          status: 429,
+          headers: {
+            "Content-Type": "application/json",
+            "Retry-After": String(rate.retryAfterSeconds || 900),
+          },
+        }
       );
     }
 
-    // Block direct password sign-in & sign-up bypasses (force flows through /api/auth/login and /api/auth/signup)
-    if (url.pathname.endsWith("/sign-in/email") || url.pathname.endsWith("/sign-in/email/")) {
+    const quota = await consumeRequestQuota(`ba:${ip}`, 15, 15 * 60 * 1000, db);
+    if (!quota.allowed) {
+      return new Response(
+        JSON.stringify({ error: "Too many authentication requests. Please try again later." }),
+        {
+          status: 429,
+          headers: {
+            "Content-Type": "application/json",
+            "Retry-After": String(quota.retryAfterSeconds),
+          },
+        }
+      );
+    }
+
+    // Block direct password sign-in, sign-up, and password reset/change bypasses
+    if (normalizedPath.endsWith("/sign-in/email")) {
       return new Response(
         JSON.stringify({ error: "Direct sign-in disabled. Use /api/auth/login for 2FA enforcement." }),
         { status: 403, headers: { "Content-Type": "application/json" } }
       );
     }
 
-    if (url.pathname.endsWith("/sign-up/email") || url.pathname.endsWith("/sign-up/email/")) {
+    if (normalizedPath.endsWith("/sign-up/email")) {
       return new Response(
         JSON.stringify({ error: "Direct sign-up disabled. Use /api/auth/signup for password policy enforcement." }),
         { status: 403, headers: { "Content-Type": "application/json" } }
       );
     }
 
+    if (normalizedPath.endsWith("/reset-password") || normalizedPath.endsWith("/change-password")) {
+      return new Response(
+        JSON.stringify({ error: "Direct password modification disabled. Use /api/auth/reset-password for policy enforcement." }),
+        { status: 403, headers: { "Content-Type": "application/json" } }
+      );
+    }
+
     // Block magic link 2FA bypass for committee accounts (static list + database profiles)
-    if (url.pathname.endsWith("/sign-in/magic-link") || url.pathname.endsWith("/sign-in/magic-link/")) {
+    if (normalizedPath.endsWith("/sign-in/magic-link")) {
+      let email = '';
       try {
         const cloned = request.clone();
-        const body = await cloned.json();
-        const email = String(body?.email || '').trim().toLowerCase();
-        let isCommittee = getUserRole(email) >= 1;
-
-        if (!isCommittee && db && email) {
-          try {
-            const row = (await db
-              .prepare(`
-                SELECT COALESCE(p.role, u.role, 0) AS role
-                FROM users u
-                LEFT JOIN profiles p ON p.id = u.id
-                WHERE LOWER(u.email) = LOWER(?)
-                UNION ALL
-                SELECT COALESCE(p.role, ba.role, 0) AS role
-                FROM "user" ba
-                LEFT JOIN profiles p ON p.id = ba.id
-                WHERE LOWER(ba.email) = LOWER(?)
-                LIMIT 1
-              `)
-              .bind(email, email)
-              .first()) as { role: number } | null;
-            if (row && Number(row.role) >= 1) {
-              isCommittee = true;
-            }
-          } catch {}
+        const contentType = (cloned.headers.get("content-type") || "").toLowerCase();
+        if (contentType.includes("application/x-www-form-urlencoded")) {
+          const text = await cloned.text();
+          const params = new URLSearchParams(text);
+          email = String(params.get("email") || "").trim().toLowerCase();
+        } else {
+          const body = await cloned.json();
+          if (body && typeof body === "object") {
+            email = String((body as any).email || "").trim().toLowerCase();
+          }
         }
+      } catch {
+        return new Response(
+          JSON.stringify({ error: "Unable to parse magic-link request body." }),
+          { status: 400, headers: { "Content-Type": "application/json" } }
+        );
+      }
 
-        if (isCommittee) {
-          return new Response(
-            JSON.stringify({ error: "Magic link sign-in is disabled for Committee members. Please sign in with password and mandatory 2FA at /login." }),
-            { status: 403, headers: { "Content-Type": "application/json" } }
-          );
-        }
-      } catch {}
+      if (!email) {
+        return new Response(
+          JSON.stringify({ error: "Email address is required for magic-link sign-in." }),
+          { status: 400, headers: { "Content-Type": "application/json" } }
+        );
+      }
+
+      let isCommittee = getUserRole(email) >= 1;
+
+      if (!isCommittee && db) {
+        try {
+          const row = (await db
+            .prepare(`
+              SELECT COALESCE(p.role, u.role, 0) AS role
+              FROM users u
+              LEFT JOIN profiles p ON p.id = u.id
+              WHERE LOWER(u.email) = LOWER(?)
+              UNION ALL
+              SELECT COALESCE(p.role, ba.role, 0) AS role
+              FROM "user" ba
+              LEFT JOIN profiles p ON p.id = ba.id
+              WHERE LOWER(ba.email) = LOWER(?)
+              LIMIT 1
+            `)
+            .bind(email, email)
+            .first()) as { role: number } | null;
+          if (row && Number(row.role) >= 1) {
+            isCommittee = true;
+          }
+        } catch {}
+      }
+
+      if (isCommittee) {
+        return new Response(
+          JSON.stringify({ error: "Magic link sign-in is disabled for Committee members. Please sign in with password and mandatory 2FA at /login." }),
+          { status: 403, headers: { "Content-Type": "application/json" } }
+        );
+      }
     }
   }
 

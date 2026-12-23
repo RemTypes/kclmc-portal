@@ -61,6 +61,16 @@ export const modulesConfig: Record<string, ModuleDefinition> = {
     requiredRole: 0,
     category: 'content',
   },
+  lubeHub: {
+    id: 'lubeHub',
+    name: 'LUBE Hub',
+    description: 'London University Bouldering Events main hub',
+    route: '/lube',
+    brand: 'lube',
+    enabled: false,
+    requiredRole: 0,
+    category: 'competitions',
+  },
   lubeComps: {
     id: 'lubeComps',
     name: 'LUBE Comps Schedule',

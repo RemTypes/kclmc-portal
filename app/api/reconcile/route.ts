@@ -2,8 +2,14 @@ import { NextResponse } from 'next/server';
 import { createAdminClient, isSupabaseConfigured } from '@/lib/supabase/server';
 import { getAuthenticatedUser } from '@/lib/auth/server';
 import { store } from '@/lib/store';
+import { verifyCsrfOrigin } from '@/lib/security/request-guards';
 
 export async function POST(request: Request) {
+  const csrf = verifyCsrfOrigin(request);
+  if (!csrf.ok) {
+    return NextResponse.json({ error: csrf.error }, { status: 403 });
+  }
+
   try {
     const user = await getAuthenticatedUser(request);
     if (!user || user.role < 1) {

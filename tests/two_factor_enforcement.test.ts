@@ -141,19 +141,20 @@ describe('Two-Factor Enforcement & Cloudflare Edge Hardening (M1)', () => {
   });
 
   describe('[SEC-05] Middleware Disabled Module Guard in Fallback Branch', () => {
-    it('redirects to /dashboard?module_disabled=1 when accessing disabled module in Supabase fallback mode', async () => {
+    it('redirects to /403 with req=disabled when accessing disabled module in Supabase fallback mode', async () => {
       const origUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
       const origKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
       process.env.NEXT_PUBLIC_SUPABASE_URL = 'https://placeholder-project.supabase.co';
 
       try {
         const req = new NextRequest('http://localhost:3000/drops/lube');
-        req.cookies.set('kclmc_session', 'active');
+        req.cookies.set('sb-test-auth-token', 'active');
 
         const res = await middleware(req);
         expect(res.status).toBe(307);
         const location = res.headers.get('location') || '';
-        expect(location).toContain('/dashboard?module_disabled=1');
+        expect(location).toContain('/403');
+        expect(location).toContain('req=disabled');
       } finally {
         if (origUrl !== undefined) process.env.NEXT_PUBLIC_SUPABASE_URL = origUrl;
         else delete process.env.NEXT_PUBLIC_SUPABASE_URL;

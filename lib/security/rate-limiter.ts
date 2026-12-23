@@ -31,6 +31,7 @@ interface AttemptRecord {
 // In-memory stores with automatic cleanup
 const ipStore = new Map<string, AttemptRecord>();
 const accountStore = new Map<string, AttemptRecord>();
+const quotaStore = new Map<string, number[]>();
 const auditLogs: SecurityAuditEvent[] = [];
 
 // Configuration constants
@@ -79,7 +80,102 @@ export function getSecurityAuditLogs(limit = 100): SecurityAuditEvent[] {
 export function clearRateLimitStores(): void {
   ipStore.clear();
   accountStore.clear();
+  quotaStore.clear();
   auditLogs.length = 0;
+}
+
+export interface RequestQuotaResult {
+  allowed: boolean;
+  remaining: number;
+  retryAfterSeconds: number;
+}
+
+/**
+ * Sliding-window request quota rate limiter for public and sensitive endpoints.
+ * Uses an in-memory sliding window map (cleared via `clearRateLimitStores()`),
+ * and optionally persists/checks against a D1 `rate_limits` table when `db` is provided
+ * (gracefully falling back to the in-memory counter if the table is unavailable).
+ */
+export async function consumeRequestQuota(
+  key: string,
+  maxRequests: number,
+  windowMs: number,
+  db?: any
+): Promise<RequestQuotaResult> {
+  const now = Date.now();
+  const cutoff = now - windowMs;
+  const cleanKey = String(key || 'anonymous').slice(0, 200);
+
+  if (quotaStore.size > 5000) {
+    for (const [k, timestamps] of quotaStore.entries()) {
+      const active = timestamps.filter(ts => ts > cutoff);
+      if (active.length === 0) quotaStore.delete(k);
+      else quotaStore.set(k, active);
+    }
+  }
+
+  const memTimestamps = (quotaStore.get(cleanKey) || []).filter(ts => ts > cutoff);
+  let memResult: RequestQuotaResult;
+
+  if (memTimestamps.length >= maxRequests) {
+    const oldest = memTimestamps[0] ?? now;
+    quotaStore.set(cleanKey, memTimestamps);
+    memResult = {
+      allowed: false,
+      remaining: 0,
+      retryAfterSeconds: Math.max(1, Math.ceil((oldest + windowMs - now) / 1000)),
+    };
+  } else {
+    memTimestamps.push(now);
+    quotaStore.set(cleanKey, memTimestamps);
+    memResult = {
+      allowed: true,
+      remaining: Math.max(0, maxRequests - memTimestamps.length),
+      retryAfterSeconds: 0,
+    };
+  }
+
+  if (db && typeof db.prepare === 'function') {
+    try {
+      await db
+        .prepare('DELETE FROM rate_limits WHERE key = ? AND created_at <= ?')
+        .bind(cleanKey, cutoff)
+        .run();
+
+      const row = (await db
+        .prepare('SELECT COUNT(*) AS cnt, MIN(created_at) AS oldest FROM rate_limits WHERE key = ? AND created_at > ?')
+        .bind(cleanKey, cutoff)
+        .first()) as { cnt?: number; oldest?: number } | null;
+
+      if (row && typeof row.cnt === 'number') {
+        if (row.cnt >= maxRequests) {
+          const oldest = typeof row.oldest === 'number' ? row.oldest : now;
+          return {
+            allowed: false,
+            remaining: 0,
+            retryAfterSeconds: Math.max(1, Math.ceil((oldest + windowMs - now) / 1000)),
+          };
+        }
+
+        await db
+          .prepare('INSERT INTO rate_limits (key, created_at) VALUES (?, ?)')
+          .bind(cleanKey, now)
+          .run();
+
+        const d1Remaining = Math.max(0, maxRequests - (row.cnt + 1));
+        if (!memResult.allowed) return memResult;
+        return {
+          allowed: true,
+          remaining: Math.min(memResult.remaining, d1Remaining),
+          retryAfterSeconds: 0,
+        };
+      }
+    } catch {
+      // Gracefully fall back to in-memory counter when table does not exist in mocks/tests
+    }
+  }
+
+  return memResult;
 }
 
 export interface RateLimitCheckResult {
@@ -270,12 +366,15 @@ export function recordSuccessfulAttempt(ip: string, email?: string): void {
 }
 
 /**
- * Validate CAPTCHA challenge token.
- * Accepts Cloudflare Turnstile token or cryptographic simulation token.
- * Only allows 'bypass_test_token' when process.env.NODE_ENV === 'test'.
- * Rejects arbitrary 20-char strings in production unless verified against Cloudflare Turnstile (TURNSTILE_SECRET_KEY) or explicitly in test mode.
+ * Synchronous CAPTCHA challenge token validator (non-production only).
+ * ALWAYS returns `false` when `process.env.NODE_ENV === 'production'`.
+ * Use `verifyCaptchaTokenServer()` in route handlers for real Cloudflare Turnstile verification.
  */
 export function verifyCaptchaToken(token: string | null | undefined): boolean {
+  if (process.env.NODE_ENV === 'production') {
+    return false;
+  }
+
   if (!token) return false;
   const trimmed = token.trim();
   if (trimmed.length < 5) return false;
@@ -292,7 +391,7 @@ export function verifyCaptchaToken(token: string | null | undefined): boolean {
     return true;
   }
 
-  // Reject arbitrary 20-char strings in production unless verified against Cloudflare Turnstile or in test mode
+  // Reject arbitrary 20-char strings unless explicitly in test mode or key is set
   if (trimmed.length >= 20) {
     if (isTest || Boolean(process.env.TURNSTILE_SECRET_KEY)) {
       return true;
@@ -301,4 +400,55 @@ export function verifyCaptchaToken(token: string | null | undefined): boolean {
   }
 
   return false;
+}
+
+/**
+ * Server-side Cloudflare Turnstile verification.
+ * - Rejects empty/short tokens.
+ * - In non-production when TURNSTILE_SECRET_KEY is unset, delegates to synchronous `verifyCaptchaToken`.
+ * - In production when TURNSTILE_SECRET_KEY is unset, logs an error and fails closed (`false`).
+ * - Otherwise verifies the token via POST to Cloudflare Turnstile siteverify API.
+ */
+export async function verifyCaptchaTokenServer(
+  token: string | null | undefined,
+  remoteIp?: string,
+  env?: Record<string, any>
+): Promise<boolean> {
+  if (!token || token.trim().length < 5) {
+    return false;
+  }
+
+  const secret = env?.TURNSTILE_SECRET_KEY || process.env.TURNSTILE_SECRET_KEY;
+  if (!secret) {
+    if (process.env.NODE_ENV !== 'production') {
+      return verifyCaptchaToken(token);
+    }
+    console.error('[Turnstile] TURNSTILE_SECRET_KEY is not configured in production; failing closed.');
+    return false;
+  }
+
+  try {
+    const form = new URLSearchParams();
+    form.set('secret', secret);
+    form.set('response', token.trim());
+    if (remoteIp && remoteIp.trim()) {
+      form.set('remoteip', remoteIp.trim());
+    }
+
+    const res = await fetch('https://challenges.cloudflare.com/turnstile/v0/siteverify', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      body: form.toString(),
+    });
+
+    if (!res.ok) {
+      return false;
+    }
+
+    const data = (await res.json().catch(() => null)) as { success?: boolean } | null;
+    return Boolean(data?.success);
+  } catch (err) {
+    console.error('[Turnstile] siteverify request failed:', err);
+    return false;
+  }
 }

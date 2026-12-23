@@ -1,8 +1,19 @@
 import { NextResponse } from 'next/server';
 import { createClient, isSupabaseConfigured } from '@/lib/supabase/server';
 import { getAuthenticatedUser } from '@/lib/auth/server';
+import { getClientIp } from '@/lib/security/request-guards';
+import { consumeRequestQuota } from '@/lib/security/rate-limiter';
+import { getD1Database } from '@/lib/db/d1';
 
+const MAX_FALLBACK_TELEMETRY = 100;
 let fallbackTelemetry: any[] = [];
+
+function pushFallbackTelemetry(event: any) {
+  if (fallbackTelemetry.length >= MAX_FALLBACK_TELEMETRY) {
+    fallbackTelemetry.shift();
+  }
+  fallbackTelemetry.push(event);
+}
 
 export async function GET(request: Request): Promise<NextResponse>;
 export async function GET(): Promise<NextResponse>;
@@ -33,6 +44,22 @@ export async function GET(request?: Request): Promise<NextResponse> {
 }
 
 export async function POST(request: Request) {
+  const ip = getClientIp(request);
+  let db: any = null;
+  try {
+    db = await getD1Database();
+  } catch {}
+  const quota = await consumeRequestQuota(`telemetry:${ip}`, 60, 15 * 60 * 1000, db);
+  if (!quota.allowed) {
+    return NextResponse.json(
+      { error: 'Too many telemetry events. Please try again later.' },
+      {
+        status: 429,
+        headers: { 'Retry-After': String(quota.retryAfterSeconds) },
+      }
+    );
+  }
+
   try {
     const rawBody = await request.text();
     if (rawBody.length > 32768) {
@@ -60,10 +87,10 @@ export async function POST(request: Request) {
       });
 
       if (error) {
-        fallbackTelemetry.push(event);
+        pushFallbackTelemetry(event);
       }
     } else {
-      fallbackTelemetry.push(event);
+      pushFallbackTelemetry(event);
     }
 
     return NextResponse.json({ success: true });
