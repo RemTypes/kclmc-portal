@@ -57,17 +57,14 @@ export const COPY_AUDIT_RULES: RuleDefinition[] = [
   {
     id: 'DEPRECATED_2FA_MESSAGING',
     severity: 'warning',
-    pattern: /(2fa|two-factor|authenticator app|totp code|scan qr with authenticator)/gi,
+    pattern: /(email otp code sent|enter email otp|legacy email otp|mandatory 2fa has been decommissioned|verify-otp)/gi,
     filter: (line: string) => {
       const trimmed = line.trim();
-      // Ignore comments or internal token field names if not in user strings
-      if (trimmed.startsWith('//') && !trimmed.includes('2FA')) return false;
-      // Allow Google app password helper text in BMC if it explicitly refers to Google Account 2FA
-      if (line.includes('myaccount.google.com/apppasswords')) return false;
+      if (trimmed.startsWith('//')) return false;
       return true;
     },
-    message: 'Reference to 2FA / Authenticator App in frontend copy. Mandatory 2FA has been decommissioned.',
-    suggestion: 'Remove or update copy so users are not told they need to scan QR codes or enter 2FA codes.'
+    message: 'Reference to retired Email OTP / legacy 2FA messaging in frontend copy.',
+    suggestion: 'Use active TOTP Login Gate 2FA copy (6-digit authenticator app code via /api/auth/verify-2fa).'
   },
   {
     id: 'DEV_LOCALHOST_URL_IN_UI',
@@ -84,10 +81,10 @@ export const COPY_AUDIT_RULES: RuleDefinition[] = [
   {
     id: 'DEAD_2FA_API_ENDPOINTS',
     severity: 'warning',
-    pattern: /(\/api\/auth\/(setup-2fa|verify-2fa|verify-otp)|\/api\/admin\/reset-2fa)/g,
+    pattern: /\/api\/auth\/verify-otp\b/g,
     filter: (line: string) => !line.trim().startsWith('//'),
-    message: 'Frontend component calls decommissioned 2FA API endpoints.',
-    suggestion: 'Remove the API call or decouple component from retired 2FA flows.'
+    message: 'Frontend component calls retired /api/auth/verify-otp alias endpoint.',
+    suggestion: 'Use the active /api/auth/verify-2fa endpoint instead.'
   }
 ];
 
@@ -216,7 +213,8 @@ if (isDirectCli) {
   if (results.violations.length === 0) {
     console.log(`✅ All frontend text and copy is completely up to date!`);
     console.log(`   - 0 Supabase mentions found in UI`);
-    console.log(`   - 0 Decommissioned 2FA prompts found`);
+    console.log(`   - 0 Retired Email OTP / legacy 2FA prompts found`);
+    console.log(`   - 0 Calls to retired /api/auth/verify-otp endpoint`);
     console.log(`   - 0 Localhost URLs in client components\n`);
     process.exit(0);
   }

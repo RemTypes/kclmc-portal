@@ -1,9 +1,15 @@
 # KCLMC Platform - Production Review Report
 
-**Date**: 2026-11-03  
+**Date**: 2026-11-03 (Post-Audit Remediation Updated: 2026-12-23)  
 **Repository**: `kclmc-portal` (`https://github.com/RemTypes/kclmc-portal`)  
 **Branch Audited**: `epic/replace-supabase` (`3ebd81a`)  
 **Target Architecture**: Next.js 16 (App Router) • OpenNext Cloudflare (`@opennextjs/cloudflare`) • Cloudflare Workers (`workerd` + `nodejs_compat`) • Cloudflare D1 (SQLite) • Better Auth
+
+> **Post-Audit Remediation Status (PRs 1–4)**:
+> - **PR 1 (`fix/security-secrets-2fa-and-preview-d1` — `fbc16a5`)**: Removed hardcoded fallback secrets, isolated `kclmc-preview` D1 database in `wrangler.jsonc`, and persisted cross-isolate 2FA challenges in D1 table `two_factor_challenges` (`d1/migrations/0001_two_factor_challenges.sql`) with atomic `attempts_left` and `consumed_at` replay protection.
+> - **PR 2 (`fix/security-rate-limits-turnstile-and-api-hardening` — `f3c50fa`)**: Added sliding-window `consumeRequestQuota()` rate limiting, server-side Cloudflare Turnstile `siteverify` verification (`verifyCaptchaTokenServer()`, failing closed in production when `TURNSTILE_SECRET_KEY` is unset), centralized `getClientIp()` (`cf-connecting-ip` priority) and `verifyCsrfOrigin()` guards (`lib/security/request-guards.ts`), and hardened output escaping and API authorization.
+> - **PR 3 (`feat/d1-complete-migration-with-readonly-fallback` — `0fb5a6b`)**: Migrated remaining routes and CMS flows (`/api/content`, `/api/links`, `/api/orders`, `/api/reconcile`, `/api/telemetry`, `/api/health`, `/api/admin/bmc-insurance`, `/api/auth/signup`, `app/admin/content`, `app/admin/export`, `app/(kclmc)/drops/kclmc`, `app/(kclmc)/guides`, `app/(lube)/drops/lube`) to Cloudflare D1 (`d1/migrations/0002_cms_bmc_and_orders_schema.sql`) with read-only Supabase fallback, added automated preview provisioning (`npm run db:setup-d1` / `scripts/setup_cloudflare_d1.ts`), replaced the placeholder pass QR with real `QRCodeSVG` on `/pass/[orderCode]`, and added live camera `BarcodeDetector` QR scanning on `/admin/scan`.
+> - **PR 4 (`chore/ci-lint-and-codebase-modularization`)**: Added GitHub Actions CI gate (`.github/workflows/ci.yml`), removed unused `playwright` devDependency and obsolete `.eslintrc.json`, replaced broken `next lint` with `tsc --noEmit && tsx scripts/check_frontend_copy.ts`, modularized `lib/roster/service.ts` into `types.ts` / `postgres-adapter.ts` / `in-memory-adapter.ts` / `service.ts` (breaking the circular import with `d1-adapter.ts`), removed global `process.env` mutation loops from `getCloudflareEnv()`, scoped `check_frontend_copy.ts` so active Login Gate 2FA copy produces **0 errors and 0 warnings**, and synchronized `sample.env`, `SESSION_HANDOVER.md`, and this report.
 
 ---
 

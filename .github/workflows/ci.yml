@@ -1,0 +1,39 @@
+name: CI Gate
+
+on:
+  pull_request:
+  push:
+    branches:
+      - main
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: TypeScript typecheck
+        run: ./node_modules/.bin/tsc --noEmit
+
+      - name: Frontend copy audit
+        run: npm run check:frontend-copy
+
+      - name: Test suite
+        run: npm test
+
+      - name: Build Cloudflare Worker bundle
+        run: npm run build:worker
+        env:
+          BETTER_AUTH_SECRET: ci-build-verification-secret-32-chars-minimum
