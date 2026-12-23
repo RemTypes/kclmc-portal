@@ -1,11 +1,12 @@
+import crypto from 'crypto';
 import { NextResponse } from 'next/server';
-import { createAdminClient, isSupabaseConfigured } from '@/lib/supabase/server';
+import { createAdminClient, createReadOnlyFallbackClient, isSupabaseConfigured } from '@/lib/supabase/server';
 import { getAuthenticatedUser } from '@/lib/auth/server';
 import { modulesConfig } from '@/config/modules.config';
 import { verifyCsrfOrigin, getClientIp } from '@/lib/security/request-guards';
 import { consumeRequestQuota } from '@/lib/security/rate-limiter';
 import { getD1Database } from '@/lib/db/d1';
-import type { MerchOrder } from '@/types/database';
+import { store } from '@/lib/store';
 
 function isModuleEnabled(moduleKey: string): boolean {
   if (moduleKey === 'gearMerch' || moduleKey === 'dropsKclmc') {
@@ -14,49 +15,70 @@ function isModuleEnabled(moduleKey: string): boolean {
   return Boolean(modulesConfig[moduleKey]?.enabled);
 }
 
+function parseOrderItems(rawItems: any): any[] {
+  if (Array.isArray(rawItems)) return rawItems;
+  if (typeof rawItems === 'string') {
+    try {
+      const parsed = JSON.parse(rawItems);
+      return Array.isArray(parsed) ? parsed : [];
+    } catch {
+      return [];
+    }
+  }
+  return [];
+}
 
+function maskCustomerName(name: string): string {
+  const trimmed = String(name || '').trim();
+  if (!trimmed) return 'Member';
+  const parts = trimmed.split(/\s+/);
+  if (parts.length === 1) return parts[0];
+  const first = parts[0];
+  const lastInitial = parts[parts.length - 1].charAt(0).toUpperCase();
+  return lastInitial ? `${first} ${lastInitial}.` : first;
+}
 
-// In-memory fallback cache for development when Supabase is not configured
-let fallbackOrders: MerchOrder[] = [
-  {
-    id: '1',
-    user_id: null,
-    order_code: 'KCL-1234',
-    customer_name: 'Alice Climber',
-    customer_email: 'alice@kcl.ac.uk',
-    items: [{ name: 'KCLMC Alpine Tee', size: 'M' }],
-    total_pence: 1800,
-    brand: 'KCL',
-    status: 'paid',
-    created_at: new Date().toISOString(),
-    updated_at: new Date().toISOString(),
-  },
-  {
-    id: '2',
-    user_id: null,
-    order_code: 'KCL-5678',
-    customer_name: 'Bob Boulderer',
-    customer_email: 'bob@kcl.ac.uk',
-    items: [{ name: 'KCLMC Summit Hoodie', size: 'L' }],
-    total_pence: 3500,
-    brand: 'KCL',
-    status: 'pending',
-    created_at: new Date().toISOString(),
-    updated_at: new Date().toISOString(),
-  },
-];
+function formatOrderResponse(order: {
+  id: string;
+  order_code: string;
+  customer_name: string;
+  customer_email?: string;
+  items: any;
+  status: string;
+  total_pence: number;
+}, isCommittee: boolean) {
+  const base: Record<string, any> = {
+    id: order.id,
+    orderCode: order.order_code,
+    customerName: isCommittee ? order.customer_name : maskCustomerName(order.customer_name),
+    items: parseOrderItems(order.items),
+    status: String(order.status || 'pending').toUpperCase(),
+    total: Number(order.total_pence || 0) / 100,
+  };
+  if (isCommittee && order.customer_email !== undefined) {
+    base.customerEmail = order.customer_email;
+  }
+  return base;
+}
 
 export async function GET(request: Request) {
   const { searchParams } = new URL(request.url);
   const code = searchParams.get('code');
 
   try {
+    let db: any = null;
+    try {
+      db = await getD1Database();
+    } catch {}
+
+    let user: any = null;
+    try {
+      user = await getAuthenticatedUser(request);
+    } catch {}
+    const isCommittee = Boolean(user && user.role >= 1);
+
     if (code) {
       const ip = getClientIp(request);
-      let db: any = null;
-      try {
-        db = await getD1Database();
-      } catch {}
       const quota = await consumeRequestQuota(`orders_get:${ip}`, 30, 15 * 60 * 1000, db);
       if (!quota.allowed) {
         return NextResponse.json(
@@ -73,88 +95,113 @@ export async function GET(request: Request) {
         return NextResponse.json({ error: 'Invalid order code format' }, { status: 400 });
       }
 
+      // 1. Primary: D1 lookup
+      if (db) {
+        try {
+          const row = await db
+            .prepare('SELECT * FROM merch_orders WHERE UPPER(order_code) = ? LIMIT 1')
+            .bind(cleanCode)
+            .first();
+          if (row) {
+            return NextResponse.json(formatOrderResponse(row as any, isCommittee));
+          }
+        } catch (d1Err) {
+          console.warn('[Orders GET] D1 lookup error, falling back:', d1Err);
+        }
+      }
+
+      // 2. Read-only Supabase fallback
       if (isSupabaseConfigured()) {
-        const adminClient = createAdminClient();
-        const { data, error } = await adminClient
+        const roClient = db ? createReadOnlyFallbackClient() : createAdminClient();
+        const { data, error } = await roClient
           .from('merch_orders')
           .select('*')
           .eq('order_code', cleanCode)
           .maybeSingle();
 
         if (!error && data) {
-          return NextResponse.json({
-            id: data.id,
-            orderCode: data.order_code,
-            customerName: data.customer_name,
-            customerEmail: data.customer_email,
-            items: data.items,
-            status: data.status.toUpperCase(),
-            total: data.total_pence / 100,
-          });
+          return NextResponse.json(formatOrderResponse(data as any, isCommittee));
         }
-
-        return NextResponse.json({ error: 'Order not found' }, { status: 404 });
       }
 
-      // Supabase not configured: fallback cache
-      const fallback = fallbackOrders.find(o => o.order_code === cleanCode);
+      // 3. Unified in-memory store fallback
+      const fallback = store.getOrder(cleanCode);
       if (fallback) {
-        return NextResponse.json({
-          id: fallback.id,
-          orderCode: fallback.order_code,
-          customerName: fallback.customer_name,
-          customerEmail: fallback.customer_email,
-          items: fallback.items,
-          status: fallback.status.toUpperCase(),
-          total: fallback.total_pence / 100,
-        });
+        return NextResponse.json(
+          formatOrderResponse(
+            {
+              id: fallback.id,
+              order_code: fallback.orderCode,
+              customer_name: fallback.customerName,
+              customer_email: fallback.customerEmail,
+              items: fallback.items,
+              status: fallback.status,
+              total_pence: Math.round(Number(fallback.total || 0) * 100),
+            },
+            isCommittee
+          )
+        );
       }
+
       return NextResponse.json({ error: 'Order not found' }, { status: 404 });
     }
 
     // Restrict unauthenticated listing of customer PII: require committee role before any data retrieval
-    const user = await getAuthenticatedUser(request);
-    if (!user || user.role < 1) {
+    if (!isCommittee) {
       return NextResponse.json(
         { error: 'Unauthorized: Committee access required to list all orders' },
         { status: 403 }
       );
     }
 
+    // 1. Primary: D1 (up to 500 rows, no 50-row truncation)
+    if (db) {
+      try {
+        const { results } = await db
+          .prepare('SELECT * FROM merch_orders ORDER BY created_at DESC LIMIT 500')
+          .all();
+        if (Array.isArray(results) && (results.length > 0 || !isSupabaseConfigured())) {
+          return NextResponse.json(results.map((d: any) => formatOrderResponse(d, true)));
+        }
+      } catch (d1Err) {
+        console.warn('[Orders GET list] D1 error, falling back:', d1Err);
+      }
+    }
+
+    // 2. Read-only Supabase fallback
     if (isSupabaseConfigured()) {
-      const adminClient = createAdminClient();
-      const { data, error } = await adminClient
+      const roClient = db ? createReadOnlyFallbackClient() : createAdminClient();
+      const { data, error } = await roClient
         .from('merch_orders')
         .select('*')
         .order('created_at', { ascending: false })
-        .limit(50);
+        .limit(500);
 
       if (!error && data) {
-        return NextResponse.json(data.map((d: any) => ({
-          id: d.id,
-          orderCode: d.order_code,
-          customerName: d.customer_name,
-          customerEmail: d.customer_email,
-          items: d.items,
-          status: d.status.toUpperCase(),
-          total: d.total_pence / 100,
-        })));
+        return NextResponse.json(data.map((d: any) => formatOrderResponse(d, true)));
       }
 
       return NextResponse.json([]);
     }
 
-    // Fallback cache
-    return NextResponse.json(fallbackOrders.map(d => ({
-      id: d.id,
-      orderCode: d.order_code,
-      customerName: d.customer_name,
-      customerEmail: d.customer_email,
-      items: d.items,
-      status: d.status.toUpperCase(),
-      total: d.total_pence / 100,
-    })));
-  } catch (err: any) {
+    // 3. Unified in-memory store fallback
+    return NextResponse.json(
+      store.getOrders().map(d =>
+        formatOrderResponse(
+          {
+            id: d.id,
+            order_code: d.orderCode,
+            customer_name: d.customerName,
+            customer_email: d.customerEmail,
+            items: d.items,
+            status: d.status,
+            total_pence: Math.round(Number(d.total || 0) * 100),
+          },
+          true
+        )
+      )
+    );
+  } catch {
     if (code) {
       return NextResponse.json({ error: 'Order not found' }, { status: 404 });
     }
@@ -188,7 +235,7 @@ export async function POST(request: Request) {
     const body = await request.json();
     const rawBrand = String(body.brand || '').toUpperCase().trim();
     const isLube = rawBrand === 'LUBE';
-    const brand = isLube ? 'LUBE' : 'KCL';
+    const brand: 'KCL' | 'LUBE' = isLube ? 'LUBE' : 'KCL';
 
     // Module enablement defense-in-depth gate
     if (isLube && !isModuleEnabled('dropsLube')) {
@@ -204,66 +251,155 @@ export async function POST(request: Request) {
       );
     }
 
-    const orderCode = `${brand}-${Math.floor(Math.random() * 9000 + 1000).toString()}`;
+    // Cryptographic 8-hex order code
+    const orderCode = `${brand}-${crypto.randomBytes(4).toString('hex').toUpperCase()}`;
 
-    // Validate amount to prevent price tampering
+    // Validate amount to prevent price tampering (must be strictly positive and finite)
     let totalPence = 2000;
     if (body.total !== undefined) {
-      if (typeof body.total !== 'number' || !Number.isFinite(body.total) || body.total < 0 || body.total > 5000) {
+      if (typeof body.total !== 'number' || !Number.isFinite(body.total) || body.total <= 0 || body.total > 5000) {
         return NextResponse.json({ error: 'Invalid total amount' }, { status: 400 });
       }
       totalPence = Math.round(body.total * 100);
     }
 
-    const rawName = typeof body.customerName === 'string' ? body.customerName : (typeof body.customText === 'string' ? body.customText : 'Member');
-    const rawEmail = typeof body.customerEmail === 'string' ? body.customerEmail : 'member@kcl.ac.uk';
+    const rawName =
+      typeof body.customerName === 'string'
+        ? body.customerName
+        : typeof body.customText === 'string'
+        ? body.customText
+        : 'Member';
+    const rawEmail =
+      typeof body.customerEmail === 'string' ? body.customerEmail : 'member@kcl.ac.uk';
 
     const customerName = rawName.replace(/[<>\0\r\n]/g, '').trim().slice(0, 100) || 'Member';
     const customerEmail = rawEmail.replace(/[<>\0\r\n]/g, '').trim().slice(0, 150) || 'member@kcl.ac.uk';
 
-    const items = Array.isArray(body.items) && body.items.length > 0
-      ? body.items.slice(0, 20).map((it: any) => ({
-          name: String(it?.name || 'KCLMC Stash').replace(/[<>\0\r\n]/g, '').trim().slice(0, 100),
-          size: String(it?.size || 'M').replace(/[<>\0\r\n]/g, '').trim().slice(0, 10),
-        }))
-      : [{ name: String(body.garment || 'KCLMC Stash').replace(/[<>\0\r\n]/g, '').trim().slice(0, 100), size: String(body.size || 'M').replace(/[<>\0\r\n]/g, '').trim().slice(0, 10) }];
+    const items =
+      Array.isArray(body.items) && body.items.length > 0
+        ? body.items.slice(0, 20).map((it: any) => ({
+            name: String(it?.name || 'KCLMC Stash').replace(/[<>\0\r\n]/g, '').trim().slice(0, 100),
+            size: String(it?.size || 'M').replace(/[<>\0\r\n]/g, '').trim().slice(0, 10),
+          }))
+        : [
+            {
+              name: String(body.garment || 'KCLMC Stash').replace(/[<>\0\r\n]/g, '').trim().slice(0, 100),
+              size: String(body.size || 'M').replace(/[<>\0\r\n]/g, '').trim().slice(0, 10),
+            },
+          ];
 
-    const newOrder: MerchOrder = {
-      id: Date.now().toString(),
-      user_id: null,
-      order_code: orderCode,
-      customer_name: customerName,
-      customer_email: customerEmail,
-      items,
-      status: 'pending',
-      total_pence: totalPence,
-      brand,
-      created_at: new Date().toISOString(),
-      updated_at: new Date().toISOString(),
-    };
+    // Server-side catalog pricing override when D1 shop_items match
+    if (db) {
+      try {
+        const { results: catalogRows } = await db
+          .prepare('SELECT name, price_pence FROM shop_items WHERE is_active = 1 AND brand = ?')
+          .bind(brand)
+          .all();
+        if (Array.isArray(catalogRows) && catalogRows.length > 0) {
+          const priceMap = new Map<string, number>();
+          for (const row of catalogRows as any[]) {
+            if (row?.name && typeof row.price_pence === 'number' && row.price_pence > 0) {
+              priceMap.set(String(row.name).trim().toLowerCase(), Math.round(row.price_pence));
+            }
+          }
+          let matchedTotal = 0;
+          let allMatched = true;
+          for (const item of items) {
+            const p = priceMap.get(item.name.trim().toLowerCase());
+            if (p !== undefined) {
+              matchedTotal += p;
+            } else {
+              allMatched = false;
+              break;
+            }
+          }
+          if (allMatched && matchedTotal > 0) {
+            totalPence = matchedTotal;
+          }
+        }
+      } catch (priceErr) {
+        console.warn('[Orders POST] Catalog price lookup warning:', priceErr);
+      }
+    }
+
+    const now = new Date().toISOString();
+    const orderId = crypto.randomUUID();
+
+    if (db) {
+      await db
+        .prepare(`
+          INSERT INTO merch_orders (
+            id, user_id, order_code, customer_name, customer_email,
+            items, total_pence, brand, status, created_at, updated_at
+          ) VALUES (?, NULL, ?, ?, ?, ?, ?, ?, 'pending', ?, ?)
+        `)
+        .bind(
+          orderId,
+          orderCode,
+          customerName,
+          customerEmail,
+          JSON.stringify(items),
+          totalPence,
+          brand,
+          now,
+          now
+        )
+        .run();
+
+      return NextResponse.json({ success: true, orderCode });
+    }
+
+    if (process.env.NODE_ENV === 'production') {
+      return NextResponse.json(
+        { error: 'Order service is temporarily unavailable (D1 unbound).' },
+        { status: 503 }
+      );
+    }
 
     if (isSupabaseConfigured()) {
       const admin = createAdminClient();
       const { error } = await admin.from('merch_orders').insert({
-        order_code: newOrder.order_code,
-        customer_name: newOrder.customer_name,
-        customer_email: newOrder.customer_email,
-        items: newOrder.items,
-        status: newOrder.status,
-        total_pence: newOrder.total_pence,
-        brand: newOrder.brand,
+        order_code: orderCode,
+        customer_name: customerName,
+        customer_email: customerEmail,
+        items,
+        status: 'pending',
+        total_pence: totalPence,
+        brand,
       });
 
       if (error) {
         console.warn('Order insert error:', error.message);
-        fallbackOrders.push(newOrder);
+        store.addOrder({
+          id: orderId,
+          orderCode,
+          customerName,
+          customerEmail,
+          items,
+          status: 'PENDING',
+          total: totalPence / 100,
+          brand,
+          createdAt: now,
+          updatedAt: now,
+        });
       }
     } else {
-      fallbackOrders.push(newOrder);
+      store.addOrder({
+        id: orderId,
+        orderCode,
+        customerName,
+        customerEmail,
+        items,
+        status: 'PENDING',
+        total: totalPence / 100,
+        brand,
+        createdAt: now,
+        updatedAt: now,
+      });
     }
 
-    return NextResponse.json({ success: true, orderCode: newOrder.order_code });
-  } catch (err: any) {
+    return NextResponse.json({ success: true, orderCode });
+  } catch {
     return NextResponse.json({ error: 'Failed to process order' }, { status: 400 });
   }
 }
@@ -302,19 +438,39 @@ export async function PUT(request: Request) {
       );
     }
 
+    let db: any = null;
+    try {
+      db = await getD1Database();
+    } catch {}
+
+    const now = new Date().toISOString();
+
+    if (db) {
+      await db
+        .prepare('UPDATE merch_orders SET status = ?, updated_at = ? WHERE UPPER(order_code) = ?')
+        .bind(normalizedStatus, now, cleanCode)
+        .run();
+
+      store.updateOrderStatus(cleanCode, normalizedStatus.toUpperCase() as any);
+      return NextResponse.json({ success: true });
+    }
+
+    if (process.env.NODE_ENV === 'production') {
+      return NextResponse.json(
+        { error: 'Order service is temporarily unavailable (D1 unbound).' },
+        { status: 503 }
+      );
+    }
+
     if (isSupabaseConfigured()) {
       const admin = createAdminClient();
       await admin
         .from('merch_orders')
-        .update({ status: normalizedStatus, updated_at: new Date().toISOString() })
+        .update({ status: normalizedStatus, updated_at: now })
         .eq('order_code', cleanCode);
     }
 
-    // Update in fallback cache
-    const idx = fallbackOrders.findIndex(o => o.order_code === cleanCode);
-    if (idx > -1) {
-      fallbackOrders[idx].status = normalizedStatus as any;
-    }
+    store.updateOrderStatus(cleanCode, normalizedStatus.toUpperCase() as any);
 
     return NextResponse.json({ success: true });
   } catch (err: any) {

@@ -1,5 +1,6 @@
 import React from 'react';
-import { createClient, isSupabaseConfigured } from '@/lib/supabase/server';
+import { createReadOnlyFallbackClient, isSupabaseConfigured } from '@/lib/supabase/server';
+import { getD1Database } from '@/lib/db/d1';
 import type { Guide } from '@/types/database';
 
 import type { Metadata } from 'next';
@@ -149,16 +150,56 @@ const SEED_GUIDES: EnhancedGuide[] = [
   },
 ];
 
+function mergeGuideRows(rows: any[]): EnhancedGuide[] {
+  return rows.map((d: any) => {
+    const seed = SEED_GUIDES.find(
+      s =>
+        s.id === d.id ||
+        s.title.toLowerCase() === String(d.title || '').toLowerCase() ||
+        String(d.title || '').toLowerCase().includes(s.title.toLowerCase()) ||
+        s.title.toLowerCase().includes(String(d.title || '').toLowerCase())
+    );
+    return {
+      ...seed,
+      ...d,
+      is_published: Boolean(d.is_published ?? true),
+      website_url: d.website_url || seed?.website_url || null,
+      map_url:
+        d.map_url ||
+        seed?.map_url ||
+        `https://maps.google.com/?q=${encodeURIComponent(d.title + ' ' + (d.location || ''))}`,
+      topo_url: d.topo_url || seed?.topo_url,
+      tube_station: d.tube_station || seed?.tube_station,
+    };
+  });
+}
+
 export default async function GuidesPage() {
   let guides: EnhancedGuide[] = [];
 
-  if (isSupabaseConfigured()) {
+  // 1. Primary: Cloudflare D1
+  try {
+    const db = await getD1Database();
+    if (db) {
+      const { results } = await db
+        .prepare('SELECT * FROM guides WHERE is_published = 1 ORDER BY sort_order ASC, created_at ASC')
+        .all();
+      if (Array.isArray(results) && results.length > 0) {
+        guides = mergeGuideRows(results);
+      }
+    }
+  } catch {
+    // Fall through to read-only Supabase or seed data
+  }
+
+  // 2. Read-only server Supabase fallback
+  if (guides.length === 0 && isSupabaseConfigured()) {
     try {
-      const dbClient = await createClient();
-      const timeoutPromise = new Promise((_, reject) => 
+      const roClient = createReadOnlyFallbackClient();
+      const timeoutPromise = new Promise((_, reject) =>
         setTimeout(() => reject(new Error('timeout')), 3000)
       );
-      const fetchPromise = dbClient
+      const fetchPromise = roClient
         .from('guides')
         .select('*')
         .eq('is_published', true)
@@ -167,29 +208,16 @@ export default async function GuidesPage() {
       const result: any = await Promise.race([fetchPromise, timeoutPromise]);
       const { data, error } = result || {};
 
-      if (!error && data) {
-        // Merge database records with seed metadata
-        guides = data.map((d: any) => {
-          const seed = SEED_GUIDES.find(s => 
-            s.id === d.id || 
-            s.title.toLowerCase() === d.title.toLowerCase() ||
-            d.title.toLowerCase().includes(s.title.toLowerCase()) || 
-            s.title.toLowerCase().includes(d.title.toLowerCase())
-          );
-          return {
-            ...seed,
-            ...d,
-            website_url: d.website_url || seed?.website_url || null,
-            map_url: seed?.map_url || `https://maps.google.com/?q=${encodeURIComponent(d.title + ' ' + (d.location || ''))}`,
-            topo_url: d.topo_url || seed?.topo_url,
-            tube_station: d.tube_station || seed?.tube_station,
-          };
-        });
+      if (!error && Array.isArray(data) && data.length > 0) {
+        guides = mergeGuideRows(data);
       }
     } catch {
       guides = [];
     }
-  } else {
+  }
+
+  // 3. Static seed fallback
+  if (guides.length === 0) {
     guides = SEED_GUIDES;
   }
 

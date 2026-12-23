@@ -45,12 +45,47 @@ const SUPABASE_TABLES = [
 ];
 
 const D1_TABLES = [
+  'user',
+  'account',
+  'twoFactor',
   'kclsu_roster',
   'profiles',
-  'users',
+  'bmc_dispatches',
   'portal_links',
+  'trips',
+  'trip_registrations',
   'guides',
+  'shop_items',
+  'merch_orders',
 ];
+
+const REDACTED_CREDENTIAL_COLUMNS = new Set([
+  'password',
+  'password_hash',
+  'salt',
+  'secret',
+  'mfa_secret',
+  'backupCodes',
+  'mfa_backup_codes',
+  'accessToken',
+  'refreshToken',
+  'idToken',
+]);
+
+function redactCredentials(rows: any[]): any[] {
+  return rows.map((row) => {
+    if (!row || typeof row !== 'object') return row;
+    const sanitized: Record<string, any> = {};
+    for (const [key, value] of Object.entries(row)) {
+      if (REDACTED_CREDENTIAL_COLUMNS.has(key) && value !== null && value !== undefined) {
+        sanitized[key] = '[REDACTED_CREDENTIAL]';
+      } else {
+        sanitized[key] = value;
+      }
+    }
+    return sanitized;
+  });
+}
 
 async function runBackup() {
   console.log('📦 Starting KCLMC Database Redundancy Backup & Parity Audit (UK GDPR Art. 32)...');
@@ -115,16 +150,16 @@ async function runBackup() {
 
   for (const table of D1_TABLES) {
     try {
-      const cmd = `npx wrangler d1 execute kclmc-production --remote --command="SELECT * FROM ${table};" --json`;
+      const cmd = `npx wrangler d1 execute kclmc-production --remote --command='SELECT * FROM "${table}";' --json`;
       const stdout = execSync(cmd, { encoding: 'utf8', stdio: ['pipe', 'pipe', 'ignore'] });
       // Find JSON block in stdout
       const jsonStart = stdout.indexOf('[');
       if (jsonStart >= 0) {
         const parsed = JSON.parse(stdout.slice(jsonStart));
-        const rows = parsed[0]?.results || [];
+        const rows = redactCredentials(parsed[0]?.results || []);
         d1Data[table] = rows;
         d1Summary[table] = rows.length;
-        console.log(`  ✔ [Cloudflare D1] ${table.padEnd(14)}: ${rows.length} records`);
+        console.log(`  ✔ [Cloudflare D1] ${table.padEnd(18)}: ${rows.length} records`);
       } else {
         d1Data[table] = [];
         d1Summary[table] = 0;

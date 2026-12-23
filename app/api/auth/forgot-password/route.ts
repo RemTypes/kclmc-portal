@@ -75,31 +75,37 @@ export async function POST(request: Request) {
       }
     }
 
-    // 4. Fallback to Supabase password reset if D1 was unavailable
-    if (!dispatched) {
-      try {
-        const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL || 'https://bsvnyibipcwrcyzqilge.supabase.co';
-        const supabaseKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || 'sb_publishable_IZmrUzhCzPpLG5ZuWVxY_A_QxQJl5Hg';
+    // 4. Fallback to Supabase password reset if D1 was unavailable and env vars are configured
+    if (!dispatched && process.env.NODE_ENV !== 'production') {
+      const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL || process.env.SUPABASE_URL || '';
+      const supabaseKey =
+        process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ||
+        process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY ||
+        process.env.SUPABASE_PUBLISHABLE_KEY ||
+        '';
 
-        const serverSupabase = createServerClient(supabaseUrl, supabaseKey, {
-          cookies: {
-            getAll() { return []; },
-            setAll() {},
-          },
-        });
+      if (supabaseUrl && supabaseKey) {
+        try {
+          const serverSupabase = createServerClient(supabaseUrl, supabaseKey, {
+            cookies: {
+              getAll() { return []; },
+              setAll() {},
+            },
+          });
 
-        const { error: resetError } = await serverSupabase.auth.resetPasswordForEmail(cleanEmail, {
-          redirectTo: `${origin}/auth/callback?next=/update-password`,
-        });
+          const { error: resetError } = await serverSupabase.auth.resetPasswordForEmail(cleanEmail, {
+            redirectTo: `${origin}/auth/callback?next=/update-password`,
+          });
 
-        if (resetError) {
-          recordFailedAttempt(ip, cleanEmail, resetError.message);
-          console.warn(`[PASSWORD RESET] Supabase fallback notice for ${cleanEmail}: ${resetError.message}`);
-        } else {
-          recordSuccessfulAttempt(ip, cleanEmail);
+          if (resetError) {
+            recordFailedAttempt(ip, cleanEmail, resetError.message);
+            console.warn(`[PASSWORD RESET] Supabase fallback notice for ${cleanEmail}: ${resetError.message}`);
+          } else {
+            recordSuccessfulAttempt(ip, cleanEmail);
+          }
+        } catch (fallbackErr) {
+          console.warn('[PASSWORD RESET] Supabase fallback failed:', fallbackErr);
         }
-      } catch (fallbackErr) {
-        console.warn('[PASSWORD RESET] Supabase fallback failed:', fallbackErr);
       }
     }
 

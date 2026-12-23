@@ -24,9 +24,13 @@ export async function POST(request: Request) {
     // Ignore if Better Auth session already expired or unconfigured
   }
 
-  // 2. Revoke Supabase session
-  const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL || 'https://bsvnyibipcwrcyzqilge.supabase.co';
-  const supabaseKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || 'sb_publishable_IZmrUzhCzPpLG5ZuWVxY_A_QxQJl5Hg';
+  // 2. Revoke Supabase session if configured
+  const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL || process.env.SUPABASE_URL || '';
+  const supabaseKey =
+    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ||
+    process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY ||
+    process.env.SUPABASE_PUBLISHABLE_KEY ||
+    '';
 
   const cookieHeader = request.headers.get('cookie') || '';
   const parsedCookies = cookieHeader.split(';').map(c => {
@@ -34,17 +38,19 @@ export async function POST(request: Request) {
     return { name, value: rest.join('=') };
   });
 
-  const serverSupabase = createServerClient(supabaseUrl, supabaseKey, {
-    cookies: {
-      getAll() { return parsedCookies; },
-      setAll() {},
-    },
-  });
+  if (supabaseUrl && supabaseKey) {
+    const serverSupabase = createServerClient(supabaseUrl, supabaseKey, {
+      cookies: {
+        getAll() { return parsedCookies; },
+        setAll() {},
+      },
+    });
 
-  try {
-    await serverSupabase.auth.signOut();
-  } catch (e) {
-    // Ignore signout error if session already expired
+    try {
+      await serverSupabase.auth.signOut();
+    } catch (e) {
+      // Ignore signout error if session already expired
+    }
   }
 
   const response = NextResponse.json({ success: true, message: 'Logged out successfully.' });

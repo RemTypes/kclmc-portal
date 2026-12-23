@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { createAdminClient } from '@/lib/supabase/server';
+import { createAdminClient, createReadOnlyFallbackClient, isSupabaseConfigured } from '@/lib/supabase/server';
 import { getAuthenticatedUser } from '@/lib/auth/server';
 import {
   parseKclsuSalesForBmc,
@@ -12,7 +12,95 @@ import {
 } from '@/lib/bmc_insurance';
 import { sendSmtpEmail } from '@/lib/bmc_smtp';
 import { verifyCsrfOrigin } from '@/lib/security/request-guards';
-import { getCloudflareEnv } from '@/lib/db/d1';
+import { getCloudflareEnv, getD1Database, D1PreparedStatement } from '@/lib/db/d1';
+
+const MAX_BMC_SEND_PER_INVOCATION = 25;
+
+async function loadMergedBmcDispatches(
+  db: any
+): Promise<Record<string, { sentAt: string; email: string; fullName: string }>> {
+  const dispatches: Record<string, { sentAt: string; email: string; fullName: string }> = {};
+
+  // 1. Read-only Supabase baseline (oldest first so D1 wins on conflict)
+  if (isSupabaseConfigured()) {
+    try {
+      const roClient = createReadOnlyFallbackClient();
+      const { data, error } = await roClient
+        .from('bmc_dispatches')
+        .select('card_number, email, full_name, sent_at')
+        .eq('academic_year', '2026/27');
+
+      if (!error && Array.isArray(data)) {
+        for (const item of data) {
+          if (item.card_number) {
+            dispatches[String(item.card_number).toUpperCase().trim()] = {
+              sentAt: item.sent_at,
+              email: item.email,
+              fullName: item.full_name || '',
+            };
+          }
+        }
+      }
+    } catch (e) {
+      console.warn('[BMC] Read-only Supabase bmc_dispatches lookup failed:', e);
+    }
+  }
+
+  // 2. Authoritative D1 dispatches overlay
+  if (db) {
+    try {
+      const { results } = await db
+        .prepare("SELECT card_number, email, full_name, sent_at FROM bmc_dispatches WHERE academic_year = '2026/27'")
+        .all();
+
+      if (Array.isArray(results)) {
+        for (const item of results as any[]) {
+          if (item.card_number) {
+            dispatches[String(item.card_number).toUpperCase().trim()] = {
+              sentAt: item.sent_at,
+              email: item.email,
+              fullName: item.full_name || '',
+            };
+          }
+        }
+      }
+    } catch (d1Err) {
+      console.warn('[BMC] D1 bmc_dispatches lookup failed:', d1Err);
+    }
+  }
+
+  return dispatches;
+}
+
+async function upsertBmcDispatchInD1(
+  db: any,
+  entries: Array<[string, { sentAt: string; email: string; fullName: string }]>
+): Promise<void> {
+  if (!db || entries.length === 0) return;
+  const statements: D1PreparedStatement[] = entries.map(([cardNumber, info]) => {
+    const cardKey = cardNumber.toUpperCase().trim();
+    const id = `bmc_${cardKey}_2026-27`;
+    return db
+      .prepare(`
+        INSERT INTO bmc_dispatches (id, card_number, email, full_name, sent_at, academic_year)
+        VALUES (?, ?, ?, ?, ?, '2026/27')
+        ON CONFLICT(card_number, academic_year) DO UPDATE SET
+          email = excluded.email,
+          full_name = excluded.full_name,
+          sent_at = excluded.sent_at
+      `)
+      .bind(id, cardKey, info.email, info.fullName || '', info.sentAt || new Date().toISOString());
+  });
+
+  if (statements.length === 1) {
+    await statements[0].run();
+  } else {
+    const CHUNK_SIZE = 50;
+    for (let i = 0; i < statements.length; i += CHUNK_SIZE) {
+      await db.batch(statements.slice(i, i + CHUNK_SIZE));
+    }
+  }
+}
 
 export async function POST(request: Request) {
   try {
@@ -31,7 +119,8 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: 'Forbidden: Committee clearance required' }, { status: 403 });
     }
 
-    const serverSupabase = createAdminClient();
+    const db = (await getD1Database()) || cfEnv?.DB || null;
+    const serverSupabase = !db && process.env.NODE_ENV !== 'production' ? createAdminClient() : null;
 
     const body = await request.json().catch(() => ({}));
     const {
@@ -64,55 +153,42 @@ export async function POST(request: Request) {
       });
     }
 
-    // ACTION: Get existing BMC email dispatch records
+    // ACTION: Get existing BMC email dispatch records (merged D1 + read-only Supabase)
     if (action === 'get-dispatches') {
-      const dispatches: Record<string, { sentAt: string; email: string; fullName: string }> = {};
-
-      try {
-        const { data, error } = await serverSupabase
-          .from('bmc_dispatches')
-          .select('card_number, email, full_name, sent_at')
-          .eq('academic_year', '2026/27');
-
-        if (!error && Array.isArray(data)) {
-          for (const item of data) {
-            if (item.card_number) {
-              dispatches[item.card_number.toUpperCase().trim()] = {
-                sentAt: item.sent_at,
-                email: item.email,
-                fullName: item.full_name || '',
-              };
-            }
-          }
-        }
-      } catch (e) {
-        console.warn('[BMC] Supabase bmc_dispatches lookup failed:', e);
-      }
-
+      const dispatches = await loadMergedBmcDispatches(db);
       return NextResponse.json({
         success: true,
         dispatches,
       });
     }
 
-    // ACTION: Record / Sync dispatches to Supabase
+    // ACTION: Record / Sync dispatches to D1 (never writing to Supabase when D1 is bound)
     if (action === 'record-dispatches') {
       const dispatchRecords: Record<string, { sentAt: string; email: string; fullName: string }> = body.dispatches || {};
       const entries = Object.entries(dispatchRecords);
 
       if (entries.length > 0) {
-        try {
-          const payload = entries.map(([cardNumber, info]) => ({
-            card_number: cardNumber.toUpperCase().trim(),
-            email: info.email,
-            full_name: info.fullName || '',
-            sent_at: info.sentAt || new Date().toISOString(),
-            academic_year: '2026/27',
-          }));
+        if (db) {
+          await upsertBmcDispatchInD1(db, entries);
+        } else if (process.env.NODE_ENV === 'production') {
+          return NextResponse.json(
+            { error: 'Database unavailable: D1 is not bound in production.' },
+            { status: 503 }
+          );
+        } else if (serverSupabase && isSupabaseConfigured()) {
+          try {
+            const payload = entries.map(([cardNumber, info]) => ({
+              card_number: cardNumber.toUpperCase().trim(),
+              email: info.email,
+              full_name: info.fullName || '',
+              sent_at: info.sentAt || new Date().toISOString(),
+              academic_year: '2026/27',
+            }));
 
-          await serverSupabase.from('bmc_dispatches').upsert(payload, { onConflict: 'card_number,academic_year' });
-        } catch (dbErr) {
-          console.warn('[BMC] Failed to record dispatches in Supabase:', dbErr);
+            await serverSupabase.from('bmc_dispatches').upsert(payload, { onConflict: 'card_number,academic_year' });
+          } catch (dbErr) {
+            console.warn('[BMC] Failed to record dispatches in fallback store:', dbErr);
+          }
         }
       }
 
@@ -148,32 +224,89 @@ export async function POST(request: Request) {
       let updatedCount = 0;
       let skippedCount = 0;
 
+      if (!db && process.env.NODE_ENV === 'production') {
+        return NextResponse.json(
+          { error: 'Database unavailable: D1 is not bound in production.' },
+          { status: 503 }
+        );
+      }
+
+      const nowIso = new Date().toISOString();
       for (const rec of syncRecords) {
         if (!rec.studentId && !rec.kclEmail) {
           skippedCount++;
           continue;
         }
 
-        // Try updating profile by student_id or email
-        const updateData: Record<string, any> = {
-          bmc_insured: true,
-          updated_at: new Date().toISOString(),
-        };
+        if (db) {
+          try {
+            const cleanSid = rec.studentId ? String(rec.studentId).trim().toUpperCase() : '';
+            const cleanEmail = rec.kclEmail ? String(rec.kclEmail).trim().toLowerCase() : '';
+            let res: any = null;
+            if (cleanSid) {
+              res = rec.mobile
+                ? await db
+                    .prepare('UPDATE profiles SET bmc_insured = 1, phone = ?, updated_at = ? WHERE UPPER(student_id) = ?')
+                    .bind(String(rec.mobile).trim(), nowIso, cleanSid)
+                    .run()
+                : await db
+                    .prepare('UPDATE profiles SET bmc_insured = 1, updated_at = ? WHERE UPPER(student_id) = ?')
+                    .bind(nowIso, cleanSid)
+                    .run();
+            } else if (cleanEmail) {
+              res = rec.mobile
+                ? await db
+                    .prepare(`
+                      UPDATE profiles
+                      SET bmc_insured = 1, phone = ?, updated_at = ?
+                      WHERE id IN (SELECT id FROM "user" WHERE LOWER(email) = ?)
+                    `)
+                    .bind(String(rec.mobile).trim(), nowIso, cleanEmail)
+                    .run()
+                : await db
+                    .prepare(`
+                      UPDATE profiles
+                      SET bmc_insured = 1, updated_at = ?
+                      WHERE id IN (SELECT id FROM "user" WHERE LOWER(email) = ?)
+                    `)
+                    .bind(nowIso, cleanEmail)
+                    .run();
+            }
 
-        if (rec.mobile) {
-          updateData.phone = rec.mobile;
+            if (res?.success !== false) {
+              updatedCount++;
+            } else {
+              skippedCount++;
+            }
+          } catch {
+            skippedCount++;
+          }
+          continue;
         }
 
-        let query = serverSupabase.from('profiles').update(updateData);
-        if (rec.studentId) {
-          query = query.ilike('student_id', rec.studentId);
-        } else if (rec.kclEmail) {
-          query = query.ilike('email', rec.kclEmail);
-        }
+        if (serverSupabase) {
+          const updateData: Record<string, any> = {
+            bmc_insured: true,
+            updated_at: nowIso,
+          };
 
-        const { error } = await query;
-        if (!error) {
-          updatedCount++;
+          if (rec.mobile) {
+            updateData.phone = rec.mobile;
+          }
+
+          let query = serverSupabase.from('profiles').update(updateData);
+          if (rec.studentId) {
+            query = query.ilike('student_id', rec.studentId);
+          } else if (rec.kclEmail) {
+            query = query.ilike('email', rec.kclEmail);
+          }
+
+          const { error } = await query;
+          if (!error) {
+            updatedCount++;
+          } else {
+            skippedCount++;
+          }
         } else {
           skippedCount++;
         }
@@ -320,17 +453,18 @@ export async function POST(request: Request) {
             fullName: member.formattedName,
           };
 
-          // Record in Supabase if table exists
-          try {
-            await serverSupabase.from('bmc_dispatches').upsert({
-              card_number: cardKey,
-              email: member.email,
-              full_name: member.formattedName,
-              sent_at: nowIso,
-              academic_year: '2026/27',
-            }, { onConflict: 'card_number,academic_year' });
-          } catch (dbErr) {
-            console.warn('[BMC] Could not record dispatch in Supabase:', dbErr);
+          if (!db && serverSupabase && isSupabaseConfigured()) {
+            try {
+              await serverSupabase.from('bmc_dispatches').upsert({
+                card_number: cardKey,
+                email: member.email,
+                full_name: member.formattedName,
+                sent_at: nowIso,
+                academic_year: '2026/27',
+              }, { onConflict: 'card_number,academic_year' });
+            } catch (dbErr) {
+              console.warn('[BMC] Could not record dispatch in fallback store:', dbErr);
+            }
           }
         } else {
           failedCount++;
@@ -338,6 +472,14 @@ export async function POST(request: Request) {
         }
 
         await new Promise(r => setTimeout(r, 250));
+      }
+
+      if (db && Object.keys(newDispatches).length > 0) {
+        try {
+          await upsertBmcDispatchInD1(db, Object.entries(newDispatches));
+        } catch (d1Err) {
+          console.warn('[BMC] Could not batch-record send-batch dispatches in D1:', d1Err);
+        }
       }
 
       return NextResponse.json({
@@ -360,34 +502,18 @@ export async function POST(request: Request) {
       let targets = recipients;
       let skippedCount = 0;
 
-      // Load existing dispatches to filter duplicates
-      const existingDispatches: Record<string, { sentAt: string; email: string; fullName: string }> = {};
-      try {
-        const { data } = await serverSupabase
-          .from('bmc_dispatches')
-          .select('card_number, email, full_name, sent_at')
-          .eq('academic_year', '2026/27');
-
-        if (data && Array.isArray(data)) {
-          for (const item of data) {
-            if (item.card_number) {
-              existingDispatches[item.card_number.toUpperCase().trim()] = {
-                sentAt: item.sent_at,
-                email: item.email,
-                fullName: item.full_name || '',
-              };
-            }
-          }
-        }
-      } catch (err) {
-        console.warn('[BMC] Failed to load Supabase dispatches for filtering:', err);
-      }
+      // Load merged D1 + read-only Supabase dispatches to filter duplicates
+      const existingDispatches = await loadMergedBmcDispatches(db);
 
       if (skipAlreadySent) {
         const partition = partitionRecipientsByDispatchStatus(recipients, existingDispatches);
         targets = partition.unsentRecipients;
         skippedCount = partition.alreadySentRecipients.length;
       }
+
+      // Cap recipients per invocation to avoid worker timeouts
+      const truncatedCount = Math.max(0, targets.length - MAX_BMC_SEND_PER_INVOCATION);
+      targets = targets.slice(0, MAX_BMC_SEND_PER_INVOCATION);
 
       if (targets.length === 0) {
         return NextResponse.json({
@@ -396,6 +522,7 @@ export async function POST(request: Request) {
           sentCount: 0,
           skippedCount,
           failedCount: 0,
+          remainingCount: 0,
           totalRecipients: recipients.length,
           newDispatches: {},
         });
@@ -431,17 +558,18 @@ export async function POST(request: Request) {
             fullName: member.formattedName,
           };
 
-          // Record in Supabase
-          try {
-            await serverSupabase.from('bmc_dispatches').upsert({
-              card_number: cardKey,
-              email: member.email,
-              full_name: member.formattedName,
-              sent_at: nowIso,
-              academic_year: '2026/27',
-            }, { onConflict: 'card_number,academic_year' });
-          } catch (dbErr) {
-            console.warn('[BMC] Could not record dispatch in Supabase:', dbErr);
+          if (!db && serverSupabase && isSupabaseConfigured()) {
+            try {
+              await serverSupabase.from('bmc_dispatches').upsert({
+                card_number: cardKey,
+                email: member.email,
+                full_name: member.formattedName,
+                sent_at: nowIso,
+                academic_year: '2026/27',
+              }, { onConflict: 'card_number,academic_year' });
+            } catch (dbErr) {
+              console.warn('[BMC] Could not record dispatch in fallback store:', dbErr);
+            }
           }
         } else {
           failedCount++;
@@ -451,12 +579,21 @@ export async function POST(request: Request) {
         await new Promise(r => setTimeout(r, 350));
       }
 
+      if (db && Object.keys(newDispatches).length > 0) {
+        try {
+          await upsertBmcDispatchInD1(db, Object.entries(newDispatches));
+        } catch (d1Err) {
+          console.warn('[BMC] Could not batch-record send dispatches in D1:', d1Err);
+        }
+      }
+
       return NextResponse.json({
         success: true,
         sentCount,
         skippedCount,
         failedCount,
         failedEmails,
+        remainingCount: truncatedCount,
         totalRecipients: recipients.length,
         newDispatches,
       });

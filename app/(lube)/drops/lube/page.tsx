@@ -1,7 +1,6 @@
 'use client';
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
-import { createClient, isSupabaseConfigured } from '@/lib/supabase/client';
 import { supabaseMock, ShopItem } from '@/lib/supabase';
 
 export default function LubeDropsPage() {
@@ -15,33 +14,28 @@ export default function LubeDropsPage() {
   
   useEffect(() => {
     async function fetchData() {
-      if (isSupabaseConfigured()) {
-        try {
-          const dbClient = createClient();
-          const { data, error } = await dbClient
-            .from('shop_items')
-            .select('*')
-            .eq('brand', 'LUBE')
-            .eq('is_active', true);
-
-          if (!error && data) {
-            const lubeItems: ShopItem[] = data.map((item: any) => ({
+      try {
+        const res = await fetch('/api/content?table=shop_items&brand=LUBE');
+        if (res.ok) {
+          const json = await res.json();
+          if (Array.isArray(json.items)) {
+            const lubeItems: ShopItem[] = json.items.map((item: any) => ({
               id: item.id,
               name: item.name,
               brand: 'LUBE',
-              currentMoq: item.current_moq,
-              targetMoq: item.target_moq,
-              garmentTypes: item.garment_types,
-              price: item.price_pence ? item.price_pence / 100 : 20,
+              currentMoq: item.current_moq ?? item.currentMoq ?? 0,
+              targetMoq: item.target_moq ?? item.targetMoq ?? 30,
+              garmentTypes: item.garment_types ?? item.garmentTypes ?? '',
+              price: item.price_pence !== undefined ? item.price_pence / 100 : (item.price ?? 20),
             }));
             setShopItems(lubeItems);
             if (lubeItems.length > 0) setGarment(lubeItems[0].name);
             setLoading(false);
             return;
           }
-        } catch (err) {
-          console.error('Error fetching LUBE drops:', err);
         }
+      } catch (err) {
+        console.error('Error fetching LUBE drops:', err);
       }
 
       const { data } = await supabaseMock.from('shop_items').select<ShopItem>();
@@ -67,7 +61,7 @@ export default function LubeDropsPage() {
         size,
         customText: category,
         customerName: email,
-        total: selectedItem?.price || 0,
+        ...(selectedItem && selectedItem.price > 0 ? { total: selectedItem.price } : {}),
         items: [{ name: garment, size }]
       }),
       headers: { 'Content-Type': 'application/json' }

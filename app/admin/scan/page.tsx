@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useRef, useEffect, useCallback } from 'react';
 import Link from 'next/link';
 
 export default function ScanPage() {
@@ -10,8 +10,37 @@ export default function ScanPage() {
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
 
-  const lookup = async () => {
-    const trimmed = code.trim();
+  // Camera scanner state
+  const [cameraActive, setCameraActive] = useState(false);
+  const [cameraError, setCameraError] = useState('');
+  const videoRef = useRef<HTMLVideoElement | null>(null);
+  const streamRef = useRef<MediaStream | null>(null);
+  const scanIntervalRef = useRef<number | null>(null);
+  const detectorRef = useRef<any>(null);
+
+  const stopCamera = useCallback(() => {
+    if (scanIntervalRef.current !== null) {
+      window.clearInterval(scanIntervalRef.current);
+      scanIntervalRef.current = null;
+    }
+    if (streamRef.current) {
+      streamRef.current.getTracks().forEach(track => track.stop());
+      streamRef.current = null;
+    }
+    if (videoRef.current) {
+      videoRef.current.srcObject = null;
+    }
+    setCameraActive(false);
+  }, []);
+
+  useEffect(() => {
+    return () => {
+      stopCamera();
+    };
+  }, [stopCamera]);
+
+  const lookup = useCallback(async (overrideCode?: string) => {
+    const trimmed = (overrideCode !== undefined ? overrideCode : code).trim();
     if (!trimmed) return;
     setLoading(true);
     setError('');
@@ -26,7 +55,7 @@ export default function ScanPage() {
         lookupCode = parts[parts.length - 1].replace(/\/+$/, '');
       }
 
-      const isStudentIdOrMembership = 
+      const isStudentIdOrMembership =
         lookupCode.toUpperCase().startsWith('KCLMC-') ||
         /^K\d{7,8}$/i.test(lookupCode) ||
         lookupCode.length > 15;
@@ -64,6 +93,72 @@ export default function ScanPage() {
     } finally {
       setLoading(false);
     }
+  }, [code]);
+
+  const startCamera = async () => {
+    setCameraError('');
+    if (
+      typeof navigator === 'undefined' ||
+      !navigator.mediaDevices ||
+      typeof navigator.mediaDevices.getUserMedia !== 'function'
+    ) {
+      setCameraError('Camera access is not supported in this browser. Please enter the code manually below.');
+      return;
+    }
+
+    const BarcodeDetectorCtor = (window as any).BarcodeDetector;
+    if (typeof BarcodeDetectorCtor !== 'function') {
+      setCameraError('In-browser BarcodeDetector is not supported on this device/browser. Please use a hardware scanner or enter the code manually below.');
+      return;
+    }
+
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({
+        video: { facingMode: 'environment' },
+      });
+      streamRef.current = stream;
+      detectorRef.current = new BarcodeDetectorCtor({
+        formats: ['qr_code', 'code_128'],
+      });
+      setCameraActive(true);
+
+      // Attach stream after render
+      window.setTimeout(() => {
+        if (videoRef.current && streamRef.current) {
+          videoRef.current.srcObject = streamRef.current;
+          videoRef.current.play().catch(() => {});
+        }
+      }, 50);
+
+      let scanning = false;
+      scanIntervalRef.current = window.setInterval(async () => {
+        if (scanning || !videoRef.current || !detectorRef.current) return;
+        if (videoRef.current.readyState < 2) return;
+        scanning = true;
+        try {
+          const barcodes = await detectorRef.current.detect(videoRef.current);
+          if (Array.isArray(barcodes) && barcodes.length > 0) {
+            const rawValue = String(barcodes[0]?.rawValue || '').trim();
+            if (rawValue) {
+              stopCamera();
+              setCode(rawValue);
+              await lookup(rawValue);
+            }
+          }
+        } catch {
+          // Ignore single-frame detection errors
+        } finally {
+          scanning = false;
+        }
+      }, 300);
+    } catch (err: any) {
+      stopCamera();
+      setCameraError(
+        err?.name === 'NotAllowedError'
+          ? 'Camera permission denied. Allow camera access or enter the code manually below.'
+          : 'Could not start camera scanner. Please enter the code manually below.'
+      );
+    }
   };
 
   const markCollected = async () => {
@@ -98,14 +193,44 @@ export default function ScanPage() {
         </div>
 
         {!data ? (
-          <div className="w-full aspect-square bg-[#052322] border-2 border-[#084746] rounded-3xl mb-6 flex items-center justify-center relative overflow-hidden shadow-2xl">
-            <div className="absolute inset-0 border-2 border-[#FFBD59]/30 m-8 rounded-2xl opacity-40"></div>
-            <div className="absolute w-full h-1 bg-[#FFBD59] shadow-[0_0_20px_#FFBD59] animate-[scan_2s_ease-in-out_infinite]"></div>
-            <div className="text-center z-10 bg-[#041F1E]/90 px-5 py-4 rounded-2xl border border-[#084746]">
-              <span className="text-2xl block mb-1">📷</span>
-              <p className="text-xs text-white font-heading font-bold uppercase tracking-wider">Awaiting Input</p>
-              <p className="text-[11px] text-zinc-400 font-mono mt-1">Scan QR or enter pass code below</p>
-            </div>
+          <div className="w-full aspect-square bg-[#052322] border-2 border-[#084746] rounded-3xl mb-4 flex items-center justify-center relative overflow-hidden shadow-2xl">
+            {cameraActive ? (
+              <>
+                <video
+                  ref={videoRef}
+                  playsInline
+                  muted
+                  autoPlay
+                  className="absolute inset-0 w-full h-full object-cover"
+                />
+                <div className="absolute inset-0 border-2 border-[#FFBD59]/60 m-8 rounded-2xl pointer-events-none"></div>
+                <div className="absolute w-full h-1 bg-[#FFBD59] shadow-[0_0_20px_#FFBD59] animate-[scan_2s_ease-in-out_infinite] pointer-events-none"></div>
+                <button
+                  type="button"
+                  onClick={stopCamera}
+                  className="absolute bottom-4 z-10 bg-[#041F1E]/90 hover:bg-[#084746] text-[#FFBD59] border border-[#FFBD59]/50 px-4 py-2 rounded-xl text-xs font-mono font-bold uppercase tracking-wider transition-colors"
+                >
+                  Stop Camera
+                </button>
+              </>
+            ) : (
+              <>
+                <div className="absolute inset-0 border-2 border-[#FFBD59]/30 m-8 rounded-2xl opacity-40"></div>
+                <div className="absolute w-full h-1 bg-[#FFBD59] shadow-[0_0_20px_#FFBD59] animate-[scan_2s_ease-in-out_infinite]"></div>
+                <div className="text-center z-10 bg-[#041F1E]/90 px-5 py-4 rounded-2xl border border-[#084746] space-y-2">
+                  <span className="text-2xl block">📷</span>
+                  <p className="text-xs text-white font-heading font-bold uppercase tracking-wider">Awaiting Input</p>
+                  <p className="text-[11px] text-zinc-400 font-mono">Scan QR or enter pass code below</p>
+                  <button
+                    type="button"
+                    onClick={startCamera}
+                    className="mt-1 bg-[#FFBD59] hover:bg-[#FFE0A3] text-[#052322] px-4 py-2 rounded-xl text-xs font-heading font-black uppercase tracking-wider transition-colors shadow-md"
+                  >
+                    Enable Camera Scanner
+                  </button>
+                </div>
+              </>
+            )}
           </div>
         ) : resultType === 'membership' ? (
           /* Membership verification card */
@@ -190,6 +315,12 @@ export default function ScanPage() {
           </div>
         )}
 
+        {!data && cameraError && (
+          <p className="text-amber-300 text-center text-xs mb-3 font-mono bg-amber-950/40 border border-amber-500/30 rounded-xl p-2.5">
+            {cameraError}
+          </p>
+        )}
+
         {!data && (
           <div className="w-full">
             <p className="text-center text-zinc-400 text-xs font-mono mb-3">
@@ -205,7 +336,7 @@ export default function ScanPage() {
                 placeholder="e.g. K25008223 or KCLMC-25-0042"
               />
               <button
-                onClick={lookup}
+                onClick={() => lookup()}
                 disabled={loading}
                 className="bg-[#FFBD59] hover:bg-[#FFE0A3] text-[#052322] px-5 py-3 rounded-xl font-heading font-black transition-colors disabled:opacity-50 text-xs uppercase tracking-wider shadow-md"
               >

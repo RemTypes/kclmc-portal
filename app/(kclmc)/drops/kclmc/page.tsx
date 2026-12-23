@@ -2,7 +2,6 @@
 
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
-import { createClient, isSupabaseConfigured } from '@/lib/supabase/client';
 import type { ShopItem } from '@/types/database';
 
 const SEED_SHOP_ITEMS: ShopItem[] = [
@@ -53,38 +52,27 @@ export default function DropsKclmc() {
 
   useEffect(() => {
     async function fetchData() {
-      if (!isSupabaseConfigured()) {
+      try {
+        const res = await fetch('/api/content?table=shop_items&brand=KCL');
+        if (res.ok) {
+          const json = await res.json();
+          const data: ShopItem[] = Array.isArray(json.items) ? json.items : [];
+          if (data.length > 0) {
+            setShopItems(data);
+            setGarment(data[0].name);
+            return;
+          }
+          if (json.source === 'cloudflare_d1' || json.source === 'supabase_readonly_fallback') {
+            setShopItems([]);
+            setGarment('');
+            return;
+          }
+        }
         setShopItems(SEED_SHOP_ITEMS);
         setGarment(SEED_SHOP_ITEMS[0].name);
-        setLoading(false);
-        return;
-      }
-      try {
-        const dbClient = createClient();
-        const { data, error } = await dbClient
-          .from('shop_items')
-          .select('*')
-          .eq('brand', 'KCL')
-          .eq('is_active', true);
-
-        if (!error && data) {
-          setShopItems(data);
-          setGarment(data.length > 0 ? data[0].name : '');
-        } else if (!isSupabaseConfigured()) {
-          setShopItems(SEED_SHOP_ITEMS);
-          setGarment(SEED_SHOP_ITEMS[0].name);
-        } else {
-          setShopItems([]);
-          setGarment('');
-        }
       } catch {
-        if (!isSupabaseConfigured()) {
-          setShopItems(SEED_SHOP_ITEMS);
-          setGarment(SEED_SHOP_ITEMS[0].name);
-        } else {
-          setShopItems([]);
-          setGarment('');
-        }
+        setShopItems(SEED_SHOP_ITEMS);
+        setGarment(SEED_SHOP_ITEMS[0].name);
       } finally {
         setLoading(false);
       }
@@ -108,7 +96,7 @@ export default function DropsKclmc() {
           garment,
           customText,
           customerName: email,
-          total: selected ? selected.price_pence : 2000,
+          total: selected && selected.price_pence > 0 ? selected.price_pence / 100 : 20,
         }),
         headers: { 'Content-Type': 'application/json' },
       });

@@ -28,12 +28,12 @@ export async function middleware(request: NextRequest) {
   const supabaseUrl =
     process.env.NEXT_PUBLIC_SUPABASE_URL ||
     process.env.SUPABASE_URL ||
-    'https://bsvnyibipcwrcyzqilge.supabase.co';
+    '';
   const supabaseKey =
     process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ||
     process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY ||
     process.env.SUPABASE_PUBLISHABLE_KEY ||
-    'sb_publishable_IZmrUzhCzPpLG5ZuWVxY_A_QxQJl5Hg';
+    '';
   const path = request.nextUrl.pathname;
 
   // 1. Check disabled public modules first (fast block for unauthenticated visitors)
