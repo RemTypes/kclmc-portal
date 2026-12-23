@@ -2,10 +2,12 @@ import { NextResponse } from 'next/server';
 import { createServerClient } from '@supabase/ssr';
 import { checkRateLimit, recordFailedAttempt, recordSuccessfulAttempt } from '@/lib/security/rate-limiter';
 import { validatePasswordStrength } from '@/lib/security/password-validator';
-import { applySessionCookies, setSessionCookies } from '@/lib/security/cookies';
+import { applySessionCookies, setSessionCookies, clearSessionCookies } from '@/lib/security/cookies';
 import { autoBumpUserPasswordInD1 } from '@/lib/security/password-hasher';
 import { getCloudflareEnv, getD1Database } from '@/lib/db/d1';
 import { createBetterAuth } from '@/lib/auth/better-auth';
+import { getUserRole } from '@/lib/auth';
+import { requiresMandatory2FA } from '@/lib/security/two-factor';
 
 function getClientIp(request: Request): string {
   const cfIp = request.headers.get('cf-connecting-ip');
@@ -68,6 +70,62 @@ export async function POST(request: Request) {
 
           if (baRes.ok) {
             recordSuccessfulAttempt(ip);
+            const baData = await baRes.clone().json().catch(() => ({} as any));
+            let resetUserId: string | undefined = baData?.user?.id;
+            let resetEmail: string = baData?.user?.email || '';
+            let resetRole: number = getUserRole(resetEmail);
+
+            // Resolve user identity & role from D1 if Better Auth response omits user payload
+            if (!resetEmail || resetRole < 1) {
+              try {
+                const verificationRow = (await db
+                  .prepare('SELECT value FROM "verification" WHERE identifier = ? LIMIT 1')
+                  .bind(`reset-password:${cleanToken}`)
+                  .first()) as { value?: string } | null;
+                const lookupId = resetUserId || verificationRow?.value;
+                if (lookupId) {
+                  const uRow = (await db
+                    .prepare(`
+                      SELECT u.id, u.email, COALESCE(p.role, u.role, 0) AS role
+                      FROM "user" u
+                      LEFT JOIN profiles p ON p.id = u.id
+                      WHERE u.id = ?
+                      LIMIT 1
+                    `)
+                    .bind(lookupId)
+                    .first()) as { id?: string; email?: string; role?: number } | null;
+                  if (uRow) {
+                    resetUserId = uRow.id || resetUserId;
+                    resetEmail = uRow.email || resetEmail;
+                    resetRole = Math.max(resetRole, getUserRole(resetEmail), Number(uRow.role ?? 0));
+                  }
+                }
+              } catch {}
+            }
+
+            // Always revoke prior sessions in D1 after a password reset
+            if (resetUserId) {
+              await db
+                .prepare('DELETE FROM "session" WHERE "userId" = ?')
+                .bind(resetUserId)
+                .run()
+                .catch(() => {});
+            }
+
+            const enforce2FA = (env?.ENFORCE_MANDATORY_2FA ?? process.env.ENFORCE_MANDATORY_2FA) !== 'false';
+            const mustRequire2FALogin = enforce2FA && requiresMandatory2FA(resetEmail, resetRole);
+
+            if (mustRequire2FALogin || (!resetUserId && !resetEmail)) {
+              const response = NextResponse.json({
+                success: true,
+                requiresLogin: true,
+                destination: '/login',
+                message: 'Your password has been updated. Please sign in and complete 2FA verification.',
+              });
+              clearSessionCookies(response);
+              return response;
+            }
+
             const rawCookies = typeof (baRes.headers as any).getSetCookie === 'function'
               ? (baRes.headers as any).getSetCookie()
               : [baRes.headers.get('set-cookie')].filter(Boolean);
@@ -159,12 +217,31 @@ export async function POST(request: Request) {
     recordSuccessfulAttempt(ip);
 
     // Auto-bump the newly set password into Cloudflare D1
-    if (data?.user?.id && data?.user?.email) {
+    const fallbackEmail = data?.user?.email || '';
+    const fallbackRole = Math.max(getUserRole(fallbackEmail), Number(data?.user?.app_metadata?.role ?? 0));
+    if (data?.user?.id && fallbackEmail) {
       try {
-        await autoBumpUserPasswordInD1(data.user.id, data.user.email, password, 0, true);
+        await autoBumpUserPasswordInD1(data.user.id, fallbackEmail, password, fallbackRole, true);
       } catch (bumpErr) {
         console.warn('[RESET PASSWORD] D1 auto-bump notice:', bumpErr);
       }
+    }
+
+    const enforce2FA = process.env.ENFORCE_MANDATORY_2FA !== 'false';
+    if (enforce2FA && requiresMandatory2FA(fallbackEmail, fallbackRole)) {
+      const env = await getCloudflareEnv();
+      const db = (await getD1Database()) || env?.DB;
+      if (db && data?.user?.id) {
+        await db.prepare('DELETE FROM "session" WHERE "userId" = ?').bind(data.user.id).run().catch(() => {});
+      }
+      const response = NextResponse.json({
+        success: true,
+        requiresLogin: true,
+        destination: '/login',
+        message: 'Password updated successfully. Please sign in and verify 2FA.',
+      });
+      clearSessionCookies(response);
+      return response;
     }
 
     const response = NextResponse.json({

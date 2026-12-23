@@ -17,15 +17,14 @@ export function getUserRole(email: string | null | undefined, roleOverride?: str
   }
   if (!email) return 0;
   const normalized = email.toLowerCase().trim();
-  const superAdmin = getSuperAdminEmail().toLowerCase().trim();
-  if (
-    normalized === superAdmin ||
-    normalized === 'remy.preston@outlook.com' ||
-    normalized === 'remy.preston@kcl.ac.uk'
-  ) {
+  const superAdminEmails = getSuperAdminEmail()
+    .split(',')
+    .map(e => e.trim().toLowerCase())
+    .filter(Boolean);
+  if (superAdminEmails.includes(normalized)) {
     return 2;
   }
-  const committeeEmails = (process.env.COMMITTEE_EMAILS || 'kclmc.committee@gmail.com,president@kclmc.org,treasurer@kclmc.org,gear@kclmc.org,trips@kclmc.org,social@kclmc.org,portal@kclmc.org,remy.preston@outlook.com,remy.preston@kcl.ac.uk')
+  const committeeEmails = (process.env.COMMITTEE_EMAILS || 'kclmc.committee@gmail.com,president@kclmc.org,treasurer@kclmc.org,gear@kclmc.org,trips@kclmc.org,social@kclmc.org,portal@kclmc.org')
     .split(',')
     .map(e => e.trim().toLowerCase());
   if (committeeEmails.includes(normalized)) return 1;

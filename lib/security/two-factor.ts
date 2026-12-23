@@ -14,6 +14,7 @@ import crypto from 'crypto';
 import { getUserRole } from '@/lib/auth';
 
 export interface Pending2FAChallenge {
+  challengeId?: string;
   challengeToken: string;
   userId: string;
   email: string;
@@ -56,21 +57,20 @@ function getEphemeral2FASecret(): string {
   return ephemeral2FASecret;
 }
 
+function timingSafeEqualHexOrUtf8(a: string, b: string, encoding: 'hex' | 'utf8' = 'utf8'): boolean {
+  if (!a || !b) return false;
+  const bufA = Buffer.from(a, encoding);
+  const bufB = Buffer.from(b, encoding);
+  if (bufA.length !== bufB.length) return false;
+  return crypto.timingSafeEqual(bufA, bufB);
+}
+
 const BANNED_2FA_SECRETS = new Set([
   'kclmc-secret-production-auth-key-2026-edge',
   '1ee648c7f7b07ffcce236264aad790a17d390b39ba5f2c9df02a7d5919925278',
   'kclmc-d1-auth-edge-seal:25583bc2-683b-49ac-a5c0-2419a66f651a',
   'kclmc-2fa-edge-key:25583bc2-683b-49ac-a5c0-2419a66f651a:kclmc-production',
 ]);
-
-// Deterministic cross-isolate fallback key used for AES-256-GCM challenge sealing
-// when no runtime secret is provisioned in a Cloudflare preview/worker isolate.
-// Prevents per-isolate random ephemeral keys from causing 2FA verification to fail
-// on 2 out of 3 requests when load-balanced across multiple edge isolates.
-const CROSS_ISOLATE_CHALLENGE_FALLBACK_KEY = crypto
-  .createHash('sha256')
-  .update('kclmc-2fa-challenge-seal-v2:d1-binding-25583bc2-683b-49ac-a5c0-2419a66f651a')
-  .digest();
 
 function getDirectCloudflareEnv(): Record<string, any> | undefined {
   try {
@@ -111,17 +111,14 @@ export function resolveValid2FASecret(
   );
 }
 
-function getTwoFactorSecretKey(secretKeyOverride?: string, allowChallengeFallback = false): Buffer {
+function getTwoFactorSecretKey(secretKeyOverride?: string): Buffer {
   const secret = resolveValid2FASecret(undefined, secretKeyOverride);
 
   if (!secret) {
-    if (allowChallengeFallback) {
-      return CROSS_ISOLATE_CHALLENGE_FALLBACK_KEY;
-    }
     if (process.env.NODE_ENV === 'production' && process.env.NEXT_PHASE !== 'phase-production-build') {
-      throw new Error('[2FA] Missing mandatory server-side secret key for 2FA HMAC sealing in production.');
+      throw new Error('[2FA] Missing mandatory server-side secret key (BETTER_AUTH_SECRET) for 2FA sealing in production.');
     }
-    return CROSS_ISOLATE_CHALLENGE_FALLBACK_KEY;
+    return crypto.createHash('sha256').update(`kclmc-2fa-dev:${getEphemeral2FASecret()}`).digest();
   }
   return crypto.createHash('sha256').update(`kclmc-2fa-seal:${secret}`).digest();
 }
@@ -240,7 +237,7 @@ export function verify2FAAttestation(
  */
 export function sealChallenge(challenge: Pending2FAChallenge, secretKeyOverride?: string): string {
   try {
-    const key = getTwoFactorSecretKey(secretKeyOverride, true);
+    const key = getTwoFactorSecretKey(secretKeyOverride);
     const iv = crypto.randomBytes(12);
     const cipher = crypto.createCipheriv('aes-256-gcm', key, iv);
     const plainText = JSON.stringify(challenge);
@@ -250,7 +247,7 @@ export function sealChallenge(challenge: Pending2FAChallenge, secretKeyOverride?
     return `${iv.toString('base64url')}.${authTag}.${ciphertext}`;
   } catch (e) {
     console.error('Failed to seal 2FA challenge:', e);
-    return challenge.challengeToken || crypto.randomBytes(32).toString('hex');
+    throw e;
   }
 }
 
@@ -281,7 +278,7 @@ export function unsealChallenge(token: string, secretKeyOverride?: string): Pend
     !BANNED_2FA_SECRETS.has(secretKeyOverride);
 
   // When an explicit valid secretKeyOverride is provided, verify strictly against that override key;
-  // otherwise try all valid runtime env secrets plus the deterministic cross-isolate fallback.
+  // otherwise try all valid runtime env secrets (never falling back to an unset key in production).
   const rawCandidates = hasExplicitValidOverride
     ? [secretKeyOverride]
     : [
@@ -296,13 +293,16 @@ export function unsealChallenge(token: string, secretKeyOverride?: string): Pend
         process.env.SUPABASE_JWT_SECRET,
       ].filter((c): c is string => typeof c === 'string' && c.length > 0 && !BANNED_2FA_SECRETS.has(c));
 
-  const candidateSecrets: (string | undefined)[] = hasExplicitValidOverride
-    ? rawCandidates
-    : [...rawCandidates, undefined];
+  const candidateSecrets: (string | undefined)[] =
+    rawCandidates.length > 0
+      ? rawCandidates
+      : process.env.NODE_ENV === 'production'
+        ? []
+        : [undefined];
 
   for (const candidate of candidateSecrets) {
     try {
-      const key = getTwoFactorSecretKey(candidate, true);
+      const key = getTwoFactorSecretKey(candidate);
       const iv = Buffer.from(ivB64, 'base64url');
       const tag = Buffer.from(tagB64, 'base64url');
       const decipher = crypto.createDecipheriv('aes-256-gcm', key, iv);
@@ -317,6 +317,130 @@ export function unsealChallenge(token: string, secretKeyOverride?: string): Pend
   }
 
   return null;
+}
+
+/**
+ * Registers a pending 2FA challenge row in D1 so attempt counters and single-use consumption
+ * are enforced authoritatively across all Cloudflare Worker isolates.
+ */
+export async function register2FAChallengeInD1(
+  db: any,
+  challenge: {
+    challengeId: string;
+    userId: string;
+    email: string;
+    role: number;
+    attemptsLeft: number;
+    expiresAt: number;
+  }
+): Promise<boolean> {
+  if (!db || !challenge.challengeId) return false;
+  try {
+    await db
+      .prepare(
+        `INSERT INTO two_factor_challenges (id, user_id, email, role, attempts_left, expires_at, consumed_at, created_at)
+         VALUES (?, ?, ?, ?, ?, ?, NULL, ?)`
+      )
+      .bind(
+        challenge.challengeId,
+        challenge.userId,
+        challenge.email,
+        challenge.role,
+        challenge.attemptsLeft,
+        challenge.expiresAt,
+        new Date().toISOString()
+      )
+      .run();
+    return true;
+  } catch (err) {
+    console.warn('[2FA] D1 challenge registration warning:', err);
+    return false;
+  }
+}
+
+export interface D1ChallengeCheckResult {
+  enforced: boolean;
+  valid: boolean;
+  attemptsLeft?: number;
+  reason?: string;
+}
+
+/**
+ * Atomically checks/updates a persisted 2FA challenge in D1.
+ * Returns `{ enforced: false, valid: true }` when D1 has no matching table/row (e.g. lightweight unit test mocks).
+ */
+export async function verifyAndConsume2FAChallengeInD1(
+  db: any,
+  challengeId: string | undefined,
+  isCodeValid: boolean,
+  sessionTokenToRevoke?: string
+): Promise<D1ChallengeCheckResult> {
+  if (!db || !challengeId) {
+    return { enforced: false, valid: true };
+  }
+  try {
+    const row = (await db
+      .prepare('SELECT attempts_left, expires_at, consumed_at FROM two_factor_challenges WHERE id = ?')
+      .bind(challengeId)
+      .first()) as { attempts_left?: number; expires_at?: number; consumed_at?: number | null } | null;
+
+    if (!row) {
+      return { enforced: false, valid: true };
+    }
+
+    const now = Date.now();
+    if (row.consumed_at !== null && row.consumed_at !== undefined) {
+      return { enforced: true, valid: false, reason: 'Invalid or expired 2FA session. Please log in again.' };
+    }
+    if (typeof row.expires_at === 'number' && now > row.expires_at) {
+      await db.prepare('UPDATE two_factor_challenges SET consumed_at = ? WHERE id = ?').bind(now, challengeId).run().catch(() => {});
+      return { enforced: true, valid: false, reason: '2FA session has expired. Please log in again.' };
+    }
+    if (typeof row.attempts_left === 'number' && row.attempts_left <= 0) {
+      return { enforced: true, valid: false, reason: 'Maximum verification attempts exceeded. Please log in again.' };
+    }
+
+    if (isCodeValid) {
+      const res = await db
+        .prepare('UPDATE two_factor_challenges SET consumed_at = ? WHERE id = ? AND consumed_at IS NULL AND attempts_left > 0')
+        .bind(now, challengeId)
+        .run();
+      const changes = res?.meta?.changes;
+      if (typeof changes === 'number' && changes === 0) {
+        return { enforced: true, valid: false, reason: 'Invalid or expired 2FA session. Please log in again.' };
+      }
+      return { enforced: true, valid: true };
+    }
+
+    const nextAttempts = Math.max(0, (row.attempts_left ?? 1) - 1);
+    await db
+      .prepare('UPDATE two_factor_challenges SET attempts_left = CASE WHEN attempts_left > 0 THEN attempts_left - 1 ELSE 0 END WHERE id = ?')
+      .bind(challengeId)
+      .run();
+
+    if (nextAttempts <= 0) {
+      await db.prepare('UPDATE two_factor_challenges SET consumed_at = ? WHERE id = ?').bind(now, challengeId).run().catch(() => {});
+      if (sessionTokenToRevoke) {
+        await db.prepare('DELETE FROM "session" WHERE token = ?').bind(sessionTokenToRevoke).run().catch(() => {});
+      }
+      return {
+        enforced: true,
+        valid: false,
+        attemptsLeft: 0,
+        reason: 'Too many incorrect 2FA attempts. This challenge has been invalidated. Please log in again.',
+      };
+    }
+
+    return {
+      enforced: true,
+      valid: false,
+      attemptsLeft: nextAttempts,
+      reason: `Invalid verification code. ${nextAttempts} attempt${nextAttempts === 1 ? '' : 's'} remaining.`,
+    };
+  } catch (err) {
+    console.warn('[2FA] D1 challenge verification warning:', err);
+    return { enforced: false, valid: true };
+  }
 }
 
 /**
@@ -345,7 +469,8 @@ export function create2FAEnrollmentChallenge(
   role: number,
   sessionData?: any,
   secretKeyOverride?: string
-): { challengeToken: string; secret: string; totpUri: string; backupCodes: string[]; expiresAt: number } {
+): { challengeId: string; challengeToken: string; secret: string; totpUri: string; backupCodes: string[]; expiresAt: number } {
+  const challengeId = crypto.randomUUID();
   const secret = generateTOTPSecret();
   const totpUri = `otpauth://totp/KCLMC:${encodeURIComponent(email)}?secret=${secret}&issuer=KCLMC&period=30&digits=6`;
   const backupCodes = generateBackupCodes(userId);
@@ -353,6 +478,7 @@ export function create2FAEnrollmentChallenge(
   const hashedBackupCodes = getUserHashedBackupCodes(userId);
 
   const rawChallenge: Pending2FAChallenge = {
+    challengeId,
     challengeToken: '',
     userId,
     email,
@@ -371,7 +497,7 @@ export function create2FAEnrollmentChallenge(
 
   pendingChallenges.set(challengeToken, rawChallenge);
 
-  return { challengeToken, secret, totpUri, backupCodes, expiresAt };
+  return { challengeId, challengeToken, secret, totpUri, backupCodes, expiresAt };
 }
 
 /**
@@ -423,11 +549,14 @@ export function verifyTOTP(secret: string, code: string): boolean {
 
   const now = Date.now();
   const step = 30 * 1000;
+  let matched = false;
   for (const offset of [0, -1, 1, -2, 2]) {
     const expected = calculateTOTP(secret, now + offset * step);
-    if (expected === cleanCode) return true;
+    if (timingSafeEqualHexOrUtf8(expected, cleanCode, 'utf8')) {
+      matched = true;
+    }
   }
-  return false;
+  return matched;
 }
 
 /**
@@ -475,16 +604,18 @@ export function create2FAChallenge(
   totpSecret?: string,
   userBackupCodesList?: string[],
   secretKeyOverride?: string
-): { challengeToken: string; otpCode: string; expiresAt: number } {
-  // Generate 6-digit numeric OTP
-  const otpCode = crypto.randomInt(100000, 999999).toString();
-  const hashedOtp = hashToken(otpCode);
+): { challengeId: string; challengeToken: string; otpCode: string; expiresAt: number } {
+  const challengeId = crypto.randomUUID();
+  const resolvedTotpSecret = totpSecret || userTotpSecrets.get(userId);
+  // Only issue a random Email OTP when no TOTP authenticator secret is configured
+  const otpCode = resolvedTotpSecret ? '' : crypto.randomInt(100000, 999999).toString();
+  const hashedOtp = otpCode ? hashToken(otpCode) : '';
   const expiresAt = Date.now() + OTP_EXPIRY_MS;
 
-  const resolvedTotpSecret = totpSecret || userTotpSecrets.get(userId);
   const resolvedBackupCodes = userBackupCodesList || getUserHashedBackupCodes(userId);
 
   const rawChallenge: Pending2FAChallenge = {
+    challengeId,
     challengeToken: '',
     userId,
     email,
@@ -502,7 +633,7 @@ export function create2FAChallenge(
 
   pendingChallenges.set(challengeToken, rawChallenge);
 
-  return { challengeToken, otpCode, expiresAt };
+  return { challengeId, challengeToken, otpCode, expiresAt };
 }
 
 /**
@@ -553,6 +684,7 @@ export function getOrCreateBackupCodes(userId: string): string[] {
 
 export interface Verify2FAResult {
   success: boolean;
+  challengeId?: string;
   error?: string;
   sessionData?: any;
   userId?: string;
@@ -610,6 +742,7 @@ export function verify2FAChallenge(
       const hashedBackupCodes = challenge.hashedBackupCodes || getUserHashedBackupCodes(challenge.userId);
       return {
         success: true,
+        challengeId: challenge.challengeId,
         userId: challenge.userId,
         email: challenge.email,
         role: challenge.role,
@@ -624,11 +757,12 @@ export function verify2FAChallenge(
   // 1. Check Email OTP code
   if (cleanNumeric.length === 6) {
     const hashedAttempt = hashToken(cleanNumeric);
-    if (challenge.hashedOtp && hashedAttempt === challenge.hashedOtp) {
+    if (challenge.hashedOtp && timingSafeEqualHexOrUtf8(hashedAttempt, challenge.hashedOtp, 'hex')) {
       invalidatedChallenges.add(challengeToken);
       pendingChallenges.delete(challengeToken);
       return {
         success: true,
+        challengeId: challenge.challengeId,
         userId: challenge.userId,
         email: challenge.email,
         role: challenge.role,
@@ -644,6 +778,7 @@ export function verify2FAChallenge(
       pendingChallenges.delete(challengeToken);
       return {
         success: true,
+        challengeId: challenge.challengeId,
         userId: challenge.userId,
         email: challenge.email,
         role: challenge.role,
@@ -670,6 +805,7 @@ export function verify2FAChallenge(
       pendingChallenges.delete(challengeToken);
       return {
         success: true,
+        challengeId: challenge.challengeId,
         userId: challenge.userId,
         email: challenge.email,
         role: challenge.role,
@@ -687,12 +823,14 @@ export function verify2FAChallenge(
     pendingChallenges.delete(challengeToken);
     return {
       success: false,
+      challengeId: challenge.challengeId,
       error: 'Too many incorrect 2FA attempts. This challenge has been invalidated. Please log in again.',
     };
   }
 
   return {
     success: false,
+    challengeId: challenge.challengeId,
     error: `Invalid verification code. ${challenge.attemptsLeft} attempt${challenge.attemptsLeft === 1 ? '' : 's'} remaining.`,
   };
 }

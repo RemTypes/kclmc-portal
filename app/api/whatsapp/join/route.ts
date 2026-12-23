@@ -76,8 +76,21 @@ export async function GET(request: Request) {
       });
     }
 
-    // 4. Success: Redirect to secret WhatsApp Community URL (kept strictly on server)
-    const destinationUrl = process.env.WHATSAPP_COMMUNITY_INVITE_URL || 'https://chat.whatsapp.com/YOUR_COMMUNITY_INVITE_SECRET';
+    // 4. Success: Redirect to secret WhatsApp Community URL (kept strictly in Worker secrets / env)
+    const { getCloudflareEnv } = await import('@/lib/db/d1');
+    const cfEnv = await getCloudflareEnv();
+    const destinationUrl = cfEnv?.WHATSAPP_COMMUNITY_INVITE_URL || process.env.WHATSAPP_COMMUNITY_INVITE_URL;
+
+    if (!destinationUrl || destinationUrl.includes('YOUR_COMMUNITY_INVITE_SECRET')) {
+      return NextResponse.redirect(`${hostUrl}/membership?error=whatsapp_unavailable`, {
+        status: 307,
+        headers: {
+          'Cache-Control': 'no-store, no-cache, must-revalidate, proxy-revalidate, max-age=0',
+          'Pragma': 'no-cache',
+          'Expires': '0',
+        },
+      });
+    }
 
     return NextResponse.redirect(destinationUrl, {
       status: 307,

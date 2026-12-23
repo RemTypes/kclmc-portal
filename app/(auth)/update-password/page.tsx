@@ -149,9 +149,10 @@ function UpdatePasswordForm() {
         return;
       }
 
+      const nextDest = data?.requiresLogin ? '/login' : (data?.destination || '/membership');
       setSuccess(true);
       setTimeout(() => {
-        router.push('/membership');
+        router.push(nextDest);
         router.refresh();
       }, 2500);
     } catch (err: any) {
