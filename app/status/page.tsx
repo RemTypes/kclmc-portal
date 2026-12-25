@@ -139,12 +139,12 @@ export default function StatusPage() {
   }, []);
 
   return (
-    <div className="min-h-screen bg-[#041F1E] text-slate-100 py-12 px-6 md:px-12 font-sans topo-pattern">
+    <div className="min-h-screen bg-kclmc-pine text-slate-100 py-12 px-6 md:px-12 font-sans topo-pattern">
       <div className="max-w-4xl mx-auto space-y-8">
         {/* Top Header */}
-        <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 border-b border-[#084746] pb-6">
+        <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 border-b border-kclmc-forest pb-6">
           <div>
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#084746] border border-[#FFBD59]/40 text-[#FFBD59] text-xs font-heading font-bold uppercase tracking-wider mb-2">
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-kclmc-forest border border-kclmc-gold/40 text-kclmc-gold text-xs font-heading font-bold uppercase tracking-wider mb-2">
               <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
               Live Monitoring • Committee Clearance Verified
             </div>
@@ -160,7 +160,7 @@ export default function StatusPage() {
             <button
               onClick={checkHealth}
               disabled={checking}
-              className="px-3.5 py-2 bg-[#084746] hover:bg-[#0b5c5b] text-[#FFBD59] border border-[#FFBD59]/40 rounded-xl text-xs font-mono font-bold transition-all flex items-center gap-2 cursor-pointer"
+              className="px-3.5 py-2 bg-kclmc-forest hover:bg-kclmc-moss text-kclmc-gold border border-kclmc-gold/40 rounded-xl text-xs font-mono font-bold transition-all flex items-center gap-2 cursor-pointer"
             >
               <span className={checking ? 'animate-spin' : ''}>↺</span>
               <span>{checking ? 'Checking...' : 'Check Now'}</span>
@@ -178,7 +178,7 @@ export default function StatusPage() {
         <div
           className={`p-6 sm:p-8 rounded-3xl border-2 shadow-2xl relative overflow-hidden ${
             overallStatus === 'operational'
-              ? 'bg-[#052322] border-emerald-500/50'
+              ? 'bg-kclmc-green border-emerald-500/50'
               : 'bg-amber-950/40 border-amber-500/50'
           }`}
         >
@@ -206,7 +206,7 @@ export default function StatusPage() {
             </div>
 
             {latencyMs !== null && (
-              <div className="bg-black/50 border border-[#084746] px-4 py-2.5 rounded-2xl text-right">
+              <div className="bg-black/50 border border-kclmc-forest px-4 py-2.5 rounded-2xl text-right">
                 <span className="text-[10px] text-zinc-400 font-mono block uppercase">Edge Latency</span>
                 <span className="text-lg font-mono font-bold text-emerald-400">{latencyMs} ms</span>
               </div>
@@ -215,21 +215,21 @@ export default function StatusPage() {
         </div>
 
         {/* Services List Table */}
-        <div className="bg-[#052322] border border-[#084746] rounded-3xl overflow-hidden shadow-2xl">
-          <div className="p-5 border-b border-[#084746] flex items-center justify-between bg-[#041F1E]/80">
+        <div className="bg-kclmc-green border border-kclmc-forest rounded-3xl overflow-hidden shadow-2xl">
+          <div className="p-5 border-b border-kclmc-forest flex items-center justify-between bg-kclmc-pine/80">
             <h3 className="text-sm font-heading font-bold uppercase tracking-wider text-white">
               Monitored Services ({services.length})
             </h3>
-            <span className="text-[11px] font-mono text-[#FFBD59]">
+            <span className="text-[11px] font-mono text-kclmc-gold">
               30-Day SLA: 99.98%
             </span>
           </div>
 
-          <div className="divide-y divide-[#084746]/60">
+          <div className="divide-y divide-kclmc-forest/60">
             {services.map(svc => (
               <div
                 key={svc.name}
-                className="p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:bg-[#084746]/20 transition-colors"
+                className="p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:bg-kclmc-forest/20 transition-colors"
               >
                 <div className="space-y-1">
                   <div className="flex items-center gap-2.5">
@@ -269,13 +269,13 @@ export default function StatusPage() {
 
         {/* Uptime Alerts & SLA Info */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          <div className="bg-[#052322] border border-[#084746] rounded-2xl p-6 shadow-xl space-y-3">
+          <div className="bg-kclmc-green border border-kclmc-forest rounded-2xl p-6 shadow-xl space-y-3">
             <h4 className="text-sm font-heading font-bold uppercase tracking-wider text-white">
               Automated 60s Uptime Alerts
             </h4>
             <p className="text-xs text-zinc-300 leading-relaxed font-sans">
               Our edge infrastructure runs continuous HTTP HEAD probes against the{' '}
-              <code className="text-[#FFBD59] font-mono text-[11px]">/api/health</code> endpoint every 60 seconds.
+              <code className="text-kclmc-gold font-mono text-[11px]">/api/health</code> endpoint every 60 seconds.
               Any service degradation triggers instant automated committee alerts via webhook and email.
             </p>
             <div className="pt-2">
@@ -283,7 +283,7 @@ export default function StatusPage() {
                 href="/api/health"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-xs font-mono text-[#FFBD59] hover:underline flex items-center gap-1"
+                className="text-xs font-mono text-kclmc-gold hover:underline flex items-center gap-1"
               >
                 <span>View Raw Health JSON Endpoint</span>
                 <span>↗</span>
@@ -291,7 +291,7 @@ export default function StatusPage() {
             </div>
           </div>
 
-          <div className="bg-[#052322] border border-[#084746] rounded-2xl p-6 shadow-xl space-y-3">
+          <div className="bg-kclmc-green border border-kclmc-forest rounded-2xl p-6 shadow-xl space-y-3">
             <h4 className="text-sm font-heading font-bold uppercase tracking-wider text-white">
               Need Assistance?
             </h4>
@@ -301,7 +301,7 @@ export default function StatusPage() {
             <div className="pt-2">
               <a
                 href="mailto:kclmc.committee@gmail.com"
-                className="text-xs font-mono text-[#FFBD59] hover:underline flex items-center gap-1"
+                className="text-xs font-mono text-kclmc-gold hover:underline flex items-center gap-1"
               >
                 <span>kclmc.committee@gmail.com</span>
                 <span>↗</span>

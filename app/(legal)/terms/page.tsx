@@ -10,15 +10,15 @@ export default function TermsPage() {
   const lastUpdated = "September 30, 2026";
 
   return (
-    <div className="min-h-screen bg-[#041F1E] text-slate-100 py-12 px-6 md:px-12 font-sans topo-pattern">
-      <div className="max-w-4xl mx-auto bg-[#052322] border-2 border-[#FFBD59]/35 rounded-3xl p-6 sm:p-12 shadow-2xl relative z-10 space-y-10">
+    <div className="min-h-screen bg-kclmc-pine text-slate-100 py-12 px-6 md:px-12 font-sans topo-pattern">
+      <div className="max-w-4xl mx-auto bg-kclmc-green border-2 border-kclmc-gold/35 rounded-3xl p-6 sm:p-12 shadow-2xl relative z-10 space-y-10">
         
         {/* Header */}
-        <div className="border-b border-[#084746] pb-8">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#084746] border border-[#FFBD59]/30 text-[#FFBD59] font-heading font-bold text-xs uppercase tracking-wider mb-4">
+        <div className="border-b border-kclmc-forest pb-8">
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-kclmc-forest border border-kclmc-gold/30 text-kclmc-gold font-heading font-bold text-xs uppercase tracking-wider mb-4">
             Society Agreement // 2026/27
           </div>
-          <h1 className="text-3xl sm:text-5xl font-black font-heading uppercase tracking-tight text-[#FFBD59]">
+          <h1 className="text-3xl sm:text-5xl font-black font-heading uppercase tracking-tight text-kclmc-gold">
             Terms &amp; Conditions
           </h1>
           <p className="text-xs sm:text-sm text-zinc-400 font-mono mt-2">
@@ -32,19 +32,19 @@ export default function TermsPage() {
         {/* Section 1: Membership & Eligibility */}
         <section className="space-y-3">
           <h2 className="text-xl sm:text-2xl font-bold font-heading uppercase text-white tracking-wide flex items-center gap-2">
-            <span className="text-[#FFBD59]">1.</span> Membership Eligibility &amp; Tiers
+            <span className="text-kclmc-gold">1.</span> Membership Eligibility &amp; Tiers
           </h2>
           <div className="space-y-3 text-xs sm:text-sm text-zinc-300 leading-relaxed">
             <p>
               KCLMC is an accredited student society of the <strong>King&apos;s College London Students&apos; Union (KCLSU)</strong>. Official membership must be purchased via the KCLSU portal and reconciled with this platform:
             </p>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
-              <div className="p-4 bg-[#041F1E] rounded-xl border border-[#084746] space-y-1.5">
-                <div className="font-heading font-bold text-[#FFBD59] uppercase text-sm">Social Membership</div>
+              <div className="p-4 bg-kclmc-pine rounded-xl border border-kclmc-forest space-y-1.5">
+                <div className="font-heading font-bold text-kclmc-gold uppercase text-sm">Social Membership</div>
                 <p>Grants access to socials, pub meets, training seminars, online community channels, and apparel pre-orders. Does <em>not</em> include outdoor climbing meets or gear hire.</p>
               </div>
-              <div className="p-4 bg-[#041F1E] rounded-xl border border-[#084746] space-y-1.5">
-                <div className="font-heading font-bold text-[#FFBD59] uppercase text-sm">Recreational Membership</div>
+              <div className="p-4 bg-kclmc-pine rounded-xl border border-kclmc-forest space-y-1.5">
+                <div className="font-heading font-bold text-kclmc-gold uppercase text-sm">Recreational Membership</div>
                 <p>Full society membership granting priority access to outdoor weekend meets, Scottish winter trips, subsidised wall sessions, and club technical gear hire.</p>
               </div>
             </div>
@@ -57,7 +57,7 @@ export default function TermsPage() {
         {/* Section 2: Code of Conduct */}
         <section className="space-y-3">
           <h2 className="text-xl sm:text-2xl font-bold font-heading uppercase text-white tracking-wide flex items-center gap-2">
-            <span className="text-[#FFBD59]">2.</span> Member Code of Conduct &amp; Safety
+            <span className="text-kclmc-gold">2.</span> Member Code of Conduct &amp; Safety
           </h2>
           <div className="space-y-3 text-xs sm:text-sm text-zinc-300 leading-relaxed">
             <p>
@@ -66,7 +66,7 @@ export default function TermsPage() {
             <ul className="list-disc list-inside space-y-1.5 text-xs text-zinc-300">
               <li><strong>Zero Tolerance:</strong> Harassment, bullying, discrimination, sexual misconduct, and hazing of any kind will result in immediate suspension, expulsion, and escalation to KCL Student Conduct.</li>
               <li><strong>Crag &amp; Environmental Stewardship:</strong> We uphold the <em>Leave No Trace</em> ethic. Members must adhere to local access restrictions, respect crag closures, pack out all waste, and avoid damaging sandstone/limestone ecosystems.</li>
-              <li><strong>Equality &amp; Disability Inclusion:</strong> We are committed to barrier-free access under the <strong>Equality Act 2010</strong>. Discrimination or harassment on grounds of disability, gender, race, or sexual orientation is strictly prohibited. For sensory or physical accommodations, refer to our <Link href="/accessibility" className="text-[#FFBD59] underline">Accessibility &amp; Paraclimbing Policy</Link>.</li>
+              <li><strong>Equality &amp; Disability Inclusion:</strong> We are committed to barrier-free access under the <strong>Equality Act 2010</strong>. Discrimination or harassment on grounds of disability, gender, race, or sexual orientation is strictly prohibited. For sensory or physical accommodations, refer to our <Link href="/accessibility" className="text-kclmc-gold underline">Accessibility &amp; Paraclimbing Policy</Link>.</li>
               <li><strong>Substance Policy:</strong> Consumption of alcohol or recreational substances immediately before or during any climbing, belaying, or scrambling activity is strictly prohibited.</li>
             </ul>
           </div>
@@ -75,13 +75,13 @@ export default function TermsPage() {
         {/* Section 3: Merch Drops */}
         <section className="space-y-3">
           <h2 className="text-xl sm:text-2xl font-bold font-heading uppercase text-white tracking-wide flex items-center gap-2">
-            <span className="text-[#FFBD59]">3.</span> Apparel Drops &amp; Pre-Orders (Consumer Rights Act 2015)
+            <span className="text-kclmc-gold">3.</span> Apparel Drops &amp; Pre-Orders (Consumer Rights Act 2015)
           </h2>
           <div className="space-y-3 text-xs sm:text-sm text-zinc-300 leading-relaxed">
             <p>
               Club apparel (hoodies, fleeces, tees) is offered on a pre-order campaign basis to provide high-spec technical garments at cost price:
             </p>
-            <div className="p-4 bg-[#041F1E] rounded-xl border border-[#084746] space-y-2 text-xs">
+            <div className="p-4 bg-kclmc-pine rounded-xl border border-kclmc-forest space-y-2 text-xs">
               <div>
                 <strong className="text-white">Minimum Order Quantity (MOQ) Guarantee:</strong> If a drop fails to meet factory MOQ by the closing deadline, all pre-orders are cancelled and members receive a <strong>100% full refund</strong> within 7 business days.
               </div>
@@ -101,7 +101,7 @@ export default function TermsPage() {
         {/* Section 4: Trips & Expeditions */}
         <section className="space-y-3">
           <h2 className="text-xl sm:text-2xl font-bold font-heading uppercase text-white tracking-wide flex items-center gap-2">
-            <span className="text-[#FFBD59]">4.</span> Trips, Meets &amp; Weather Contingency
+            <span className="text-kclmc-gold">4.</span> Trips, Meets &amp; Weather Contingency
           </h2>
           <div className="space-y-3 text-xs sm:text-sm text-zinc-300 leading-relaxed">
             <ul className="list-disc list-inside space-y-1.5 text-xs text-zinc-300">
@@ -116,7 +116,7 @@ export default function TermsPage() {
         {/* Section 5: Technical Gear */}
         <section className="space-y-3">
           <h2 className="text-xl sm:text-2xl font-bold font-heading uppercase text-white tracking-wide flex items-center gap-2">
-            <span className="text-[#FFBD59]">5.</span> Technical Equipment Hire &amp; Responsibility
+            <span className="text-kclmc-gold">5.</span> Technical Equipment Hire &amp; Responsibility
           </h2>
           <div className="space-y-3 text-xs sm:text-sm text-zinc-300 leading-relaxed">
             <p>
@@ -131,12 +131,12 @@ export default function TermsPage() {
         </section>
 
         {/* Section 6: Statutory Liability & Inherent Hazards */}
-        <section className="space-y-3 border-t border-[#084746] pt-6">
+        <section className="space-y-3 border-t border-kclmc-forest pt-6">
           <h2 className="text-xl sm:text-2xl font-bold font-heading uppercase text-white tracking-wide flex items-center gap-2">
-            <span className="text-[#FFBD59]">6.</span> Limitation of Liability &amp; Statutory Rights (UCTA &amp; CRA)
+            <span className="text-kclmc-gold">6.</span> Limitation of Liability &amp; Statutory Rights (UCTA &amp; CRA)
           </h2>
           <div className="space-y-3 text-xs sm:text-sm text-zinc-300 leading-relaxed">
-            <div className="p-4 bg-[#041F1E] border border-amber-500/30 rounded-2xl space-y-2">
+            <div className="p-4 bg-kclmc-pine border border-amber-500/30 rounded-2xl space-y-2">
               <p>
                 <strong className="text-white">Statutory Non-Exclusion:</strong> Nothing in these Terms shall limit or exclude KCLMC&apos;s liability for death or personal injury resulting from negligence, or for fraud or fraudulent misrepresentation, where prohibited by <strong>Section 2(1) of the Unfair Contract Terms Act 1977 (UCTA)</strong> and <strong>Section 65 of the Consumer Rights Act 2015 (CRA)</strong>.
               </p>
@@ -148,9 +148,9 @@ export default function TermsPage() {
         </section>
 
         {/* Section 7: Jurisdiction */}
-        <section className="space-y-3 border-t border-[#084746] pt-6">
+        <section className="space-y-3 border-t border-kclmc-forest pt-6">
           <h2 className="text-xl sm:text-2xl font-bold font-heading uppercase text-white tracking-wide flex items-center gap-2">
-            <span className="text-[#FFBD59]">7.</span> Governing Law &amp; Jurisdiction
+            <span className="text-kclmc-gold">7.</span> Governing Law &amp; Jurisdiction
           </h2>
           <p className="text-xs sm:text-sm text-zinc-300 leading-relaxed">
             These terms are governed by and construed in accordance with the laws of <strong>England and Wales</strong>. Any disputes arising in connection with these terms shall be subject to the exclusive jurisdiction of the English courts.
@@ -158,12 +158,12 @@ export default function TermsPage() {
         </section>
 
         {/* Footer Navigation */}
-        <div className="border-t border-[#084746] pt-6 flex flex-col sm:flex-row justify-between items-center text-xs text-zinc-400 font-heading uppercase tracking-wider gap-4">
+        <div className="border-t border-kclmc-forest pt-6 flex flex-col sm:flex-row justify-between items-center text-xs text-zinc-400 font-heading uppercase tracking-wider gap-4">
           <Link href="/accessibility" className="text-emerald-400 hover:underline flex items-center gap-1">
             <span>♿ Accessibility Policy</span>
             <span>→</span>
           </Link>
-          <Link href="/privacy" className="text-[#FFBD59] hover:underline flex items-center gap-1">
+          <Link href="/privacy" className="text-kclmc-gold hover:underline flex items-center gap-1">
             <span>Read Privacy Policy</span>
             <span>→</span>
           </Link>

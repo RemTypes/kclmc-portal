@@ -230,7 +230,7 @@ export default function MembershipCard({ profile, membership }: MembershipCardPr
   return (
     <div className="w-full max-w-xl mx-auto space-y-4">
       {/* Official Status Bar & Action Controls */}
-      <div className="flex flex-wrap items-center justify-between gap-3 p-3 bg-[#084746]/80 backdrop-blur-md rounded-2xl border border-[#FFBD59]/30 text-xs font-mono">
+      <div className="flex flex-wrap items-center justify-between gap-3 p-3 bg-kclmc-forest/80 backdrop-blur-md rounded-2xl border border-kclmc-gold/30 text-xs font-mono">
         <div className="flex items-center gap-2">
           <span className="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse"></span>
           <span className="font-bold text-white uppercase">
@@ -245,7 +245,7 @@ export default function MembershipCard({ profile, membership }: MembershipCardPr
           <button
             type="button"
             onClick={() => setIsBigFormat(true)}
-            className="px-3 py-1.5 bg-[#041F1E] hover:bg-[#06302e] border border-[#FFBD59]/40 text-[#FFBD59] rounded-lg transition-colors flex items-center gap-1.5"
+            className="px-3 py-1.5 bg-kclmc-pine hover:bg-kclmc-forest border border-kclmc-gold/40 text-kclmc-gold rounded-lg transition-colors flex items-center gap-1.5"
             title="Expand to Fullscreen View"
           >
             <span>🔍</span>
@@ -256,7 +256,7 @@ export default function MembershipCard({ profile, membership }: MembershipCardPr
             type="button"
             onClick={handleDownload}
             disabled={downloading}
-            className="px-3 py-1.5 bg-[#FFBD59] hover:bg-[#FFE0A3] text-[#052322] font-bold rounded-lg transition-colors flex items-center gap-1.5 disabled:opacity-50"
+            className="px-3 py-1.5 bg-kclmc-gold hover:bg-kclmc-goldLight text-kclmc-green font-bold rounded-lg transition-colors flex items-center gap-1.5 disabled:opacity-50"
           >
             <span>⬇</span>
             <span>{downloading ? 'Exporting...' : 'Download Card'}</span>
@@ -273,7 +273,7 @@ export default function MembershipCard({ profile, membership }: MembershipCardPr
           WebkitUserSelect: 'none',
           userSelect: 'none',
         }}
-        className="cursor-pointer relative w-full aspect-[1024/585] rounded-2xl overflow-hidden shadow-2xl border-2 border-[#FFBD59]/50 group transition-all hover:scale-[1.01] hover:border-[#FFBD59] select-none"
+        className="cursor-pointer relative w-full aspect-[1024/585] rounded-2xl overflow-hidden shadow-2xl border-2 border-kclmc-gold/50 group transition-all hover:scale-[1.01] hover:border-kclmc-gold select-none"
       >
         {/* Base Official Template (CSS Background prevents iOS Safari long-press blank image extraction) */}
         <div
@@ -290,28 +290,28 @@ export default function MembershipCard({ profile, membership }: MembershipCardPr
 
         {/* Top Box: Climber Name */}
         <div className="absolute left-[3.5%] top-[27.5%] w-[27.5%] h-[19%] flex items-center justify-center p-2 text-center overflow-hidden">
-          <p className="font-serif font-black text-[#08261F] text-xs sm:text-sm md:text-base leading-tight drop-shadow-sm select-none">
+          <p className="font-serif font-black text-kclmc-green text-xs sm:text-sm md:text-base leading-tight drop-shadow-sm select-none">
             {userName}
           </p>
         </div>
 
         {/* Bottom Box: KCL ID Number */}
         <div className="absolute left-[3.5%] top-[50%] w-[27.5%] h-[19%] flex items-center justify-center p-2 text-center overflow-hidden">
-          <p className="font-mono font-black text-[#08261F] text-xs sm:text-sm md:text-base tracking-wider select-none">
+          <p className="font-mono font-black text-kclmc-green text-xs sm:text-sm md:text-base tracking-wider select-none">
             {studentId}
           </p>
         </div>
 
         {/* Hover Hint Overlay */}
         <div className="absolute inset-0 bg-black/30 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center pointer-events-none">
-          <span className="px-3 py-1.5 bg-[#052322]/90 border border-[#FFBD59] text-[#FFBD59] text-xs font-mono rounded-lg shadow-lg">
+          <span className="px-3 py-1.5 bg-kclmc-green/90 border border-kclmc-gold text-kclmc-gold text-xs font-mono rounded-lg shadow-lg">
             Click to view in Big Format ↗
           </span>
         </div>
       </div>
 
       {/* Auxiliary Verification Bar */}
-      <div className="bg-[#084746]/60 border border-[#FFBD59]/20 rounded-2xl p-4 flex flex-col sm:flex-row items-center justify-between gap-4 font-mono text-xs">
+      <div className="bg-kclmc-forest/60 border border-kclmc-gold/20 rounded-2xl p-4 flex flex-col sm:flex-row items-center justify-between gap-4 font-mono text-xs">
         <div className="flex items-center gap-3">
           <div className="bg-white p-1.5 rounded-lg shadow shrink-0">
             <QRCodeSVG value={verifyUrl} size={48} bgColor="#FFFFFF" fgColor="#052322" />
@@ -332,7 +332,7 @@ export default function MembershipCard({ profile, membership }: MembershipCardPr
         <button
           onClick={handleDownload}
           disabled={downloading}
-          className="text-xs text-[#FFBD59] hover:underline underline-offset-4 flex items-center gap-1"
+          className="text-xs text-kclmc-gold hover:underline underline-offset-4 flex items-center gap-1"
         >
           <span>Save PNG to Photos / Wallet</span>
           <span>↗</span>
@@ -353,18 +353,18 @@ export default function MembershipCard({ profile, membership }: MembershipCardPr
               WebkitUserSelect: 'none',
               userSelect: 'none',
             }}
-            className="relative max-w-4xl w-full bg-[#052322] border-2 border-[#FFBD59] rounded-3xl p-6 md:p-8 shadow-2xl overflow-hidden select-none"
+            className="relative max-w-4xl w-full bg-kclmc-green border-2 border-kclmc-gold rounded-3xl p-6 md:p-8 shadow-2xl overflow-hidden select-none"
           >
             {/* Close Button */}
             <button
               onClick={() => setIsBigFormat(false)}
-              className="absolute top-4 right-4 w-9 h-9 rounded-full bg-[#041F1E] border border-[#FFBD59]/40 text-zinc-300 hover:text-white flex items-center justify-center text-lg z-10"
+              className="absolute top-4 right-4 w-9 h-9 rounded-full bg-kclmc-pine border border-kclmc-gold/40 text-zinc-300 hover:text-white flex items-center justify-center text-lg z-10"
             >
               ✕
             </button>
 
             <div className="mb-4">
-              <div className="inline-flex items-center gap-2 px-2.5 py-0.5 rounded bg-[#084746] border border-[#FFBD59]/40 text-[#FFBD59] text-[10px] font-mono uppercase tracking-widest mb-1">
+              <div className="inline-flex items-center gap-2 px-2.5 py-0.5 rounded bg-kclmc-forest border border-kclmc-gold/40 text-kclmc-gold text-[10px] font-mono uppercase tracking-widest mb-1">
                 KCLSU Verified // Season 2026/27
               </div>
               <h2 className="text-xl font-bold font-serif text-white">
@@ -383,7 +383,7 @@ export default function MembershipCard({ profile, membership }: MembershipCardPr
                 WebkitUserSelect: 'none',
                 userSelect: 'none',
               }}
-              className="relative w-full aspect-[1024/585] rounded-2xl overflow-hidden shadow-2xl border border-[#FFBD59]/40 mb-6 select-none"
+              className="relative w-full aspect-[1024/585] rounded-2xl overflow-hidden shadow-2xl border border-kclmc-gold/40 mb-6 select-none"
             >
               {/* Large Background Template (CSS Background prevents iOS long-press blank image extraction) */}
               <div
@@ -400,14 +400,14 @@ export default function MembershipCard({ profile, membership }: MembershipCardPr
 
               {/* Large Top Box: Climber Name */}
               <div className="absolute left-[3.5%] top-[27.5%] w-[27.5%] h-[19%] flex items-center justify-center p-3 text-center">
-                <p className="font-serif font-black text-[#08261F] text-base sm:text-xl md:text-2xl leading-tight">
+                <p className="font-serif font-black text-kclmc-green text-base sm:text-xl md:text-2xl leading-tight">
                   {userName}
                 </p>
               </div>
 
               {/* Large Bottom Box: KCL ID Number */}
               <div className="absolute left-[3.5%] top-[50%] w-[27.5%] h-[19%] flex items-center justify-center p-3 text-center">
-                <p className="font-mono font-black text-[#08261F] text-sm sm:text-lg md:text-xl tracking-wider">
+                <p className="font-mono font-black text-kclmc-green text-sm sm:text-lg md:text-xl tracking-wider">
                   {studentId}
                 </p>
               </div>
@@ -423,7 +423,7 @@ export default function MembershipCard({ profile, membership }: MembershipCardPr
                   type="button"
                   onClick={handleDownload}
                   disabled={downloading}
-                  className="px-5 py-2.5 bg-[#FFBD59] text-[#052322] font-bold rounded-xl hover:bg-[#FFE0A3] transition-colors"
+                  className="px-5 py-2.5 bg-kclmc-gold text-kclmc-green font-bold rounded-xl hover:bg-kclmc-goldLight transition-colors"
                 >
                   {downloading ? 'Generating...' : 'Download Card Image (PNG) ↓'}
                 </button>
@@ -448,9 +448,9 @@ export default function MembershipCard({ profile, membership }: MembershipCardPr
         >
           <div 
             onClick={(e) => e.stopPropagation()}
-            className="bg-[#052322] border-2 border-[#FFBD59]/50 rounded-3xl max-w-lg w-full p-6 text-center space-y-4 shadow-2xl animate-in fade-in zoom-in-95 duration-200 cursor-default"
+            className="bg-kclmc-green border-2 border-kclmc-gold/50 rounded-3xl max-w-lg w-full p-6 text-center space-y-4 shadow-2xl animate-in fade-in zoom-in-95 duration-200 cursor-default"
           >
-            <div className="flex items-center justify-between pb-2 border-b border-[#FFBD59]/20">
+            <div className="flex items-center justify-between pb-2 border-b border-kclmc-gold/20">
               <h3 className="font-heading font-black text-lg text-white uppercase tracking-wider flex items-center gap-2">
                 <span>📱</span>
                 <span>Save to Photos</span>
@@ -464,7 +464,7 @@ export default function MembershipCard({ profile, membership }: MembershipCardPr
               </button>
             </div>
 
-            <div className="p-3 bg-[#084746]/40 rounded-2xl border border-[#FFBD59]/30 text-xs text-[#FFBD59] font-sans">
+            <div className="p-3 bg-kclmc-forest/40 rounded-2xl border border-kclmc-gold/30 text-xs text-kclmc-gold font-sans">
               <p className="font-bold mb-1">Save to your iPhone Photos:</p>
               <p className="text-zinc-300 text-[11px]">
                 Tap the button below or <strong>press &amp; hold the card image</strong> to select <strong>&quot;Save to Photos&quot;</strong>.
@@ -487,7 +487,7 @@ export default function MembershipCard({ profile, membership }: MembershipCardPr
                     console.warn('Share sheet failed:', err);
                   }
                 }}
-                className="w-full py-3 bg-[#FFBD59] hover:bg-[#FFE0A3] text-[#052322] font-mono text-xs uppercase font-bold rounded-xl transition-all shadow-lg flex items-center justify-center gap-2 cursor-pointer active:scale-[0.98]"
+                className="w-full py-3 bg-kclmc-gold hover:bg-kclmc-goldLight text-kclmc-green font-mono text-xs uppercase font-bold rounded-xl transition-all shadow-lg flex items-center justify-center gap-2 cursor-pointer active:scale-[0.98]"
               >
                 <span>📱</span>
                 <span>Open iOS Share Sheet / Save Image</span>
@@ -495,7 +495,7 @@ export default function MembershipCard({ profile, membership }: MembershipCardPr
             )}
 
             {/* High-Res Base64 Image with Explicit Touch Callout enabled */}
-            <div className="rounded-2xl overflow-hidden border border-[#FFBD59]/40 shadow-xl bg-black p-1">
+            <div className="rounded-2xl overflow-hidden border border-kclmc-gold/40 shadow-xl bg-black p-1">
               <img
                 src={mobilePreviewUrl}
                 alt="KCLMC Membership Card"
@@ -516,7 +516,7 @@ export default function MembershipCard({ profile, membership }: MembershipCardPr
                 download={cachedCard?.fileName || `KCLMC-CARD-${studentId}.png`}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="flex-1 py-3 bg-[#084746] hover:bg-[#0a5a58] border border-[#FFBD59]/40 text-[#FFBD59] font-mono text-xs uppercase font-bold rounded-xl transition-colors flex items-center justify-center gap-1.5"
+                className="flex-1 py-3 bg-kclmc-forest hover:bg-kclmc-moss border border-kclmc-gold/40 text-kclmc-gold font-mono text-xs uppercase font-bold rounded-xl transition-colors flex items-center justify-center gap-1.5"
               >
                 <span>Open Full Image</span>
                 <span>↗</span>

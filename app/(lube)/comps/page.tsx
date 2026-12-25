@@ -16,7 +16,7 @@ export default function CompsPage() {
   }, []);
 
   return (
-    <div className="min-h-screen bg-[#0A0A0A] text-[#F5F5F0] p-8 font-mono relative">
+    <div className="min-h-screen bg-lube-black text-lube-chalk p-8 font-mono relative">
       <div className="relative z-10 max-w-4xl mx-auto">
         <h1 className="text-5xl font-black uppercase mb-8">Competition Schedule</h1>
         
@@ -26,12 +26,12 @@ export default function CompsPage() {
           ) : rounds.length === 0 ? (
             <div className="text-gray-500">No rounds scheduled.</div>
           ) : rounds.map((comp) => (
-            <div key={comp.id} className="border border-[#F5F5F0]/30 p-6 flex flex-col md:flex-row justify-between items-center hover:border-[#F5F5F0] transition-colors">
+            <div key={comp.id} className="border border-lube-chalk/30 p-6 flex flex-col md:flex-row justify-between items-center hover:border-lube-chalk transition-colors">
               <div>
                 <h3 className="text-2xl font-bold uppercase">{comp.round}: {comp.venue}</h3>
-                <p className="text-[#E8E8E3]">{comp.date}</p>
+                <p className="text-lube-chalk">{comp.date}</p>
               </div>
-              <div className={`mt-4 md:mt-0 px-4 py-2 border-2 ${comp.status === 'Completed' ? 'border-gray-600 text-gray-500' : 'border-[#F5F5F0] text-[#F5F5F0]'}`}>
+              <div className={`mt-4 md:mt-0 px-4 py-2 border-2 ${comp.status === 'Completed' ? 'border-gray-600 text-gray-500' : 'border-lube-chalk text-lube-chalk'}`}>
                 {comp.status}
               </div>
             </div>

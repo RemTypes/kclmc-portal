@@ -261,17 +261,17 @@ export default function ExportPage() {
   };
 
   return (
-    <div className="min-h-screen bg-[#041F1E] text-slate-100 p-6 md:p-10 font-sans relative overflow-hidden topo-pattern">
+    <div className="min-h-screen bg-kclmc-pine text-slate-100 p-6 md:p-10 font-sans relative overflow-hidden topo-pattern">
       <div className="max-w-6xl mx-auto relative z-10">
         {/* Header */}
-        <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-8 border-b border-[#084746] pb-4 gap-4">
+        <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-8 border-b border-kclmc-forest pb-4 gap-4">
           <div>
             <div className="flex items-center gap-3">
-              <Link href="/admin" className="text-zinc-400 hover:text-[#FFBD59] text-xs font-mono transition-colors">
+              <Link href="/admin" className="text-zinc-400 hover:text-kclmc-gold text-xs font-mono transition-colors">
                 ← Back to Dashboard
               </Link>
               <span className="text-zinc-600">/</span>
-              <span className="text-xs font-mono font-bold text-[#FFBD59]">Data &amp; Operations Export</span>
+              <span className="text-xs font-mono font-bold text-kclmc-gold">Data &amp; Operations Export</span>
             </div>
             <h1 className="text-3xl font-black font-heading uppercase tracking-wide text-white mt-2">
               Committee Export Engine
@@ -287,7 +287,7 @@ export default function ExportPage() {
                 <button
                   onClick={() => downloadVCard(false)}
                   disabled={members.length === 0 || verifiedPhoneCount === 0}
-                  className="px-4 py-2.5 bg-[#25D366] hover:bg-[#20bd5a] disabled:opacity-50 text-[#052322] font-heading font-black text-xs uppercase tracking-wider rounded-xl transition-all shadow-md flex items-center gap-2 cursor-pointer"
+                  className="px-4 py-2.5 bg-whatsapp hover:bg-whatsapp-dark disabled:opacity-50 text-kclmc-green font-heading font-black text-xs uppercase tracking-wider rounded-xl transition-all shadow-md flex items-center gap-2 cursor-pointer"
                   title="Import verified phone contacts into phone to bulk add to WhatsApp Community"
                 >
                   <span>📥 WhatsApp Contacts ({verifiedPhoneCount} Verified .vcf)</span>
@@ -295,7 +295,7 @@ export default function ExportPage() {
                 <button
                   onClick={() => downloadVCard(true)}
                   disabled={members.length === 0}
-                  className="px-4 py-2.5 bg-[#084746] hover:bg-[#0c5c5b] border border-[#FFBD59]/40 text-[#FFBD59] font-heading font-bold text-xs uppercase tracking-wider rounded-xl transition-all shadow-md flex items-center gap-2 cursor-pointer"
+                  className="px-4 py-2.5 bg-kclmc-forest hover:bg-kclmc-moss border border-kclmc-gold/40 text-kclmc-gold font-heading font-bold text-xs uppercase tracking-wider rounded-xl transition-all shadow-md flex items-center gap-2 cursor-pointer"
                   title="Export all roster members into contacts (includes emergency contacts and student IDs)"
                 >
                   <span>📇 All Roster ({members.length} .vcf)</span>
@@ -303,7 +303,7 @@ export default function ExportPage() {
                 <button
                   onClick={downloadSafetyCSV}
                   disabled={members.length === 0}
-                  className="px-4 py-2.5 bg-[#FFBD59] hover:bg-[#FFE0A3] disabled:opacity-50 text-[#052322] font-heading font-black text-xs uppercase tracking-wider rounded-xl transition-all shadow-md flex items-center gap-2 cursor-pointer"
+                  className="px-4 py-2.5 bg-kclmc-gold hover:bg-kclmc-goldLight disabled:opacity-50 text-kclmc-green font-heading font-black text-xs uppercase tracking-wider rounded-xl transition-all shadow-md flex items-center gap-2 cursor-pointer"
                 >
                   <span>📄 Export Directory CSV</span>
                 </button>
@@ -312,7 +312,7 @@ export default function ExportPage() {
               <button
                 onClick={downloadSizingCSV}
                 disabled={matrix.length === 0}
-                className="px-5 py-2.5 bg-[#FFBD59] hover:bg-[#FFE0A3] disabled:opacity-50 text-[#052322] font-heading font-black text-xs uppercase tracking-wider rounded-xl transition-all shadow-md flex items-center gap-2 cursor-pointer"
+                className="px-5 py-2.5 bg-kclmc-gold hover:bg-kclmc-goldLight disabled:opacity-50 text-kclmc-green font-heading font-black text-xs uppercase tracking-wider rounded-xl transition-all shadow-md flex items-center gap-2 cursor-pointer"
               >
                 <span>📥 Download Printer Spec CSV</span>
               </button>
@@ -337,17 +337,17 @@ export default function ExportPage() {
         )}
 
         {/* Navigation Tabs */}
-        <div className="flex space-x-2 border-b border-[#084746] mb-8 font-mono text-xs">
+        <div className="flex space-x-2 border-b border-kclmc-forest mb-8 font-mono text-xs">
           <button
             onClick={() => setActiveTab('safety')}
             className={`pb-3 px-4 font-bold uppercase transition-all flex items-center gap-2 border-b-2 ${
               activeTab === 'safety'
-                ? 'border-[#FFBD59] text-[#FFBD59]'
+                ? 'border-kclmc-gold text-kclmc-gold'
                 : 'border-transparent text-zinc-400 hover:text-white'
             }`}
           >
             <span>📱 Member Phone &amp; Safety Directory</span>
-            <span className="bg-[#084746] text-[#FFBD59] px-2 py-0.5 rounded-full text-[10px]">
+            <span className="bg-kclmc-forest text-kclmc-gold px-2 py-0.5 rounded-full text-[10px]">
               {members.length}
             </span>
           </button>
@@ -355,12 +355,12 @@ export default function ExportPage() {
             onClick={() => setActiveTab('sizing')}
             className={`pb-3 px-4 font-bold uppercase transition-all flex items-center gap-2 border-b-2 ${
               activeTab === 'sizing'
-                ? 'border-[#FFBD59] text-[#FFBD59]'
+                ? 'border-kclmc-gold text-kclmc-gold'
                 : 'border-transparent text-zinc-400 hover:text-white'
             }`}
           >
             <span>👕 Garment Sizing Matrix</span>
-            <span className="bg-[#084746] text-zinc-300 px-2 py-0.5 rounded-full text-[10px]">
+            <span className="bg-kclmc-forest text-zinc-300 px-2 py-0.5 rounded-full text-[10px]">
               {matrix.length}
             </span>
           </button>
@@ -370,11 +370,11 @@ export default function ExportPage() {
         {activeTab === 'safety' && (
           <div className="space-y-6">
             {/* GDPR Notice Banner */}
-            <div className="p-4 bg-[#084746]/70 border border-[#FFBD59]/40 rounded-2xl flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-xs">
+            <div className="p-4 bg-kclmc-forest/70 border border-kclmc-gold/40 rounded-2xl flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-xs">
               <div className="flex items-center gap-3">
                 <span className="text-xl">🔒</span>
                 <div>
-                  <strong className="text-[#FFBD59] block font-heading uppercase tracking-wide">
+                  <strong className="text-kclmc-gold block font-heading uppercase tracking-wide">
                     UK GDPR &amp; Duty of Care Compliance Notice
                   </strong>
                   <span className="text-zinc-300 font-sans">
@@ -382,7 +382,7 @@ export default function ExportPage() {
                   </span>
                 </div>
               </div>
-              <span className="bg-[#041F1E] text-emerald-400 border border-emerald-500/40 px-3 py-1 rounded-full font-mono text-[10px] shrink-0">
+              <span className="bg-kclmc-pine text-emerald-400 border border-emerald-500/40 px-3 py-1 rounded-full font-mono text-[10px] shrink-0">
                 Committee Clearance (Role ≥ 1)
               </span>
             </div>
@@ -397,13 +397,13 @@ export default function ExportPage() {
                       {verifiedPhoneCount} of {members.length} Members Have Verified Phone Numbers
                     </strong>
                     <span className="text-zinc-300 font-sans">
-                      KCLSU sales reports do not provide student phone numbers. The WhatsApp (.vcf) export only contains members who have logged into this portal and completed the Safety Gate ({verifiedPhoneCount} verified). The remaining {members.length - verifiedPhoneCount} members can be exported via <button onClick={() => downloadVCard(true)} className="text-[#FFBD59] underline font-bold hover:text-white">All Roster (.vcf)</button> or the full Directory CSV.
+                      KCLSU sales reports do not provide student phone numbers. The WhatsApp (.vcf) export only contains members who have logged into this portal and completed the Safety Gate ({verifiedPhoneCount} verified). The remaining {members.length - verifiedPhoneCount} members can be exported via <button onClick={() => downloadVCard(true)} className="text-kclmc-gold underline font-bold hover:text-white">All Roster (.vcf)</button> or the full Directory CSV.
                     </span>
                   </div>
                 </div>
                 <button
                   onClick={() => downloadVCard(true)}
-                  className="px-3.5 py-2 bg-[#084746] hover:bg-[#0d5958] text-[#FFBD59] border border-[#FFBD59]/40 rounded-xl text-xs font-mono font-bold shrink-0 transition-colors cursor-pointer"
+                  className="px-3.5 py-2 bg-kclmc-forest hover:bg-kclmc-moss text-kclmc-gold border border-kclmc-gold/40 rounded-xl text-xs font-mono font-bold shrink-0 transition-colors cursor-pointer"
                 >
                   Export All {members.length} (.vcf)
                 </button>
@@ -411,12 +411,12 @@ export default function ExportPage() {
             )}
 
             {/* WhatsApp Community Onboarding Tutorial */}
-            <div className="p-5 bg-[#052322] border border-[#25D366]/40 rounded-2xl text-xs space-y-3 shadow-xl">
+            <div className="p-5 bg-kclmc-green border border-whatsapp/40 rounded-2xl text-xs space-y-3 shadow-xl">
               <div className="flex items-center justify-between">
-                <div className="flex items-center gap-2 text-[#25D366] font-heading font-bold text-sm uppercase tracking-wide">
+                <div className="flex items-center gap-2 text-whatsapp font-heading font-bold text-sm uppercase tracking-wide">
                   <span>💬 Leak-Proof WhatsApp Community Onboarding</span>
                 </div>
-                <span className="bg-[#084746] text-[#25D366] border border-[#25D366]/30 text-[10px] px-2.5 py-0.5 rounded-full font-mono font-bold">
+                <span className="bg-kclmc-forest text-whatsapp border border-whatsapp/30 text-[10px] px-2.5 py-0.5 rounded-full font-mono font-bold">
                   ZERO PUBLIC LINK • NO BOT NEEDED
                 </span>
               </div>
@@ -424,28 +424,28 @@ export default function ExportPage() {
                 To prevent non-paying students from entering the WhatsApp Community via forwarded links, public invite links are disabled. Follow these 3 steps to bulk-onboard verified members in 30 seconds:
               </p>
               <div className="grid grid-cols-1 md:grid-cols-3 gap-3 pt-1 font-mono text-[11px]">
-                <div className="p-3.5 bg-[#041F1E] rounded-xl border border-[#084746] space-y-1">
-                  <strong className="text-[#FFBD59] block">Step 1: Download .vcf</strong>
+                <div className="p-3.5 bg-kclmc-pine rounded-xl border border-kclmc-forest space-y-1">
+                  <strong className="text-kclmc-gold block">Step 1: Download .vcf</strong>
                   <span className="text-zinc-400 font-sans block">
                     Tap <strong className="text-white">&quot;WhatsApp Contacts ({verifiedPhoneCount} Verified .vcf)&quot;</strong> above (or &quot;All Roster&quot; to export all {members.length} climbers).
                   </span>
                 </div>
-                <div className="p-3.5 bg-[#041F1E] rounded-xl border border-[#084746] space-y-1">
-                  <strong className="text-[#FFBD59] block">Step 2: Import Contacts</strong>
+                <div className="p-3.5 bg-kclmc-pine rounded-xl border border-kclmc-forest space-y-1">
+                  <strong className="text-kclmc-gold block">Step 2: Import Contacts</strong>
                   <span className="text-zinc-400 font-sans block space-y-1">
-                    <span>Contacts are tagged as <code className="text-[#25D366]">KCLMC 26/27 - [Name]</code>.</span>
+                    <span>Contacts are tagged as <code className="text-whatsapp">KCLMC 26/27 - [Name]</code>.</span>
                     <span className="block text-[10px] text-zinc-300">
                       <strong>📱 iPhone:</strong> In share sheet, tap <strong>Contacts</strong> or save to <strong>Files</strong> → tap <strong>&quot;Add All Contacts&quot;</strong>. (QuickLook preview only shows 1st contact).
                     </span>
                     <span className="block text-[10px] text-zinc-300">
-                      <strong>💻 Desktop:</strong> Import into <a href="https://contacts.google.com" target="_blank" rel="noreferrer" className="text-[#FFBD59] underline">Google Contacts</a> or iCloud.
+                      <strong>💻 Desktop:</strong> Import into <a href="https://contacts.google.com" target="_blank" rel="noreferrer" className="text-kclmc-gold underline">Google Contacts</a> or iCloud.
                     </span>
                   </span>
                 </div>
-                <div className="p-3.5 bg-[#041F1E] rounded-xl border border-[#084746] space-y-1">
-                  <strong className="text-[#FFBD59] block">Step 3: Bulk Add</strong>
+                <div className="p-3.5 bg-kclmc-pine rounded-xl border border-kclmc-forest space-y-1">
+                  <strong className="text-kclmc-gold block">Step 3: Bulk Add</strong>
                   <span className="text-zinc-400 font-sans block">
-                    In WhatsApp Community → tap <strong className="text-white">Add Members</strong> → search <code className="text-[#25D366]">KCLMC 26/27</code> → select all → Done!
+                    In WhatsApp Community → tap <strong className="text-white">Add Members</strong> → search <code className="text-whatsapp">KCLMC 26/27</code> → select all → Done!
                   </span>
                 </div>
               </div>
@@ -455,23 +455,23 @@ export default function ExportPage() {
             </div>
             {/* Quick Metrics */}
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-              <div className="p-4 bg-[#052322] border border-[#084746] rounded-2xl">
+              <div className="p-4 bg-kclmc-green border border-kclmc-forest rounded-2xl">
                 <span className="text-zinc-400 font-mono text-[11px] uppercase block">Total Roster</span>
                 <span className="text-2xl font-black font-heading text-white">{members.length}</span>
               </div>
-              <div className="p-4 bg-[#052322] border border-[#084746] rounded-2xl">
+              <div className="p-4 bg-kclmc-green border border-kclmc-forest rounded-2xl">
                 <span className="text-zinc-400 font-mono text-[11px] uppercase block">Passes Active (Safety Complete)</span>
                 <span className="text-2xl font-black font-heading text-emerald-400">{completedSafetyCount}</span>
               </div>
-              <div className="p-4 bg-[#052322] border border-[#084746] rounded-2xl">
+              <div className="p-4 bg-kclmc-green border border-kclmc-forest rounded-2xl">
                 <span className="text-zinc-400 font-mono text-[11px] uppercase block">Passes Locked (Awaiting Numbers)</span>
                 <span className="text-2xl font-black font-heading text-amber-400">{pendingSafetyCount}</span>
               </div>
             </div>
 
             {/* Members Directory Table */}
-            <div className="bg-[#052322] border border-[#084746] rounded-2xl overflow-hidden shadow-2xl">
-              <div className="p-5 border-b border-[#084746] flex justify-between items-center bg-[#041F1E]/80">
+            <div className="bg-kclmc-green border border-kclmc-forest rounded-2xl overflow-hidden shadow-2xl">
+              <div className="p-5 border-b border-kclmc-forest flex justify-between items-center bg-kclmc-pine/80">
                 <div>
                   <h2 className="text-base font-bold font-heading uppercase text-white tracking-wide">
                     Live Member Contact Directory
@@ -480,14 +480,14 @@ export default function ExportPage() {
                     Showing verified numbers for climbing trip logistics and safety coordination.
                   </p>
                 </div>
-                <span className="text-xs font-mono text-[#FFBD59] bg-[#084746] px-3 py-1 rounded-full border border-[#FFBD59]/30">
+                <span className="text-xs font-mono text-kclmc-gold bg-kclmc-forest px-3 py-1 rounded-full border border-kclmc-gold/30">
                   Live Cloudflare D1 Join
                 </span>
               </div>
 
               <div className="overflow-x-auto">
                 <table className="w-full text-left font-mono">
-                  <thead className="bg-[#041F1E] text-zinc-400 text-xs uppercase tracking-wider border-b border-[#084746]">
+                  <thead className="bg-kclmc-pine text-zinc-400 text-xs uppercase tracking-wider border-b border-kclmc-forest">
                     <tr>
                       <th className="p-4 font-bold text-white">Student ID</th>
                       <th className="p-4 font-bold text-white">Member Name</th>
@@ -497,7 +497,7 @@ export default function ExportPage() {
                       <th className="p-4 text-center">Status</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-[#084746]/60 text-xs">
+                  <tbody className="divide-y divide-kclmc-forest/60 text-xs">
                     {loadingRoster ? (
                       <tr>
                         <td colSpan={6} className="p-8 text-center text-zinc-400 font-mono">
@@ -512,11 +512,11 @@ export default function ExportPage() {
                       </tr>
                     ) : (
                       members.map((m, i) => (
-                        <tr key={i} className="hover:bg-[#084746]/30 transition-colors">
-                          <td className="p-4 text-[#FFBD59] font-bold">
+                        <tr key={i} className="hover:bg-kclmc-forest/30 transition-colors">
+                          <td className="p-4 text-kclmc-gold font-bold">
                             <div>{m.cardNumber}</div>
                             {(m.isAssociate || isAssociateId(m.cardNumber)) && (
-                              <span className="inline-block mt-1 px-1.5 py-0.5 rounded text-[9px] bg-[#084746] text-[#FFBD59] border border-[#FFBD59]/30">
+                              <span className="inline-block mt-1 px-1.5 py-0.5 rounded text-[9px] bg-kclmc-forest text-kclmc-gold border border-kclmc-gold/30">
                                 🤝 ASSOCIATE
                               </span>
                             )}
@@ -534,7 +534,7 @@ export default function ExportPage() {
                                   setEditingMember({ cardNumber: m.cardNumber, currentName: m.name });
                                   setEditedNameInput(m.name);
                                 }}
-                                className="text-zinc-500 hover:text-[#FFBD59] text-xs font-mono px-1 py-0.5 rounded hover:bg-[#084746] transition-colors cursor-pointer"
+                                className="text-zinc-500 hover:text-kclmc-gold text-xs font-mono px-1 py-0.5 rounded hover:bg-kclmc-forest transition-colors cursor-pointer"
                                 title="Edit member full name (protected from CSV sync overwrite)"
                               >
                                 ✏️
@@ -542,7 +542,7 @@ export default function ExportPage() {
                             </div>
                           </td>
                           <td className="p-4 uppercase text-[11px] text-zinc-300">
-                            <span className={`px-2 py-0.5 rounded ${m.tier === 'recreational' ? 'bg-emerald-950 text-emerald-300' : 'bg-[#084746] text-[#FFBD59]'}`}>
+                            <span className={`px-2 py-0.5 rounded ${m.tier === 'recreational' ? 'bg-emerald-950 text-emerald-300' : 'bg-kclmc-forest text-kclmc-gold'}`}>
                               {m.tier}
                             </span>
                           </td>
@@ -587,8 +587,8 @@ export default function ExportPage() {
         {/* TAB 2: Garment Sizing Matrix */}
         {activeTab === 'sizing' && (
           <div className="space-y-6">
-            <div className="bg-[#052322] border border-[#084746] rounded-2xl overflow-hidden shadow-2xl mb-8">
-              <div className="p-5 border-b border-[#084746] flex justify-between items-center bg-[#041F1E]/80">
+            <div className="bg-kclmc-green border border-kclmc-forest rounded-2xl overflow-hidden shadow-2xl mb-8">
+              <div className="p-5 border-b border-kclmc-forest flex justify-between items-center bg-kclmc-pine/80">
                 <div>
                   <h2 className="text-base font-bold font-heading uppercase text-white tracking-wide">
                     Garment Breakdown Matrix
@@ -597,14 +597,14 @@ export default function ExportPage() {
                     Total garments: {matrix.reduce((acc, r) => acc + (r.Total || 0), 0)} units
                   </p>
                 </div>
-                <span className="text-xs font-mono text-[#FFBD59] bg-[#084746] px-3 py-1 rounded-full border border-[#FFBD59]/30">
+                <span className="text-xs font-mono text-kclmc-gold bg-kclmc-forest px-3 py-1 rounded-full border border-kclmc-gold/30">
                   Auto-Aggregated
                 </span>
               </div>
 
               <div className="overflow-x-auto">
                 <table className="w-full text-left font-mono">
-                  <thead className="bg-[#041F1E] text-zinc-400 text-xs uppercase tracking-wider border-b border-[#084746]">
+                  <thead className="bg-kclmc-pine text-zinc-400 text-xs uppercase tracking-wider border-b border-kclmc-forest">
                     <tr>
                       <th className="p-4 font-bold text-white">Garment</th>
                       <th className="p-4 text-center">XS</th>
@@ -613,10 +613,10 @@ export default function ExportPage() {
                       <th className="p-4 text-center">L</th>
                       <th className="p-4 text-center">XL</th>
                       <th className="p-4 text-center">XXL</th>
-                      <th className="p-4 text-right font-bold text-[#FFBD59]">Total</th>
+                      <th className="p-4 text-right font-bold text-kclmc-gold">Total</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-[#084746]/60 text-sm">
+                  <tbody className="divide-y divide-kclmc-forest/60 text-sm">
                     {loadingOrders ? (
                       <tr>
                         <td colSpan={8} className="p-8 text-center text-zinc-400">
@@ -631,7 +631,7 @@ export default function ExportPage() {
                       </tr>
                     ) : (
                       matrix.map((row, i) => (
-                        <tr key={i} className="hover:bg-[#084746]/30 transition-colors">
+                        <tr key={i} className="hover:bg-kclmc-forest/30 transition-colors">
                           <td className="p-4 font-bold text-white font-sans">{row.name}</td>
                           <td className="p-4 text-center text-zinc-300">{row.XS || 0}</td>
                           <td className="p-4 text-center text-zinc-300">{row.S || 0}</td>
@@ -639,7 +639,7 @@ export default function ExportPage() {
                           <td className="p-4 text-center text-zinc-300">{row.L || 0}</td>
                           <td className="p-4 text-center text-zinc-300">{row.XL || 0}</td>
                           <td className="p-4 text-center text-zinc-300">{row.XXL || 0}</td>
-                          <td className="p-4 text-right font-bold text-[#FFBD59] text-base">{row.Total || 0}</td>
+                          <td className="p-4 text-right font-bold text-kclmc-gold text-base">{row.Total || 0}</td>
                         </tr>
                       ))
                     )}
@@ -648,9 +648,9 @@ export default function ExportPage() {
               </div>
             </div>
 
-            <div className="bg-[#052322] border border-[#084746] rounded-2xl p-5 text-xs text-zinc-300 font-mono flex items-center justify-between">
+            <div className="bg-kclmc-green border border-kclmc-forest rounded-2xl p-5 text-xs text-zinc-300 font-mono flex items-center justify-between">
               <span>Format: Standard CSV compliant with AS Colour and UK bulk printers.</span>
-              <span className="text-[#FFBD59]">Live database linked</span>
+              <span className="text-kclmc-gold">Live database linked</span>
             </div>
           </div>
         )}
@@ -658,13 +658,13 @@ export default function ExportPage() {
         {/* Modal: Inline Member Name Curation (Layer 4) */}
         {editingMember && (
           <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm p-4">
-            <div className="bg-[#052322] border border-[#FFBD59]/40 rounded-2xl max-w-md w-full p-6 space-y-4 shadow-2xl">
+            <div className="bg-kclmc-green border border-kclmc-gold/40 rounded-2xl max-w-md w-full p-6 space-y-4 shadow-2xl">
               <div className="flex justify-between items-start">
                 <div>
                   <h3 className="text-lg font-black font-heading uppercase text-white">
                     Curate Member Name
                   </h3>
-                  <span className="text-xs font-mono text-[#FFBD59]">
+                  <span className="text-xs font-mono text-kclmc-gold">
                     Student ID: {editingMember.cardNumber}
                   </span>
                 </div>
@@ -689,7 +689,7 @@ export default function ExportPage() {
                   value={editedNameInput}
                   onChange={(e) => setEditedNameInput(e.target.value)}
                   placeholder="e.g. Marko Janjic"
-                  className="w-full bg-[#041F1E] border border-[#084746] focus:border-[#FFBD59] rounded-xl px-4 py-2 text-sm text-white font-sans outline-none transition-colors"
+                  className="w-full bg-kclmc-pine border border-kclmc-forest focus:border-kclmc-gold rounded-xl px-4 py-2 text-sm text-white font-sans outline-none transition-colors"
                   autoFocus
                 />
               </div>
@@ -698,7 +698,7 @@ export default function ExportPage() {
                 <button
                   type="button"
                   onClick={() => setEditingMember(null)}
-                  className="px-4 py-2 bg-[#041F1E] hover:bg-[#084746] text-zinc-300 rounded-xl text-xs font-mono font-bold transition-colors cursor-pointer"
+                  className="px-4 py-2 bg-kclmc-pine hover:bg-kclmc-forest text-zinc-300 rounded-xl text-xs font-mono font-bold transition-colors cursor-pointer"
                 >
                   Cancel
                 </button>
@@ -706,7 +706,7 @@ export default function ExportPage() {
                   type="button"
                   disabled={savingName || !editedNameInput.trim()}
                   onClick={handleSaveMemberName}
-                  className="px-4 py-2 bg-[#FFBD59] hover:bg-[#FFE0A3] disabled:opacity-50 text-[#052322] rounded-xl text-xs font-heading font-black uppercase tracking-wider transition-colors shadow-md flex items-center gap-1.5 cursor-pointer"
+                  className="px-4 py-2 bg-kclmc-gold hover:bg-kclmc-goldLight disabled:opacity-50 text-kclmc-green rounded-xl text-xs font-heading font-black uppercase tracking-wider transition-colors shadow-md flex items-center gap-1.5 cursor-pointer"
                 >
                   {savingName ? 'Saving...' : '🔒 Save & Lock Name'}
                 </button>

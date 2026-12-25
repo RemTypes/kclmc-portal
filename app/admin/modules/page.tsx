@@ -42,17 +42,17 @@ export default function AdminModulesPage() {
   };
 
   return (
-    <div className="min-h-screen bg-[#041F1E] text-slate-100 p-6 md:p-10 font-sans relative overflow-hidden topo-pattern">
+    <div className="min-h-screen bg-kclmc-pine text-slate-100 p-6 md:p-10 font-sans relative overflow-hidden topo-pattern">
       <div className="max-w-6xl mx-auto relative z-10">
         {/* Breadcrumb / Top Bar */}
-        <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-8 border-b border-[#084746] pb-4 gap-4">
+        <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-8 border-b border-kclmc-forest pb-4 gap-4">
           <div>
             <div className="flex items-center gap-3">
-              <Link href="/admin" className="text-zinc-400 hover:text-[#FFBD59] text-xs font-mono transition-colors">
+              <Link href="/admin" className="text-zinc-400 hover:text-kclmc-gold text-xs font-mono transition-colors">
                 ← Back to Dashboard
               </Link>
               <span className="text-zinc-600">/</span>
-              <span className="text-xs font-mono font-bold text-[#FFBD59]">Modules &amp; RBAC Security</span>
+              <span className="text-xs font-mono font-bold text-kclmc-gold">Modules &amp; RBAC Security</span>
             </div>
             <h1 className="text-3xl font-black font-heading uppercase tracking-wide text-white mt-2">
               Modular Architecture &amp; Permissions
@@ -62,8 +62,8 @@ export default function AdminModulesPage() {
             </p>
           </div>
 
-          <div className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-[#084746] border border-[#FFBD59]/40 text-xs font-mono">
-            <span className="w-2 h-2 rounded-full bg-[#FFBD59]"></span>
+          <div className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-kclmc-forest border border-kclmc-gold/40 text-xs font-mono">
+            <span className="w-2 h-2 rounded-full bg-kclmc-gold"></span>
             <span className="text-zinc-300">
               {currentUser?.email ? currentUser.email : 'Committee Session'}
             </span>
@@ -72,7 +72,7 @@ export default function AdminModulesPage() {
 
         {/* Security Summary Cards */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-10">
-          <div className="bg-[#052322] border border-red-900/60 rounded-2xl p-6 shadow-xl relative overflow-hidden">
+          <div className="bg-kclmc-green border border-red-900/60 rounded-2xl p-6 shadow-xl relative overflow-hidden">
             <div className="flex items-center justify-between mb-3">
               <h3 className="text-xs font-mono font-bold text-red-400 uppercase tracking-wider">SuperAdmin Restriction</h3>
               <span className="px-2 py-0.5 bg-red-950 text-red-400 border border-red-800 text-[10px] rounded font-mono font-bold">
@@ -85,10 +85,10 @@ export default function AdminModulesPage() {
             </p>
           </div>
 
-          <div className="bg-[#052322] border border-[#084746] rounded-2xl p-6 shadow-xl">
+          <div className="bg-kclmc-green border border-kclmc-forest rounded-2xl p-6 shadow-xl">
             <div className="flex items-center justify-between mb-3">
-              <h3 className="text-xs font-mono font-bold text-[#FFBD59] uppercase tracking-wider">Committee Workspace</h3>
-              <span className="px-2 py-0.5 bg-[#084746] text-[#FFBD59] border border-[#FFBD59]/40 text-[10px] rounded font-mono font-bold">
+              <h3 className="text-xs font-mono font-bold text-kclmc-gold uppercase tracking-wider">Committee Workspace</h3>
+              <span className="px-2 py-0.5 bg-kclmc-forest text-kclmc-gold border border-kclmc-gold/40 text-[10px] rounded font-mono font-bold">
                 Tier 1 Committee
               </span>
             </div>
@@ -98,7 +98,7 @@ export default function AdminModulesPage() {
             </p>
           </div>
 
-          <div className="bg-[#052322] border border-[#084746] rounded-2xl p-6 shadow-xl">
+          <div className="bg-kclmc-green border border-kclmc-forest rounded-2xl p-6 shadow-xl">
             <div className="flex items-center justify-between mb-3">
               <h3 className="text-xs font-mono font-bold text-emerald-400 uppercase tracking-wider">Public Modules</h3>
               <span className="px-2 py-0.5 bg-emerald-950 text-emerald-300 border border-emerald-800 text-[10px] rounded font-mono font-bold">
@@ -113,22 +113,22 @@ export default function AdminModulesPage() {
         </div>
 
         {/* Modules Table */}
-        <div className="bg-[#052322] border border-[#084746] rounded-2xl overflow-hidden shadow-2xl mb-12">
-          <div className="p-5 border-b border-[#084746] flex flex-col sm:flex-row justify-between sm:items-center gap-2 bg-[#041F1E]/80">
+        <div className="bg-kclmc-green border border-kclmc-forest rounded-2xl overflow-hidden shadow-2xl mb-12">
+          <div className="p-5 border-b border-kclmc-forest flex flex-col sm:flex-row justify-between sm:items-center gap-2 bg-kclmc-pine/80">
             <div>
               <h2 className="text-lg font-bold font-heading uppercase text-white tracking-wide">
                 Registered Platform Modules ({Object.keys(modules).length})
               </h2>
               <p className="text-xs text-zinc-400">Configured via config/modules.config.ts</p>
             </div>
-            <span className="text-xs font-mono text-[#FFBD59] bg-[#084746] px-3 py-1 rounded-full border border-[#FFBD59]/30">
+            <span className="text-xs font-mono text-kclmc-gold bg-kclmc-forest px-3 py-1 rounded-full border border-kclmc-gold/30">
               Live Governance
             </span>
           </div>
 
           <div className="overflow-x-auto">
             <table className="w-full text-left">
-              <thead className="bg-[#041F1E] text-zinc-400 text-xs font-mono uppercase tracking-wider border-b border-[#084746]">
+              <thead className="bg-kclmc-pine text-zinc-400 text-xs font-mono uppercase tracking-wider border-b border-kclmc-forest">
                 <tr>
                   <th className="p-4">Module / Route</th>
                   <th className="p-4">Brand</th>
@@ -137,23 +137,23 @@ export default function AdminModulesPage() {
                   <th className="p-4 text-right">Action</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#084746]/60 text-sm">
+              <tbody className="divide-y divide-kclmc-forest/60 text-sm">
                 {Object.values(modules).map(mod => (
-                  <tr key={mod.id} className="hover:bg-[#084746]/30 transition-colors">
+                  <tr key={mod.id} className="hover:bg-kclmc-forest/30 transition-colors">
                     <td className="p-4">
                       <div className="font-bold text-white font-heading text-base">{mod.name}</div>
                       <div className="text-xs text-zinc-300 mt-0.5">{mod.description}</div>
-                      <div className="font-mono text-xs text-[#FFBD59] mt-1">{mod.route}</div>
+                      <div className="font-mono text-xs text-kclmc-gold mt-1">{mod.route}</div>
                     </td>
 
                     <td className="p-4">
                       <span
                         className={`inline-block px-2.5 py-1 text-xs font-black uppercase rounded ${
                           mod.brand === 'kclmc'
-                            ? 'bg-[#084746] text-[#FFBD59] border border-[#FFBD59]/40'
+                            ? 'bg-kclmc-forest text-kclmc-gold border border-kclmc-gold/40'
                             : mod.brand === 'lube'
                             ? 'bg-zinc-800 text-white border border-zinc-600'
-                            : 'bg-[#041F1E] text-zinc-300 border border-[#084746]'
+                            : 'bg-kclmc-pine text-zinc-300 border border-kclmc-forest'
                         }`}
                       >
                         {mod.brand}
@@ -181,8 +181,8 @@ export default function AdminModulesPage() {
                           mod.requiredRole === 2
                             ? 'bg-red-950 border-red-800 text-red-300'
                             : mod.requiredRole === 1
-                            ? 'bg-[#084746] border-[#FFBD59]/40 text-[#FFBD59]'
-                            : 'bg-[#041F1E] border-[#084746] text-zinc-300'
+                            ? 'bg-kclmc-forest border-kclmc-gold/40 text-kclmc-gold'
+                            : 'bg-kclmc-pine border-kclmc-forest text-zinc-300'
                         }`}
                       >
                         <option value={0}>Tier 0: Public</option>
@@ -194,7 +194,7 @@ export default function AdminModulesPage() {
                     <td className="p-4 text-right">
                       <Link
                         href={mod.route}
-                        className="inline-block text-xs font-heading uppercase font-bold tracking-wider text-[#FFBD59] hover:text-[#FFE0A3] border border-[#FFBD59]/30 px-3 py-1.5 rounded-lg hover:bg-[#FFBD59]/10 transition-colors"
+                        className="inline-block text-xs font-heading uppercase font-bold tracking-wider text-kclmc-gold hover:text-kclmc-goldLight border border-kclmc-gold/30 px-3 py-1.5 rounded-lg hover:bg-kclmc-gold/10 transition-colors"
                       >
                         Open Route →
                       </Link>
@@ -210,15 +210,15 @@ export default function AdminModulesPage() {
         {currentUser?.role >= 2 && <AdminSuperAdmin2FAReset />}
 
         {/* SuperAdmin Personal Email Whitelist Box */}
-        <div className="bg-[#052322] border border-[#084746] rounded-2xl p-6 shadow-xl">
+        <div className="bg-kclmc-green border border-kclmc-forest rounded-2xl p-6 shadow-xl">
           <h3 className="text-base font-bold font-heading uppercase text-white mb-2">
             SuperAdmin Whitelist Configuration
           </h3>
           <p className="text-xs text-zinc-300 mb-4 leading-relaxed">
-            The telemetry and admin access clearance is checked against your Cloudflare D1 profile role and email whitelists configured in <code className="text-[#FFBD59] font-mono">.env.local</code>:
+            The telemetry and admin access clearance is checked against your Cloudflare D1 profile role and email whitelists configured in <code className="text-kclmc-gold font-mono">.env.local</code>:
           </p>
 
-          <div className="bg-[#041F1E] border border-[#084746] rounded-xl p-4 font-mono text-xs mb-4 text-[#FFBD59] space-y-1">
+          <div className="bg-kclmc-pine border border-kclmc-forest rounded-xl p-4 font-mono text-xs mb-4 text-kclmc-gold space-y-1">
             <div className="text-zinc-500"># In kclmc-platform/.env.local</div>
             <div>SUPERADMIN_EMAIL=your.email@kcl.ac.uk</div>
             <div>COMMITTEE_EMAILS=president@kclmc.org,treasurer@kclmc.org,gear@kclmc.org</div>

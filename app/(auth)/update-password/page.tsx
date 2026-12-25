@@ -163,17 +163,17 @@ function UpdatePasswordForm() {
   };
 
   return (
-    <div className="min-h-screen bg-[#041F1E] text-slate-100 flex items-center justify-center p-4 sm:p-6 relative overflow-hidden font-sans topo-pattern">
-      <div className="max-w-md w-full bg-[#052322] border-2 border-[#FFBD59]/35 rounded-3xl p-6 sm:p-10 shadow-2xl relative z-10">
+    <div className="min-h-screen bg-kclmc-pine text-slate-100 flex items-center justify-center p-4 sm:p-6 relative overflow-hidden font-sans topo-pattern">
+      <div className="max-w-md w-full bg-kclmc-green border-2 border-kclmc-gold/35 rounded-3xl p-6 sm:p-10 shadow-2xl relative z-10">
         {/* Header */}
         <div className="flex flex-col items-center text-center mb-8">
-          <div className="w-12 h-12 rounded-xl bg-[#084746] border border-[#FFBD59]/50 flex items-center justify-center text-2xl shadow-sm mb-3">
+          <div className="w-12 h-12 rounded-xl bg-kclmc-forest border border-kclmc-gold/50 flex items-center justify-center text-2xl shadow-sm mb-3">
             ⛰️
           </div>
-          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#084746] border border-[#FFBD59]/30 text-[#FFBD59] font-heading font-bold text-xs uppercase tracking-wider mb-2">
+          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-kclmc-forest border border-kclmc-gold/30 text-kclmc-gold font-heading font-bold text-xs uppercase tracking-wider mb-2">
             Security // Password Reset
           </div>
-          <h1 className="text-3xl sm:text-4xl font-black font-heading uppercase tracking-tight text-[#FFBD59]">
+          <h1 className="text-3xl sm:text-4xl font-black font-heading uppercase tracking-tight text-kclmc-gold">
             Set New Password
           </h1>
           <p className="text-sm text-zinc-300 font-sans mt-2 max-w-xs leading-relaxed">
@@ -183,13 +183,13 @@ function UpdatePasswordForm() {
 
         {checkingSession ? (
           <div className="py-12 text-center space-y-3">
-            <div className="inline-block w-8 h-8 border-2 border-[#FFBD59] border-t-transparent rounded-full animate-spin" />
+            <div className="inline-block w-8 h-8 border-2 border-kclmc-gold border-t-transparent rounded-full animate-spin" />
             <p className="text-xs text-zinc-400 font-mono tracking-wider uppercase">
               Verifying recovery session...
             </p>
           </div>
         ) : !hasSession ? (
-          <div className="bg-[#041F1E] border border-amber-500/40 rounded-2xl p-6 text-center space-y-4">
+          <div className="bg-kclmc-pine border border-amber-500/40 rounded-2xl p-6 text-center space-y-4">
             <div className="w-12 h-12 rounded-full bg-amber-500/20 text-amber-300 flex items-center justify-center mx-auto text-xl">
               ⚠️
             </div>
@@ -201,13 +201,13 @@ function UpdatePasswordForm() {
             </p>
             <Link
               href="/login"
-              className="inline-block w-full py-3.5 bg-[#FFBD59] text-[#052322] font-heading font-black uppercase tracking-wider text-sm rounded-xl hover:bg-[#FFE0A3] transition-all shadow-md text-center"
+              className="inline-block w-full py-3.5 bg-kclmc-gold text-kclmc-green font-heading font-black uppercase tracking-wider text-sm rounded-xl hover:bg-kclmc-goldLight transition-all shadow-md text-center"
             >
               Request New Reset Link →
             </Link>
           </div>
         ) : success ? (
-          <div className="bg-[#041F1E] border border-emerald-500/40 rounded-2xl p-6 text-center space-y-4">
+          <div className="bg-kclmc-pine border border-emerald-500/40 rounded-2xl p-6 text-center space-y-4">
             <div className="w-12 h-12 rounded-full bg-emerald-500/20 text-emerald-400 flex items-center justify-center mx-auto text-xl">
               ✔
             </div>
@@ -219,7 +219,7 @@ function UpdatePasswordForm() {
             </p>
             <Link
               href="/membership"
-              className="inline-block w-full py-3.5 bg-[#FFBD59] text-[#052322] font-heading font-black uppercase tracking-wider text-sm rounded-xl hover:bg-[#FFE0A3] transition-all shadow-md text-center"
+              className="inline-block w-full py-3.5 bg-kclmc-gold text-kclmc-green font-heading font-black uppercase tracking-wider text-sm rounded-xl hover:bg-kclmc-goldLight transition-all shadow-md text-center"
             >
               Go to Dashboard Now →
             </Link>
@@ -242,13 +242,13 @@ function UpdatePasswordForm() {
                 value={newPassword}
                 onChange={e => setNewPassword(e.target.value)}
                 placeholder="Min 12 chars, upper, lower, #, symbol"
-                className="w-full bg-[#041F1E] border border-[#FFBD59]/30 rounded-xl px-4 py-3 text-white placeholder-zinc-500 focus:outline-none focus:border-[#FFBD59] focus:ring-1 focus:ring-[#FFBD59] text-sm font-sans transition-colors"
+                className="w-full bg-kclmc-pine border border-kclmc-gold/30 rounded-xl px-4 py-3 text-white placeholder-zinc-500 focus:outline-none focus:border-kclmc-gold focus:ring-1 focus:ring-kclmc-gold text-sm font-sans transition-colors"
               />
             </div>
 
             {/* Real-time Password Strength Feedback */}
             {newPassword.length > 0 && (
-              <div className="p-3 bg-[#041F1E] border border-[#FFBD59]/20 rounded-xl space-y-2.5">
+              <div className="p-3 bg-kclmc-pine border border-kclmc-gold/20 rounded-xl space-y-2.5">
                 <div className="flex justify-between items-center text-xs">
                   <span className="font-heading font-bold uppercase tracking-wider text-zinc-400 text-[10px]">
                     Strength
@@ -309,14 +309,14 @@ function UpdatePasswordForm() {
                 value={confirmPassword}
                 onChange={e => setConfirmPassword(e.target.value)}
                 placeholder="Repeat new password"
-                className="w-full bg-[#041F1E] border border-[#FFBD59]/30 rounded-xl px-4 py-3 text-white placeholder-zinc-500 focus:outline-none focus:border-[#FFBD59] focus:ring-1 focus:ring-[#FFBD59] text-sm font-sans transition-colors"
+                className="w-full bg-kclmc-pine border border-kclmc-gold/30 rounded-xl px-4 py-3 text-white placeholder-zinc-500 focus:outline-none focus:border-kclmc-gold focus:ring-1 focus:ring-kclmc-gold text-sm font-sans transition-colors"
               />
             </div>
 
             <button
               type="submit"
               disabled={loading || !pwdValidation.isValid}
-              className="w-full py-3.5 mt-2 bg-[#FFBD59] text-[#052322] font-heading font-black uppercase tracking-wider text-sm rounded-xl hover:bg-[#FFE0A3] transition-all shadow-md hover:shadow-lg disabled:opacity-50 cursor-pointer"
+              className="w-full py-3.5 mt-2 bg-kclmc-gold text-kclmc-green font-heading font-black uppercase tracking-wider text-sm rounded-xl hover:bg-kclmc-goldLight transition-all shadow-md hover:shadow-lg disabled:opacity-50 cursor-pointer"
             >
               {loading ? 'Updating Password...' : 'Save New Password →'}
             </button>
@@ -324,7 +324,7 @@ function UpdatePasswordForm() {
         )}
 
         {/* Footer */}
-        <div className="mt-8 pt-4 border-t border-[#FFBD59]/20 text-center font-heading uppercase text-xs tracking-wider text-zinc-400">
+        <div className="mt-8 pt-4 border-t border-kclmc-gold/20 text-center font-heading uppercase text-xs tracking-wider text-zinc-400">
           <Link href="/login" className="hover:text-white transition-colors inline-flex items-center gap-1.5">
             <span>←</span>
             <span>Back to Sign In</span>
@@ -337,7 +337,7 @@ function UpdatePasswordForm() {
 
 export default function UpdatePasswordPage() {
   return (
-    <Suspense fallback={<div className="min-h-screen bg-[#052322] text-white flex items-center justify-center font-mono">Loading...</div>}>
+    <Suspense fallback={<div className="min-h-screen bg-kclmc-green text-white flex items-center justify-center font-mono">Loading...</div>}>
       <UpdatePasswordForm />
     </Suspense>
   );

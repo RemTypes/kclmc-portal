@@ -547,17 +547,17 @@ function LoginForm() {
   }
 
   return (
-    <div className="min-h-screen bg-[#041F1E] text-slate-100 flex items-center justify-center p-4 sm:p-6 relative overflow-hidden font-sans topo-pattern">
-      <div className={`w-full ${view === 'two_factor_setup' ? 'max-w-lg' : 'max-w-md'} bg-[#052322] border-2 border-[#FFBD59]/35 rounded-3xl p-6 sm:p-10 shadow-2xl relative z-10 transition-all`}>
+    <div className="min-h-screen bg-kclmc-pine text-slate-100 flex items-center justify-center p-4 sm:p-6 relative overflow-hidden font-sans topo-pattern">
+      <div className={`w-full ${view === 'two_factor_setup' ? 'max-w-lg' : 'max-w-md'} bg-kclmc-green border-2 border-kclmc-gold/35 rounded-3xl p-6 sm:p-10 shadow-2xl relative z-10 transition-all`}>
         {/* Header */}
         <div className="flex flex-col items-center text-center mb-6">
-          <div className="w-12 h-12 rounded-xl bg-[#084746] border border-[#FFBD59]/50 flex items-center justify-center text-2xl shadow-sm mb-3">
+          <div className="w-12 h-12 rounded-xl bg-kclmc-forest border border-kclmc-gold/50 flex items-center justify-center text-2xl shadow-sm mb-3">
             {view === 'two_factor' || view === 'two_factor_setup' ? '🔐' : '⛰️'}
           </div>
-          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#084746] border border-[#FFBD59]/30 text-[#FFBD59] font-heading font-bold text-xs uppercase tracking-wider mb-2">
+          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-kclmc-forest border border-kclmc-gold/30 text-kclmc-gold font-heading font-bold text-xs uppercase tracking-wider mb-2">
             {badgeText}
           </div>
-          <h1 className="text-3xl sm:text-4xl font-black font-heading uppercase tracking-tight text-[#FFBD59]">
+          <h1 className="text-3xl sm:text-4xl font-black font-heading uppercase tracking-tight text-kclmc-gold">
             {titleText}
           </h1>
           <p className="text-sm text-zinc-300 font-sans mt-2 max-w-xs leading-relaxed">
@@ -567,7 +567,7 @@ function LoginForm() {
 
         {/* Auth Mode Switcher (Sign In vs Register) */}
         {(view === 'sign_in' || view === 'sign_up' || view === 'forgot_password' || view === 'magic_link') && (
-          <div className="flex bg-[#041F1E] p-1 rounded-2xl border border-[#FFBD59]/30 mb-6">
+          <div className="flex bg-kclmc-pine p-1 rounded-2xl border border-kclmc-gold/30 mb-6">
             <button
               type="button"
               onClick={() => {
@@ -577,7 +577,7 @@ function LoginForm() {
               }}
               className={`flex-1 py-2.5 text-xs font-heading font-black uppercase tracking-wider rounded-xl transition-all cursor-pointer ${
                 view === 'sign_in' || view === 'forgot_password' || view === 'magic_link'
-                  ? 'bg-[#FFBD59] text-[#052322] shadow'
+                  ? 'bg-kclmc-gold text-kclmc-green shadow'
                   : 'text-zinc-400 hover:text-white'
               }`}
             >
@@ -592,7 +592,7 @@ function LoginForm() {
               }}
               className={`flex-1 py-2.5 text-xs font-heading font-black uppercase tracking-wider rounded-xl transition-all cursor-pointer ${
                 view === 'sign_up'
-                  ? 'bg-[#FFBD59] text-[#052322] shadow'
+                  ? 'bg-kclmc-gold text-kclmc-green shadow'
                   : 'text-zinc-400 hover:text-white'
               }`}
             >
@@ -603,10 +603,10 @@ function LoginForm() {
 
         {/* KCLSU Account Separation Notice for Sign In */}
         {view === 'sign_in' && !errorMsg && !isLocked && (
-          <div className="mb-6 p-3.5 bg-[#084746]/40 border border-[#FFBD59]/25 rounded-2xl flex items-start gap-2.5 text-xs text-zinc-300 font-sans leading-relaxed">
+          <div className="mb-6 p-3.5 bg-kclmc-forest/40 border border-kclmc-gold/25 rounded-2xl flex items-start gap-2.5 text-xs text-zinc-300 font-sans leading-relaxed">
             <span className="text-base select-none mt-0.5">ℹ️</span>
             <div>
-              <strong className="text-[#FFBD59] font-heading uppercase tracking-wide block mb-0.5">Bought membership on KCLSU?</strong>
+              <strong className="text-kclmc-gold font-heading uppercase tracking-wide block mb-0.5">Bought membership on KCLSU?</strong>
               KCLSU shop accounts are separate from this portal. If you haven&apos;t created a portal password yet, please{' '}
               <button
                 type="button"
@@ -615,7 +615,7 @@ function LoginForm() {
                   setErrorMsg('');
                   setWarningMsg('');
                 }}
-                className="text-[#FFBD59] underline font-bold hover:text-[#FFE0A3] cursor-pointer"
+                className="text-kclmc-gold underline font-bold hover:text-kclmc-goldLight cursor-pointer"
               >
                 create your account
               </button>{' '}
@@ -676,7 +676,7 @@ function LoginForm() {
                     setView('sign_up');
                     setErrorMsg('');
                   }}
-                  className="text-[#FFBD59] font-heading font-bold uppercase tracking-wider hover:underline ml-2 cursor-pointer"
+                  className="text-kclmc-gold font-heading font-bold uppercase tracking-wider hover:underline ml-2 cursor-pointer"
                 >
                   Create Account →
                 </button>
@@ -687,7 +687,7 @@ function LoginForm() {
 
         {/* Anti-Bot Challenge Box */}
         {requiresCaptcha && !isLocked && (
-          <div className="mb-5 p-4 bg-[#041F1E] border border-[#FFBD59]/40 rounded-2xl">
+          <div className="mb-5 p-4 bg-kclmc-pine border border-kclmc-gold/40 rounded-2xl">
             <div className="flex items-center justify-between">
               <label className="flex items-center gap-3 cursor-pointer select-none">
                 <input
@@ -696,7 +696,7 @@ function LoginForm() {
                   onChange={e => {
                     if (e.target.checked) handleCaptchaVerify();
                   }}
-                  className="w-5 h-5 rounded border border-[#FFBD59]/50 bg-[#052322] text-[#FFBD59] focus:ring-0 cursor-pointer"
+                  className="w-5 h-5 rounded border border-kclmc-gold/50 bg-kclmc-green text-kclmc-gold focus:ring-0 cursor-pointer"
                 />
                 <span className="text-xs font-mono font-bold text-zinc-200">
                   {captchaVerified ? '✓ Verification Successful' : 'I am a human climber'}
@@ -712,19 +712,19 @@ function LoginForm() {
         {/* View Handling */}
         {view === 'two_factor_setup' ? (
           <form onSubmit={handleSetup2FASubmit} className="space-y-4">
-            <div className="p-3.5 bg-[#084746]/50 border border-[#FFBD59]/30 rounded-2xl text-center space-y-1">
+            <div className="p-3.5 bg-kclmc-forest/50 border border-kclmc-gold/30 rounded-2xl text-center space-y-1">
               <p className="text-xs text-zinc-200 font-sans leading-relaxed">
                 {twoFactorMessage}
               </p>
-              <div className="text-[11px] font-mono text-[#FFBD59]">
+              <div className="text-[11px] font-mono text-kclmc-gold">
                 Session expires in: {Math.floor(twoFactorExpirySeconds / 60)}:{(twoFactorExpirySeconds % 60).toString().padStart(2, '0')}
               </div>
             </div>
 
             {/* Step 1: Scan QR Code */}
-            <div className="p-4 bg-[#041F1E] border border-[#FFBD59]/40 rounded-2xl space-y-2.5">
-              <div className="flex items-center gap-2 text-xs font-heading font-bold uppercase tracking-wider text-[#FFBD59]">
-                <span className="w-5 h-5 rounded-full bg-[#FFBD59] text-[#052322] flex items-center justify-center text-[10px] font-black">1</span>
+            <div className="p-4 bg-kclmc-pine border border-kclmc-gold/40 rounded-2xl space-y-2.5">
+              <div className="flex items-center gap-2 text-xs font-heading font-bold uppercase tracking-wider text-kclmc-gold">
+                <span className="w-5 h-5 rounded-full bg-kclmc-gold text-kclmc-green flex items-center justify-center text-[10px] font-black">1</span>
                 <span>Scan QR with Authenticator App</span>
               </div>
               <p className="text-[11px] text-zinc-300 font-sans leading-relaxed">
@@ -742,23 +742,23 @@ function LoginForm() {
                 <button
                   type="button"
                   onClick={() => setShowSecretKey(!showSecretKey)}
-                  className="text-[11px] text-[#FFBD59] hover:underline cursor-pointer font-sans"
+                  className="text-[11px] text-kclmc-gold hover:underline cursor-pointer font-sans"
                 >
                   {showSecretKey ? 'Hide manual secret key' : 'Cannot scan? Enter key manually'}
                 </button>
 
                 {showSecretKey && (
-                  <div className="mt-2 p-2.5 bg-[#052322] border border-[#FFBD59]/30 rounded-xl space-y-1.5 text-center">
+                  <div className="mt-2 p-2.5 bg-kclmc-green border border-kclmc-gold/30 rounded-xl space-y-1.5 text-center">
                     <div className="text-[10px] text-zinc-400 font-heading uppercase tracking-wider">
                       Base32 Secret Key
                     </div>
-                    <div className="font-mono text-xs text-amber-300 select-all break-all tracking-widest bg-[#041F1E] p-2 rounded border border-[#FFBD59]/20">
+                    <div className="font-mono text-xs text-amber-300 select-all break-all tracking-widest bg-kclmc-pine p-2 rounded border border-kclmc-gold/20">
                       {setupSecret}
                     </div>
                     <button
                       type="button"
                       onClick={() => copyToClipboard(setupSecret, 'secret')}
-                      className="text-[10px] py-1 px-3 bg-[#084746] text-[#FFBD59] rounded hover:bg-[#0a5a59] transition-colors border border-[#FFBD59]/30 font-heading font-bold uppercase tracking-wider cursor-pointer"
+                      className="text-[10px] py-1 px-3 bg-kclmc-forest text-kclmc-gold rounded hover:bg-kclmc-moss transition-colors border border-kclmc-gold/30 font-heading font-bold uppercase tracking-wider cursor-pointer"
                     >
                       {copiedSecret ? '✓ Key Copied!' : 'Copy Secret Key'}
                     </button>
@@ -769,10 +769,10 @@ function LoginForm() {
 
             {/* Step 2: Emergency Backup Codes */}
             {setupBackupCodes.length > 0 && (
-              <div className="p-4 bg-[#041F1E] border border-amber-500/40 rounded-2xl space-y-2">
+              <div className="p-4 bg-kclmc-pine border border-amber-500/40 rounded-2xl space-y-2">
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-2 text-xs font-heading font-bold uppercase tracking-wider text-amber-400">
-                    <span className="w-5 h-5 rounded-full bg-amber-400 text-[#052322] flex items-center justify-center text-[10px] font-black">2</span>
+                    <span className="w-5 h-5 rounded-full bg-amber-400 text-kclmc-green flex items-center justify-center text-[10px] font-black">2</span>
                     <span>Emergency Backup Codes</span>
                   </div>
                   <button
@@ -788,9 +788,9 @@ function LoginForm() {
                   Save these 8 single-use codes in a safe place. If you lose your phone, each code can be used once to access your account.
                 </p>
 
-                <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5 p-2 bg-[#052322] rounded-xl border border-amber-500/20 font-mono text-xs text-amber-200 text-center">
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5 p-2 bg-kclmc-green rounded-xl border border-amber-500/20 font-mono text-xs text-amber-200 text-center">
                   {setupBackupCodes.map(code => (
-                    <div key={code} className="py-1 px-1 bg-[#041F1E] rounded border border-amber-500/10 tracking-wider">
+                    <div key={code} className="py-1 px-1 bg-kclmc-pine rounded border border-amber-500/10 tracking-wider">
                       {code}
                     </div>
                   ))}
@@ -799,9 +799,9 @@ function LoginForm() {
             )}
 
             {/* Step 3: Confirmation Code */}
-            <div className="p-4 bg-[#041F1E] border border-[#FFBD59]/40 rounded-2xl space-y-2">
-              <div className="flex items-center gap-2 text-xs font-heading font-bold uppercase tracking-wider text-[#FFBD59]">
-                <span className="w-5 h-5 rounded-full bg-[#FFBD59] text-[#052322] flex items-center justify-center text-[10px] font-black">3</span>
+            <div className="p-4 bg-kclmc-pine border border-kclmc-gold/40 rounded-2xl space-y-2">
+              <div className="flex items-center gap-2 text-xs font-heading font-bold uppercase tracking-wider text-kclmc-gold">
+                <span className="w-5 h-5 rounded-full bg-kclmc-gold text-kclmc-green flex items-center justify-center text-[10px] font-black">3</span>
                 <span>Enter 6-Digit Code to Confirm</span>
               </div>
               <input
@@ -812,14 +812,14 @@ function LoginForm() {
                 onChange={e => setSetupCode(e.target.value.replace(/[^0-9]/g, ''))}
                 placeholder="123456"
                 maxLength={6}
-                className="w-full bg-[#052322] border-2 border-[#FFBD59]/50 rounded-xl px-4 py-3 text-white placeholder-zinc-500 focus:outline-none focus:border-[#FFBD59] text-center font-mono text-2xl tracking-[0.3em] font-black transition-colors"
+                className="w-full bg-kclmc-green border-2 border-kclmc-gold/50 rounded-xl px-4 py-3 text-white placeholder-zinc-500 focus:outline-none focus:border-kclmc-gold text-center font-mono text-2xl tracking-[0.3em] font-black transition-colors"
               />
             </div>
 
             <button
               type="submit"
               disabled={loading || setupCode.length !== 6 || twoFactorExpirySeconds <= 0}
-              className="w-full py-3.5 bg-[#FFBD59] text-[#052322] font-heading font-black uppercase tracking-wider text-sm rounded-xl hover:bg-[#FFE0A3] transition-all shadow-md hover:shadow-lg disabled:opacity-50 cursor-pointer"
+              className="w-full py-3.5 bg-kclmc-gold text-kclmc-green font-heading font-black uppercase tracking-wider text-sm rounded-xl hover:bg-kclmc-goldLight transition-all shadow-md hover:shadow-lg disabled:opacity-50 cursor-pointer"
             >
               {loading ? 'Activating 2FA...' : 'Activate 2FA & Complete Sign In →'}
             </button>
@@ -832,7 +832,7 @@ function LoginForm() {
                   setSetupCode('');
                   setErrorMsg('');
                 }}
-                className="text-xs font-sans text-zinc-400 hover:text-[#FFBD59] transition-colors underline cursor-pointer"
+                className="text-xs font-sans text-zinc-400 hover:text-kclmc-gold transition-colors underline cursor-pointer"
               >
                 ← Cancel and Return to Sign In
               </button>
@@ -840,11 +840,11 @@ function LoginForm() {
           </form>
         ) : view === 'two_factor' ? (
           <form onSubmit={handle2FASubmit} className="space-y-5">
-            <div className="p-4 bg-[#084746]/40 border border-[#FFBD59]/30 rounded-2xl text-center space-y-2">
+            <div className="p-4 bg-kclmc-forest/40 border border-kclmc-gold/30 rounded-2xl text-center space-y-2">
               <p className="text-xs text-zinc-200 font-sans leading-relaxed">
                 {twoFactorMessage}
               </p>
-              <div className="text-[11px] font-mono text-[#FFBD59]">
+              <div className="text-[11px] font-mono text-kclmc-gold">
                 Code expires in: {Math.floor(twoFactorExpirySeconds / 60)}:{(twoFactorExpirySeconds % 60).toString().padStart(2, '0')}
               </div>
             </div>
@@ -862,14 +862,14 @@ function LoginForm() {
                 onChange={e => setTwoFactorCode(e.target.value.toUpperCase())}
                 placeholder="e.g. 123456 or ABCD-EFGH"
                 maxLength={12}
-                className="w-full bg-[#041F1E] border border-[#FFBD59]/40 rounded-xl px-4 py-3 text-white placeholder-zinc-500 focus:outline-none focus:border-[#FFBD59] text-center font-mono text-lg tracking-widest uppercase transition-colors"
+                className="w-full bg-kclmc-pine border border-kclmc-gold/40 rounded-xl px-4 py-3 text-white placeholder-zinc-500 focus:outline-none focus:border-kclmc-gold text-center font-mono text-lg tracking-widest uppercase transition-colors"
               />
             </div>
 
             <button
               type="submit"
               disabled={loading || twoFactorExpirySeconds <= 0}
-              className="w-full py-3.5 bg-[#FFBD59] text-[#052322] font-heading font-black uppercase tracking-wider text-sm rounded-xl hover:bg-[#FFE0A3] transition-all shadow-md hover:shadow-lg disabled:opacity-50 cursor-pointer"
+              className="w-full py-3.5 bg-kclmc-gold text-kclmc-green font-heading font-black uppercase tracking-wider text-sm rounded-xl hover:bg-kclmc-goldLight transition-all shadow-md hover:shadow-lg disabled:opacity-50 cursor-pointer"
             >
               {loading ? 'Verifying 2FA...' : 'Confirm Authentication →'}
             </button>
@@ -882,7 +882,7 @@ function LoginForm() {
                   setTwoFactorCode('');
                   setErrorMsg('');
                 }}
-                className="text-xs font-sans text-zinc-400 hover:text-[#FFBD59] transition-colors underline cursor-pointer"
+                className="text-xs font-sans text-zinc-400 hover:text-kclmc-gold transition-colors underline cursor-pointer"
               >
                 ← Back to Password Login
               </button>
@@ -890,13 +890,13 @@ function LoginForm() {
           </form>
         ) : view === 'magic_link' ? (
           magicLinkSent ? (
-            <div className="bg-[#041F1E] border border-[#FFBD59]/30 rounded-2xl p-6 text-center space-y-4">
-              <div className="w-12 h-12 rounded-full bg-[#FFBD59]/20 text-[#FFBD59] flex items-center justify-center mx-auto text-xl">
+            <div className="bg-kclmc-pine border border-kclmc-gold/30 rounded-2xl p-6 text-center space-y-4">
+              <div className="w-12 h-12 rounded-full bg-kclmc-gold/20 text-kclmc-gold flex items-center justify-center mx-auto text-xl">
                 ✨
               </div>
               <h3 className="text-lg font-heading font-bold uppercase tracking-wide text-white">Check your email</h3>
               <p className="text-xs text-zinc-300 font-sans leading-relaxed">
-                We sent a secure 1-click sign-in link to <strong className="text-[#FFBD59]">{email}</strong> via Cloudflare Email.
+                We sent a secure 1-click sign-in link to <strong className="text-kclmc-gold">{email}</strong> via Cloudflare Email.
               </p>
               <p className="text-[11px] text-zinc-400 font-sans leading-relaxed">
                 Open your inbox and click the button to log into the portal instantly without entering a password.
@@ -908,7 +908,7 @@ function LoginForm() {
                   setView('sign_in');
                   setErrorMsg('');
                 }}
-                className="text-xs font-sans text-[#FFBD59] underline hover:text-[#FFE0A3] mt-2 block mx-auto cursor-pointer"
+                className="text-xs font-sans text-kclmc-gold underline hover:text-kclmc-goldLight mt-2 block mx-auto cursor-pointer"
               >
                 ← Back to Password Sign In
               </button>
@@ -925,14 +925,14 @@ function LoginForm() {
                   value={email}
                   onChange={e => setEmail(e.target.value)}
                   placeholder="your.name@kcl.ac.uk"
-                  className="w-full bg-[#041F1E] border border-[#FFBD59]/30 rounded-xl px-4 py-3 text-white placeholder-zinc-500 focus:outline-none focus:border-[#FFBD59] focus:ring-1 focus:ring-[#FFBD59] text-sm font-sans transition-colors"
+                  className="w-full bg-kclmc-pine border border-kclmc-gold/30 rounded-xl px-4 py-3 text-white placeholder-zinc-500 focus:outline-none focus:border-kclmc-gold focus:ring-1 focus:ring-kclmc-gold text-sm font-sans transition-colors"
                 />
               </div>
 
               <button
                 type="submit"
                 disabled={loading || isLocked}
-                className="w-full py-3.5 mt-2 bg-[#FFBD59] text-[#052322] font-heading font-black uppercase tracking-wider text-sm rounded-xl hover:bg-[#FFE0A3] transition-all shadow-md hover:shadow-lg disabled:opacity-50 cursor-pointer"
+                className="w-full py-3.5 mt-2 bg-kclmc-gold text-kclmc-green font-heading font-black uppercase tracking-wider text-sm rounded-xl hover:bg-kclmc-goldLight transition-all shadow-md hover:shadow-lg disabled:opacity-50 cursor-pointer"
               >
                 {loading ? 'Sending link...' : 'Send 1-Click Sign-In Link ✨'}
               </button>
@@ -944,7 +944,7 @@ function LoginForm() {
                     setView('sign_in');
                     setErrorMsg('');
                   }}
-                  className="text-xs font-sans text-zinc-400 hover:text-[#FFBD59] transition-colors underline cursor-pointer"
+                  className="text-xs font-sans text-zinc-400 hover:text-kclmc-gold transition-colors underline cursor-pointer"
                 >
                   ← Back to Password Sign In
                 </button>
@@ -953,13 +953,13 @@ function LoginForm() {
           )
         ) : view === 'forgot_password' ? (
           resetEmailSent ? (
-            <div className="bg-[#041F1E] border border-[#FFBD59]/30 rounded-2xl p-6 text-center space-y-4">
-              <div className="w-12 h-12 rounded-full bg-[#FFBD59]/20 text-[#FFBD59] flex items-center justify-center mx-auto text-xl">
+            <div className="bg-kclmc-pine border border-kclmc-gold/30 rounded-2xl p-6 text-center space-y-4">
+              <div className="w-12 h-12 rounded-full bg-kclmc-gold/20 text-kclmc-gold flex items-center justify-center mx-auto text-xl">
                 ✉️
               </div>
               <h3 className="text-lg font-heading font-bold uppercase tracking-wide text-white">Check your email</h3>
               <p className="text-xs text-zinc-300 font-sans leading-relaxed">
-                We sent a secure password reset link to <strong className="text-[#FFBD59]">{email}</strong>. Please check your inbox and spam folder.
+                We sent a secure password reset link to <strong className="text-kclmc-gold">{email}</strong>. Please check your inbox and spam folder.
               </p>
               <button
                 type="button"
@@ -968,7 +968,7 @@ function LoginForm() {
                   setView('sign_in');
                   setErrorMsg('');
                 }}
-                className="text-xs font-sans text-[#FFBD59] underline hover:text-[#FFE0A3] mt-2 block mx-auto cursor-pointer"
+                className="text-xs font-sans text-kclmc-gold underline hover:text-kclmc-goldLight mt-2 block mx-auto cursor-pointer"
               >
                 ← Back to Sign In
               </button>
@@ -985,14 +985,14 @@ function LoginForm() {
                   value={email}
                   onChange={e => setEmail(e.target.value)}
                   placeholder="your.name@kcl.ac.uk"
-                  className="w-full bg-[#041F1E] border border-[#FFBD59]/30 rounded-xl px-4 py-3 text-white placeholder-zinc-500 focus:outline-none focus:border-[#FFBD59] focus:ring-1 focus:ring-[#FFBD59] text-sm font-sans transition-colors"
+                  className="w-full bg-kclmc-pine border border-kclmc-gold/30 rounded-xl px-4 py-3 text-white placeholder-zinc-500 focus:outline-none focus:border-kclmc-gold focus:ring-1 focus:ring-kclmc-gold text-sm font-sans transition-colors"
                 />
               </div>
 
               <button
                 type="submit"
                 disabled={loading || isLocked}
-                className="w-full py-3.5 mt-2 bg-[#FFBD59] text-[#052322] font-heading font-black uppercase tracking-wider text-sm rounded-xl hover:bg-[#FFE0A3] transition-all shadow-md hover:shadow-lg disabled:opacity-50 cursor-pointer"
+                className="w-full py-3.5 mt-2 bg-kclmc-gold text-kclmc-green font-heading font-black uppercase tracking-wider text-sm rounded-xl hover:bg-kclmc-goldLight transition-all shadow-md hover:shadow-lg disabled:opacity-50 cursor-pointer"
               >
                 {loading ? 'Sending link...' : 'Send Recovery Link →'}
               </button>
@@ -1004,7 +1004,7 @@ function LoginForm() {
                     setView('sign_in');
                     setErrorMsg('');
                   }}
-                  className="text-xs font-sans text-zinc-400 hover:text-[#FFBD59] transition-colors underline cursor-pointer"
+                  className="text-xs font-sans text-zinc-400 hover:text-kclmc-gold transition-colors underline cursor-pointer"
                 >
                   ← Back to Sign In
                 </button>
@@ -1016,7 +1016,7 @@ function LoginForm() {
             {/* Member Type Selector (KCL Student vs Associate Member) */}
             {(view === 'sign_in' || view === 'sign_up') && (
               <div className="space-y-3">
-                <div className="grid grid-cols-2 gap-1.5 p-1 bg-[#041F1E] border border-[#FFBD59]/30 rounded-2xl">
+                <div className="grid grid-cols-2 gap-1.5 p-1 bg-kclmc-pine border border-kclmc-gold/30 rounded-2xl">
                   <button
                     type="button"
                     onClick={() => {
@@ -1027,7 +1027,7 @@ function LoginForm() {
                     }}
                     className={`py-2 px-3 rounded-xl font-heading font-bold uppercase tracking-wider text-xs transition-all cursor-pointer flex items-center justify-center gap-1.5 ${
                       memberType === 'kcl'
-                        ? 'bg-[#FFBD59] text-[#052322] shadow-sm'
+                        ? 'bg-kclmc-gold text-kclmc-green shadow-sm'
                         : 'text-zinc-400 hover:text-white'
                     }`}
                   >
@@ -1044,7 +1044,7 @@ function LoginForm() {
                     }}
                     className={`py-2 px-3 rounded-xl font-heading font-bold uppercase tracking-wider text-xs transition-all cursor-pointer flex items-center justify-center gap-1.5 ${
                       memberType === 'associate'
-                        ? 'bg-[#FFBD59] text-[#052322] shadow-sm'
+                        ? 'bg-kclmc-gold text-kclmc-green shadow-sm'
                         : 'text-zinc-400 hover:text-white'
                     }`}
                   >
@@ -1054,21 +1054,21 @@ function LoginForm() {
                 </div>
 
                 {memberType === 'associate' && (
-                  <div className="p-3 bg-[#084746]/50 border border-[#FFBD59]/30 rounded-xl text-[11px] text-zinc-200 font-sans leading-relaxed">
+                  <div className="p-3 bg-kclmc-forest/50 border border-kclmc-gold/30 rounded-xl text-[11px] text-zinc-200 font-sans leading-relaxed">
                     {view === 'sign_in' ? (
                       <>
-                        <span className="font-bold text-[#FFBD59]">Associate / Non-KCL Login:</span> Sign in with your registered email and password. First time logging in with a committee-issued ID (e.g. <span className="font-mono text-[#FFBD59]">ASSOC-2601</span>)?{' '}
+                        <span className="font-bold text-kclmc-gold">Associate / Non-KCL Login:</span> Sign in with your registered email and password. First time logging in with a committee-issued ID (e.g. <span className="font-mono text-kclmc-gold">ASSOC-2601</span>)?{' '}
                         <button
                           type="button"
                           onClick={() => setView('sign_up')}
-                          className="text-[#FFBD59] underline font-bold hover:text-[#FFE0A3] cursor-pointer"
+                          className="text-kclmc-gold underline font-bold hover:text-kclmc-goldLight cursor-pointer"
                         >
                           Create your account here →
                         </button>
                       </>
                     ) : (
                       <>
-                        <span className="font-bold text-[#FFBD59]">Associate Member Registration:</span> Enter your personal email and the Custom Associate ID (e.g. <span className="font-mono text-[#FFBD59]">ASSOC-2601</span>) issued to you by the KCLMC Committee to activate your digital pass while KCLSU processes your membership.
+                        <span className="font-bold text-kclmc-gold">Associate Member Registration:</span> Enter your personal email and the Custom Associate ID (e.g. <span className="font-mono text-kclmc-gold">ASSOC-2601</span>) issued to you by the KCLMC Committee to activate your digital pass while KCLSU processes your membership.
                       </>
                     )}
                   </div>
@@ -1078,13 +1078,13 @@ function LoginForm() {
 
             {view === 'sign_up' && (
               <>
-                <div className="p-3 bg-[#084746]/40 border border-[#FFBD59]/25 rounded-2xl flex items-center justify-between text-xs text-zinc-300 font-sans leading-snug">
+                <div className="p-3 bg-kclmc-forest/40 border border-kclmc-gold/25 rounded-2xl flex items-center justify-between text-xs text-zinc-300 font-sans leading-snug">
                   <span>Haven&apos;t bought membership yet?</span>
                   <a
                     href="https://www.kclsu.org/groups/sports/join/mountaineerclimbsoc/"
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="text-[#FFBD59] font-heading font-bold uppercase tracking-wider text-[11px] hover:underline shrink-0 ml-2"
+                    className="text-kclmc-gold font-heading font-bold uppercase tracking-wider text-[11px] hover:underline shrink-0 ml-2"
                   >
                     Buy on KCLSU ↗
                   </a>
@@ -1100,7 +1100,7 @@ function LoginForm() {
                     value={fullName}
                     onChange={e => setFullName(e.target.value)}
                     placeholder="e.g. Alex Honnold"
-                    className="w-full bg-[#041F1E] border border-[#FFBD59]/30 rounded-xl px-4 py-3 text-white placeholder-zinc-500 focus:outline-none focus:border-[#FFBD59] focus:ring-1 focus:ring-[#FFBD59] text-sm font-sans transition-colors"
+                    className="w-full bg-kclmc-pine border border-kclmc-gold/30 rounded-xl px-4 py-3 text-white placeholder-zinc-500 focus:outline-none focus:border-kclmc-gold focus:ring-1 focus:ring-kclmc-gold text-sm font-sans transition-colors"
                   />
                 </div>
                 <div>
@@ -1116,7 +1116,7 @@ function LoginForm() {
                     value={studentId}
                     onChange={e => setStudentId(e.target.value.toUpperCase())}
                     placeholder={memberType === 'associate' ? 'e.g. ASSOC-2601' : 'e.g. K23158797'}
-                    className="w-full bg-[#041F1E] border border-[#FFBD59]/30 rounded-xl px-4 py-3 text-white placeholder-zinc-500 focus:outline-none focus:border-[#FFBD59] focus:ring-1 focus:ring-[#FFBD59] text-sm font-mono uppercase tracking-wider transition-colors"
+                    className="w-full bg-kclmc-pine border border-kclmc-gold/30 rounded-xl px-4 py-3 text-white placeholder-zinc-500 focus:outline-none focus:border-kclmc-gold focus:ring-1 focus:ring-kclmc-gold text-sm font-mono uppercase tracking-wider transition-colors"
                   />
                 </div>
 
@@ -1129,10 +1129,10 @@ function LoginForm() {
                       <select
                         value={university}
                         onChange={e => setUniversity(e.target.value)}
-                        className="w-full bg-[#041F1E] border border-[#FFBD59]/30 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-[#FFBD59] focus:ring-1 focus:ring-[#FFBD59] text-sm font-sans transition-colors cursor-pointer"
+                        className="w-full bg-kclmc-pine border border-kclmc-gold/30 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-kclmc-gold focus:ring-1 focus:ring-kclmc-gold text-sm font-sans transition-colors cursor-pointer"
                       >
                         {UNIVERSITIES.filter(u => u !== DEFAULT_UNIVERSITY).map(u => (
-                          <option key={u} value={u} className="bg-[#041F1E] text-white">
+                          <option key={u} value={u} className="bg-kclmc-pine text-white">
                             {u}
                           </option>
                         ))}
@@ -1150,7 +1150,7 @@ function LoginForm() {
                           value={customUniversity}
                           onChange={e => setCustomUniversity(e.target.value)}
                           placeholder="e.g. University of Cambridge"
-                          className="w-full bg-[#041F1E] border border-[#FFBD59]/30 rounded-xl px-4 py-3 text-white placeholder-zinc-500 focus:outline-none focus:border-[#FFBD59] focus:ring-1 focus:ring-[#FFBD59] text-sm font-sans transition-colors"
+                          className="w-full bg-kclmc-pine border border-kclmc-gold/30 rounded-xl px-4 py-3 text-white placeholder-zinc-500 focus:outline-none focus:border-kclmc-gold focus:ring-1 focus:ring-kclmc-gold text-sm font-sans transition-colors"
                         />
                       </div>
                     )}
@@ -1169,7 +1169,7 @@ function LoginForm() {
                 value={email}
                 onChange={e => setEmail(e.target.value)}
                 placeholder={memberType === 'associate' ? 'alex.honnold@gmail.com' : 'your.name@kcl.ac.uk'}
-                className="w-full bg-[#041F1E] border border-[#FFBD59]/30 rounded-xl px-4 py-3 text-white placeholder-zinc-500 focus:outline-none focus:border-[#FFBD59] focus:ring-1 focus:ring-[#FFBD59] text-sm font-sans transition-colors"
+                className="w-full bg-kclmc-pine border border-kclmc-gold/30 rounded-xl px-4 py-3 text-white placeholder-zinc-500 focus:outline-none focus:border-kclmc-gold focus:ring-1 focus:ring-kclmc-gold text-sm font-sans transition-colors"
               />
             </div>
 
@@ -1185,7 +1185,7 @@ function LoginForm() {
                       setView('forgot_password');
                       setErrorMsg('');
                     }}
-                    className="text-[11px] font-sans text-[#FFBD59] hover:underline cursor-pointer"
+                    className="text-[11px] font-sans text-kclmc-gold hover:underline cursor-pointer"
                   >
                     Forgot password?
                   </button>
@@ -1197,13 +1197,13 @@ function LoginForm() {
                 value={password}
                 onChange={e => setPassword(e.target.value)}
                 placeholder={view === 'sign_up' ? 'Min 12 chars, upper, lower, #, symbol' : '••••••••••••'}
-                className="w-full bg-[#041F1E] border border-[#FFBD59]/30 rounded-xl px-4 py-3 text-white placeholder-zinc-500 focus:outline-none focus:border-[#FFBD59] focus:ring-1 focus:ring-[#FFBD59] text-sm font-sans transition-colors"
+                className="w-full bg-kclmc-pine border border-kclmc-gold/30 rounded-xl px-4 py-3 text-white placeholder-zinc-500 focus:outline-none focus:border-kclmc-gold focus:ring-1 focus:ring-kclmc-gold text-sm font-sans transition-colors"
               />
             </div>
 
             {/* Real-time Password Strength Meter on Registration */}
             {view === 'sign_up' && password.length > 0 && (
-              <div className="p-3 bg-[#041F1E] border border-[#FFBD59]/20 rounded-xl space-y-2.5">
+              <div className="p-3 bg-kclmc-pine border border-kclmc-gold/20 rounded-xl space-y-2.5">
                 <div className="flex justify-between items-center text-xs">
                   <span className="font-heading font-bold uppercase tracking-wider text-zinc-400 text-[10px]">
                     Strength
@@ -1264,15 +1264,15 @@ function LoginForm() {
                   required
                   checked={acceptedTerms}
                   onChange={e => setAcceptedTerms(e.target.checked)}
-                  className="mt-0.5 w-4 h-4 rounded bg-[#041F1E] border border-[#FFBD59]/40 accent-[#FFBD59] cursor-pointer"
+                  className="mt-0.5 w-4 h-4 rounded bg-kclmc-pine border border-kclmc-gold/40 accent-kclmc-gold cursor-pointer"
                 />
                 <label htmlFor="terms-consent" className="text-xs text-zinc-300 font-sans leading-relaxed select-none">
                   I agree to the{' '}
-                  <Link href="/terms" target="_blank" className="text-[#FFBD59] underline hover:text-[#FFE0A3]">
+                  <Link href="/terms" target="_blank" className="text-kclmc-gold underline hover:text-kclmc-goldLight">
                     Terms &amp; Conditions
                   </Link>{' '}
                   and{' '}
-                  <Link href="/privacy" target="_blank" className="text-[#FFBD59] underline hover:text-[#FFE0A3]">
+                  <Link href="/privacy" target="_blank" className="text-kclmc-gold underline hover:text-kclmc-goldLight">
                     Privacy Policy
                   </Link>
                   , and accept the{' '}
@@ -1286,7 +1286,7 @@ function LoginForm() {
             <button
               type="submit"
               disabled={loading || isLocked || (view === 'sign_up' && !pwdValidation.isValid)}
-              className="w-full py-3.5 mt-2 bg-[#FFBD59] text-[#052322] font-heading font-black uppercase tracking-wider text-sm rounded-xl hover:bg-[#FFE0A3] transition-all shadow-md hover:shadow-lg disabled:opacity-50 cursor-pointer"
+              className="w-full py-3.5 mt-2 bg-kclmc-gold text-kclmc-green font-heading font-black uppercase tracking-wider text-sm rounded-xl hover:bg-kclmc-goldLight transition-all shadow-md hover:shadow-lg disabled:opacity-50 cursor-pointer"
             >
               {loading
                 ? 'Validating...'
@@ -1304,7 +1304,7 @@ function LoginForm() {
                     setErrorMsg('');
                     setMagicLinkSent(false);
                   }}
-                  className="text-xs font-heading font-bold uppercase tracking-wider text-[#FFBD59] hover:underline cursor-pointer inline-flex items-center gap-1.5"
+                  className="text-xs font-heading font-bold uppercase tracking-wider text-kclmc-gold hover:underline cursor-pointer inline-flex items-center gap-1.5"
                 >
                   <span>✨</span>
                   <span>Or sign in with 1-Click Magic Link (no password)</span>
@@ -1320,7 +1320,7 @@ function LoginForm() {
                   setErrorMsg('');
                   setWarningMsg('');
                 }}
-                className="text-xs font-sans text-zinc-400 hover:text-[#FFBD59] transition-colors underline cursor-pointer"
+                className="text-xs font-sans text-zinc-400 hover:text-kclmc-gold transition-colors underline cursor-pointer"
               >
                 {view === 'sign_up'
                   ? 'Already have an account? Sign in'
@@ -1331,7 +1331,7 @@ function LoginForm() {
         )}
 
         {/* Footer */}
-        <div className="mt-8 pt-4 border-t border-[#FFBD59]/20 text-center font-heading uppercase text-xs tracking-wider text-zinc-400">
+        <div className="mt-8 pt-4 border-t border-kclmc-gold/20 text-center font-heading uppercase text-xs tracking-wider text-zinc-400">
           <Link href="/" className="hover:text-white transition-colors inline-flex items-center gap-1.5">
             <span>←</span>
             <span>Return to Club Hub</span>
@@ -1344,7 +1344,7 @@ function LoginForm() {
 
 export default function LoginPage() {
   return (
-    <Suspense fallback={<div className="min-h-screen bg-[#052322] text-white flex items-center justify-center font-mono">Loading...</div>}>
+    <Suspense fallback={<div className="min-h-screen bg-kclmc-green text-white flex items-center justify-center font-mono">Loading...</div>}>
       <LoginForm />
     </Suspense>
   );

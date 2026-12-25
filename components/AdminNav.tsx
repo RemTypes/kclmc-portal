@@ -21,11 +21,11 @@ export default function AdminNav({ userRole }: { userRole: number }) {
   ];
 
   return (
-    <div className="bg-[#031817] border-b border-[#084746] sticky top-[95px] z-30 shadow-md">
+    <div className="bg-kclmc-pineDeep border-b border-kclmc-forest sticky top-[95px] z-30 shadow-md">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between h-12 overflow-x-auto no-scrollbar">
           <div className="flex items-center space-x-1 sm:space-x-2">
-            <span className="hidden md:inline-flex items-center px-2 py-0.5 rounded text-[10px] font-mono font-bold uppercase bg-[#FFBD59]/10 text-[#FFBD59] border border-[#FFBD59]/30 mr-2">
+            <span className="hidden md:inline-flex items-center px-2 py-0.5 rounded text-[10px] font-mono font-bold uppercase bg-kclmc-gold/10 text-kclmc-gold border border-kclmc-gold/30 mr-2">
               Admin Portal
             </span>
             {links.map((link) => {
@@ -39,8 +39,8 @@ export default function AdminNav({ userRole }: { userRole: number }) {
                   href={link.href}
                   className={`px-3 py-1.5 rounded-lg text-xs font-mono font-semibold whitespace-nowrap transition-colors ${
                     isActive
-                      ? 'bg-[#084746] text-[#FFBD59] border border-[#FFBD59]/40 shadow-sm'
-                      : 'text-zinc-300 hover:text-white hover:bg-[#052322]'
+                      ? 'bg-kclmc-forest text-kclmc-gold border border-kclmc-gold/40 shadow-sm'
+                      : 'text-zinc-300 hover:text-white hover:bg-kclmc-green'
                   }`}
                 >
                   {link.label}

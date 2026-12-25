@@ -56,9 +56,9 @@ export default function Navigation() {
   return (
     <header className="sticky top-0 z-40 shadow-md">
       {/* 1. Top Utility Strip */}
-      <div className="bg-[#041F1E] text-zinc-300 text-[11px] py-1.5 px-4 sm:px-6 md:px-8 flex justify-between items-center border-b border-[#FFBD59]/15">
+      <div className="bg-kclmc-pine text-zinc-300 text-[11px] py-1.5 px-4 sm:px-6 md:px-8 flex justify-between items-center border-b border-kclmc-gold/15">
         <div className="flex items-center gap-2 truncate">
-          <span className="w-1.5 h-1.5 rounded-full bg-[#FFBD59] shrink-0"></span>
+          <span className="w-1.5 h-1.5 rounded-full bg-kclmc-gold shrink-0"></span>
           <span className="font-sans font-medium text-zinc-300 truncate">
             King's College London Mountaineering &amp; Climbing Club <span className="text-zinc-500 mx-1 hidden sm:inline">|</span> <span className="hidden sm:inline">KCLSU Accredited Society</span>
           </span>
@@ -68,7 +68,7 @@ export default function Navigation() {
             href={CLUB_CONFIG.urls.instagram}
             target="_blank"
             rel="noopener noreferrer"
-            className="hover:text-[#FFBD59] transition-colors hidden sm:inline"
+            className="hover:text-kclmc-gold transition-colors hidden sm:inline"
           >
             @kclmc Instagram ↗
           </a>
@@ -76,7 +76,7 @@ export default function Navigation() {
             href={CLUB_CONFIG.urls.kclsuShop}
             target="_blank"
             rel="noopener noreferrer"
-            className="hover:text-[#FFBD59] transition-colors hidden md:inline"
+            className="hover:text-kclmc-gold transition-colors hidden md:inline"
           >
             KCLSU Portal ↗
           </a>
@@ -84,8 +84,8 @@ export default function Navigation() {
             href="/admin"
             className={`transition-colors ${
               pathname.startsWith('/admin')
-                ? 'text-[#FFBD59] font-bold'
-                : 'hover:text-[#FFBD59]'
+                ? 'text-kclmc-gold font-bold'
+                : 'hover:text-kclmc-gold'
             }`}
           >
             Admin
@@ -94,11 +94,11 @@ export default function Navigation() {
       </div>
 
       {/* 2. Main Navigation Bar */}
-      <nav className="bg-[#052322] text-white py-3 px-4 sm:px-6 md:px-8 flex justify-between items-center border-b border-[#084746]">
+      <nav className="bg-kclmc-green text-white py-3 px-4 sm:px-6 md:px-8 flex justify-between items-center border-b border-kclmc-forest">
         <div className="flex items-center gap-8">
           {/* Logo / Crest */}
           <Link href="/" className="flex items-center gap-3 group">
-            <div className="w-10 h-10 rounded-lg bg-[#084746] border border-[#FFBD59]/50 overflow-hidden flex items-center justify-center shadow-sm group-hover:border-[#FFBD59] transition-all p-1">
+            <div className="w-10 h-10 rounded-lg bg-kclmc-forest border border-kclmc-gold/50 overflow-hidden flex items-center justify-center shadow-sm group-hover:border-kclmc-gold transition-all p-1">
               <Image
                 src="/images/kclmc-logo.png"
                 alt="KCLMC Logo"
@@ -109,7 +109,7 @@ export default function Navigation() {
               />
             </div>
             <div>
-              <div className="font-heading font-black text-xl tracking-wider text-[#FFBD59] group-hover:text-[#FFE0A3] transition-colors leading-none">
+              <div className="font-heading font-black text-xl tracking-wider text-kclmc-gold group-hover:text-kclmc-goldLight transition-colors leading-none">
                 KCLMC
               </div>
               <div className="text-[10px] font-sans uppercase tracking-widest text-zinc-400 leading-tight">
@@ -123,7 +123,7 @@ export default function Navigation() {
             <Link 
               href="/guides" 
               className={`font-heading text-base uppercase tracking-wider font-bold transition-colors ${
-                pathname.startsWith('/guides') ? 'text-[#FFBD59]' : 'text-zinc-200 hover:text-[#FFBD59]'
+                pathname.startsWith('/guides') ? 'text-kclmc-gold' : 'text-zinc-200 hover:text-kclmc-gold'
               }`}
             >
               Where We Climb
@@ -131,7 +131,7 @@ export default function Navigation() {
             <Link 
               href="/drops/kclmc" 
               className={`font-heading text-base uppercase tracking-wider font-bold transition-colors ${
-                pathname.startsWith('/drops/kclmc') ? 'text-[#FFBD59]' : 'text-zinc-200 hover:text-[#FFBD59]'
+                pathname.startsWith('/drops/kclmc') ? 'text-kclmc-gold' : 'text-zinc-200 hover:text-kclmc-gold'
               }`}
             >
               Club Merch
@@ -139,7 +139,7 @@ export default function Navigation() {
             <Link 
               href="/trips" 
               className={`font-heading text-base uppercase tracking-wider font-bold transition-colors ${
-                pathname.startsWith('/trips') ? 'text-[#FFBD59]' : 'text-zinc-200 hover:text-[#FFBD59]'
+                pathname.startsWith('/trips') ? 'text-kclmc-gold' : 'text-zinc-200 hover:text-kclmc-gold'
               }`}
             >
               Trips
@@ -147,7 +147,7 @@ export default function Navigation() {
             <Link 
               href="/membership" 
               className={`font-heading text-base uppercase tracking-wider font-bold transition-colors ${
-                pathname.startsWith('/membership') ? 'text-[#FFBD59]' : 'text-[#FFBD59]/90 hover:text-[#FFBD59]'
+                pathname.startsWith('/membership') ? 'text-kclmc-gold' : 'text-kclmc-gold/90 hover:text-kclmc-gold'
               }`}
             >
               ★ Membership
@@ -161,7 +161,7 @@ export default function Navigation() {
             <div className="flex items-center space-x-2 sm:space-x-3">
               <Link
                 href="/membership"
-                className="text-xs font-mono px-2.5 sm:px-3 py-1.5 rounded bg-[#084746] border border-[#FFBD59]/40 text-[#FFBD59] hover:bg-[#084746]/80 transition-colors truncate max-w-[120px] sm:max-w-[180px]"
+                className="text-xs font-mono px-2.5 sm:px-3 py-1.5 rounded bg-kclmc-forest border border-kclmc-gold/40 text-kclmc-gold hover:bg-kclmc-forest/80 transition-colors truncate max-w-[120px] sm:max-w-[180px]"
               >
                 {user.email?.split('@')[0]}
               </Link>
@@ -193,7 +193,7 @@ export default function Navigation() {
           {/* Mobile Hamburger Button */}
           <button
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-            className="md:hidden p-2 rounded-lg bg-[#084746]/60 border border-[#FFBD59]/30 text-[#FFBD59] hover:bg-[#084746] transition-colors focus:outline-none focus:ring-2 focus:ring-[#FFBD59]/50"
+            className="md:hidden p-2 rounded-lg bg-kclmc-forest/60 border border-kclmc-gold/30 text-kclmc-gold hover:bg-kclmc-forest transition-colors focus:outline-none focus:ring-2 focus:ring-kclmc-gold/50"
             aria-label="Toggle navigation menu"
             aria-expanded={mobileMenuOpen}
           >
@@ -212,14 +212,14 @@ export default function Navigation() {
 
       {/* 3. Mobile Navigation Drawer */}
       {mobileMenuOpen && (
-        <div className="md:hidden bg-[#041F1E] border-b border-[#084746] px-6 py-5 space-y-4 shadow-2xl animate-in slide-in-from-top-2 duration-200">
+        <div className="md:hidden bg-kclmc-pine border-b border-kclmc-forest px-6 py-5 space-y-4 shadow-2xl animate-in slide-in-from-top-2 duration-200">
           <div className="space-y-1">
             <Link
               href="/guides"
               className={`flex items-center justify-between py-2.5 px-3 rounded-lg text-sm font-heading uppercase tracking-wider font-bold transition-colors ${
                 pathname.startsWith('/guides')
-                  ? 'bg-[#084746] text-[#FFBD59]'
-                  : 'text-zinc-200 hover:bg-[#052322] hover:text-[#FFBD59]'
+                  ? 'bg-kclmc-forest text-kclmc-gold'
+                  : 'text-zinc-200 hover:bg-kclmc-green hover:text-kclmc-gold'
               }`}
             >
               <span>Where We Climb</span>
@@ -229,8 +229,8 @@ export default function Navigation() {
               href="/drops/kclmc"
               className={`flex items-center justify-between py-2.5 px-3 rounded-lg text-sm font-heading uppercase tracking-wider font-bold transition-colors ${
                 pathname.startsWith('/drops/kclmc')
-                  ? 'bg-[#084746] text-[#FFBD59]'
-                  : 'text-zinc-200 hover:bg-[#052322] hover:text-[#FFBD59]'
+                  ? 'bg-kclmc-forest text-kclmc-gold'
+                  : 'text-zinc-200 hover:bg-kclmc-green hover:text-kclmc-gold'
               }`}
             >
               <span>Club Merch</span>
@@ -240,31 +240,31 @@ export default function Navigation() {
               href="/trips"
               className={`flex items-center justify-between py-2.5 px-3 rounded-lg text-sm font-heading uppercase tracking-wider font-bold transition-colors ${
                 pathname.startsWith('/trips')
-                  ? 'bg-[#084746] text-[#FFBD59]'
-                  : 'text-zinc-200 hover:bg-[#052322] hover:text-[#FFBD59]'
+                  ? 'bg-kclmc-forest text-kclmc-gold'
+                  : 'text-zinc-200 hover:bg-kclmc-green hover:text-kclmc-gold'
               }`}
             >
               <span>Trips &amp; Meets</span>
-              <span className="text-xs font-mono text-[#FFBD59]/80">Calendar →</span>
+              <span className="text-xs font-mono text-kclmc-gold/80">Calendar →</span>
             </Link>
             <Link
               href="/membership"
               className={`flex items-center justify-between py-2.5 px-3 rounded-lg text-sm font-heading uppercase tracking-wider font-bold transition-colors ${
                 pathname.startsWith('/membership')
-                  ? 'bg-[#084746] text-[#FFBD59]'
-                  : 'text-[#FFBD59] hover:bg-[#052322]'
+                  ? 'bg-kclmc-forest text-kclmc-gold'
+                  : 'text-kclmc-gold hover:bg-kclmc-green'
               }`}
             >
               <span>★ My Membership Pass</span>
-              <span className="text-xs font-mono text-[#FFBD59]">View Pass →</span>
+              <span className="text-xs font-mono text-kclmc-gold">View Pass →</span>
             </Link>
           </div>
 
-          <div className="pt-3 border-t border-[#084746] space-y-2">
+          <div className="pt-3 border-t border-kclmc-forest space-y-2">
             {user ? (
               <div className="flex items-center justify-between py-2 px-1">
                 <span className="text-xs font-mono text-zinc-400 truncate max-w-[200px]">
-                  Logged in: <strong className="text-[#FFBD59]">{user.email}</strong>
+                  Logged in: <strong className="text-kclmc-gold">{user.email}</strong>
                 </span>
                 <button
                   onClick={handleSignOut}
@@ -277,7 +277,7 @@ export default function Navigation() {
               <div className="grid grid-cols-2 gap-2 pt-1">
                 <Link
                   href="/login"
-                  className="py-2.5 px-4 rounded bg-[#084746] border border-[#FFBD59]/30 text-white hover:text-[#FFBD59] text-center text-xs font-heading uppercase tracking-wider font-bold transition-colors"
+                  className="py-2.5 px-4 rounded bg-kclmc-forest border border-kclmc-gold/30 text-white hover:text-kclmc-gold text-center text-xs font-heading uppercase tracking-wider font-bold transition-colors"
                 >
                   Sign In
                 </Link>
@@ -291,14 +291,14 @@ export default function Navigation() {
             )}
 
             <div className="pt-2 flex justify-between items-center text-[11px] text-zinc-400 px-1">
-              <Link href="/admin" className="hover:text-[#FFBD59] transition-colors">
+              <Link href="/admin" className="hover:text-kclmc-gold transition-colors">
                 Committee Admin Portal ↗
               </Link>
               <a
                 href={CLUB_CONFIG.urls.instagram}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="hover:text-[#FFBD59] transition-colors"
+                className="hover:text-kclmc-gold transition-colors"
               >
                 @kclmc Instagram ↗
               </a>
