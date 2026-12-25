@@ -1,6 +1,11 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   reactStrictMode: true,
+  typescript: {
+    // Type checking is enforced as a dedicated step (`tsc --noEmit` in `npm run lint` and CI Gate).
+    // Skipping it inside `next build` avoids Next 16 + TypeScript 7.0.2 hanging inside Cloudflare Workers Builds.
+    ignoreBuildErrors: true,
+  },
   compiler: {
     removeConsole:
       process.env.NODE_ENV === 'production'
