@@ -98,13 +98,6 @@ export async function getCloudflareEnv(): Promise<Record<string, any>> {
       if (typeof globalThis !== 'undefined') {
         (globalThis as any).__CF_ENV__ = symbolEnv;
       }
-      if (typeof process !== 'undefined' && process.env) {
-        for (const [k, v] of Object.entries(symbolEnv)) {
-          if (typeof v === 'string' && !process.env[k]) {
-            (process.env as any)[k] = v;
-          }
-        }
-      }
       return symbolEnv;
     }
   } catch {}
@@ -120,13 +113,6 @@ export async function getCloudflareEnv(): Promise<Record<string, any>> {
     if (ctx?.env) {
       if (typeof globalThis !== 'undefined') {
         (globalThis as any).__CF_ENV__ = ctx.env;
-      }
-      if (typeof process !== 'undefined' && process.env) {
-        for (const [k, v] of Object.entries(ctx.env)) {
-          if (typeof v === 'string' && !process.env[k]) {
-            (process.env as any)[k] = v;
-          }
-        }
       }
       return ctx.env;
     }

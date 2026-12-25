@@ -21,6 +21,23 @@ function loadEnv() {
       }
     }
   }
+
+  // Fallback to non-secret read-only Supabase vars defined in wrangler.jsonc
+  const wranglerPath = path.resolve(process.cwd(), 'wrangler.jsonc');
+  if (fs.existsSync(wranglerPath)) {
+    try {
+      const raw = fs.readFileSync(wranglerPath, 'utf8').replace(/^\s*\/\/.*$/gm, '');
+      const parsed = JSON.parse(raw);
+      const vars = parsed?.vars || {};
+      for (const key of ['NEXT_PUBLIC_SUPABASE_URL', 'NEXT_PUBLIC_SUPABASE_ANON_KEY']) {
+        if (!process.env[key] && typeof vars[key] === 'string' && vars[key]) {
+          process.env[key] = vars[key];
+        }
+      }
+    } catch {
+      // Non-fatal fallback parse error
+    }
+  }
 }
 
 loadEnv();

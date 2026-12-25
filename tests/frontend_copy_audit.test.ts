@@ -43,24 +43,36 @@ describe('Frontend Copy & Text Audit Engine', () => {
     expect(supabaseErrors.length).toBe(0);
   });
 
-  it('detects deprecated 2FA and authenticator app prompts', () => {
-    const mockLoginJsx = `
+  it('detects retired Email OTP and legacy 2FA messaging while allowing active TOTP copy', () => {
+    const mockLegacyJsx = `
       export default function LoginPage() {
         return (
           <div>
-            <h2>Two-Factor Authentication is required for your account</h2>
-            <p>Please scan QR with Authenticator App</p>
-            <button>Activate 2FA</button>
+            <p>Email OTP code sent to your inbox.</p>
+            <p>Call /api/auth/verify-otp to verify.</p>
           </div>
         );
       }
     `;
 
-    const violations = auditFileContent('/test/mock/login.tsx', mockLoginJsx);
+    const violations = auditFileContent('/test/mock/login.tsx', mockLegacyJsx);
     const twoFactorWarnings = violations.filter(v => v.ruleId === 'DEPRECATED_2FA_MESSAGING');
 
     expect(twoFactorWarnings.length).toBeGreaterThan(0);
-    expect(twoFactorWarnings.some(w => w.context.includes('Authenticator App'))).toBe(true);
+    expect(twoFactorWarnings.some(w => w.context.includes('Email OTP code sent'))).toBe(true);
+
+    const activeTotpJsx = `
+      export default function LoginPage() {
+        return (
+          <div>
+            <h2>Two-Factor Authentication</h2>
+            <p>Enter the 6-digit code from your authenticator app.</p>
+          </div>
+        );
+      }
+    `;
+    const activeViolations = auditFileContent('/test/mock/active-login.tsx', activeTotpJsx);
+    expect(activeViolations.filter(v => v.ruleId === 'DEPRECATED_2FA_MESSAGING').length).toBe(0);
   });
 
   it('detects hardcoded localhost URLs in client components', () => {
@@ -77,18 +89,21 @@ describe('Frontend Copy & Text Audit Engine', () => {
     expect(localhostErrors[0].severity).toBe('error');
   });
 
-  it('detects calls to retired 2FA endpoints', () => {
+  it('flags only retired /api/auth/verify-otp endpoint and allows active 2FA endpoints', () => {
     const mockJsx = `
       async function setup() {
         await fetch('/api/auth/setup-2fa');
         await fetch('/api/auth/verify-2fa', { method: 'POST' });
+        await fetch('/api/admin/reset-2fa', { method: 'POST' });
+        await fetch('/api/auth/verify-otp', { method: 'POST' });
       }
     `;
 
     const violations = auditFileContent('/test/mock/setup.tsx', mockJsx);
     const deadEndpointWarnings = violations.filter(v => v.ruleId === 'DEAD_2FA_API_ENDPOINTS');
 
-    expect(deadEndpointWarnings.length).toBe(2);
+    expect(deadEndpointWarnings.length).toBe(1);
+    expect(deadEndpointWarnings[0].match).toBe('/api/auth/verify-otp');
   });
 
   it('scans frontend directories and collects files successfully', () => {

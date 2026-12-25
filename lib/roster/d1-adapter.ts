@@ -11,7 +11,7 @@ import {
   CreateAssociateMemberInput,
   UpdateRosterMemberInput,
   PublicPassVerificationResult,
-} from './service';
+} from './types';
 import {
   KclsuMemberRecord,
   isCompleteFullName,
