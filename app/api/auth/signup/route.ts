@@ -3,11 +3,13 @@ import { createServerClient } from '@supabase/ssr';
 import { checkRateLimit, recordFailedAttempt, recordSuccessfulAttempt } from '@/lib/security/rate-limiter';
 import { getClientIp } from '@/lib/security/request-guards';
 import { validatePasswordStrength } from '@/lib/security/password-validator';
-import { setSessionCookies } from '@/lib/security/cookies';
-import { sanitizeEmail, sanitizeStudentId, sanitizeUniversity } from '@/lib/auth';
+import { applySessionCookies, setSessionCookies } from '@/lib/security/cookies';
+import { getUserRole, sanitizeEmail, sanitizeStudentId, sanitizeUniversity } from '@/lib/auth';
 import { trackServerEvent } from '@/lib/telemetry-server';
 import { memberRoster } from '@/lib/roster/service';
 import { autoBumpUserPasswordInD1 } from '@/lib/security/password-hasher';
+import { getCloudflareEnv, getD1Database } from '@/lib/db/d1';
+import { createBetterAuth } from '@/lib/auth/better-auth';
 
 export async function POST(request: Request) {
   const ip = getClientIp(request);
@@ -52,9 +54,145 @@ export async function POST(request: Request) {
       );
     }
 
-    // 3. Register user with Supabase
-    const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL || 'https://bsvnyibipcwrcyzqilge.supabase.co';
-    const supabaseKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || 'sb_publishable_IZmrUzhCzPpLG5ZuWVxY_A_QxQJl5Hg';
+    // 3. When D1 is bound, create account via Better Auth & upsert profile strictly in D1
+    const origin = new URL(request.url).origin;
+    const cfEnv = await getCloudflareEnv();
+    const db = (await getD1Database()) || cfEnv?.DB;
+
+    if (db) {
+      const auth = createBetterAuth({ ...cfEnv, DB: db, BETTER_AUTH_URL: origin });
+      const baRes = await auth.api.signUpEmail({
+        body: {
+          email: cleanEmail,
+          password,
+          name: cleanFullName || cleanEmail.split('@')[0],
+        },
+        asResponse: true,
+      });
+
+      if (!baRes.ok) {
+        const errData = await baRes.json().catch(() => ({} as any));
+        const errMsg = errData?.message || errData?.error || 'Could not create account.';
+        recordFailedAttempt(ip, cleanEmail, errMsg);
+        return NextResponse.json({ error: errMsg }, { status: 400 });
+      }
+
+      const baData = await baRes.json().catch(() => ({} as any));
+      const newUserId: string | undefined = baData?.user?.id;
+      const role = getUserRole(cleanEmail);
+      const now = new Date().toISOString();
+
+      recordSuccessfulAttempt(ip, cleanEmail);
+
+      if (newUserId) {
+        await db
+          .prepare('UPDATE "user" SET role = ?, name = ? WHERE id = ?')
+          .bind(role, cleanFullName || cleanEmail.split('@')[0], newUserId)
+          .run()
+          .catch(() => {});
+
+        await db
+          .prepare(`
+            INSERT INTO profiles (
+              id, full_name, student_id, university, role, created_at, updated_at
+            ) VALUES (?, ?, ?, ?, ?, ?, ?)
+            ON CONFLICT(id) DO UPDATE SET
+              full_name = excluded.full_name,
+              student_id = COALESCE(NULLIF(excluded.student_id, ''), profiles.student_id),
+              university = excluded.university,
+              role = MAX(profiles.role, excluded.role),
+              updated_at = excluded.updated_at
+          `)
+          .bind(
+            newUserId,
+            cleanFullName,
+            cleanStudentId || null,
+            cleanUniversity || "King's College London",
+            role,
+            now,
+            now
+          )
+          .run()
+          .catch((profileErr: any) => {
+            console.warn('[Signup] D1 profile upsert warning:', profileErr);
+          });
+
+        if (cleanStudentId) {
+          await memberRoster.linkStudentId(newUserId, cleanStudentId).catch(() => {});
+        }
+      }
+
+      trackServerEvent('user_signup', {
+        userId: newUserId,
+        emailDomain: cleanEmail.split('@')[1],
+        university: cleanUniversity || "King's College London",
+      }).catch(() => {});
+
+      const response = NextResponse.json({
+        success: true,
+        user: baData?.user ? { id: baData.user.id, email: baData.user.email } : null,
+        message: 'Account created successfully.',
+      });
+
+      const rawCookies =
+        typeof (baRes.headers as any).getSetCookie === 'function'
+          ? (baRes.headers as any).getSetCookie()
+          : [baRes.headers.get('set-cookie')].filter(Boolean);
+      const parsedCookies: Array<{ name: string; value: string; options?: any }> = [];
+      for (const headerStr of rawCookies) {
+        if (!headerStr) continue;
+        const [nv] = headerStr.split(';');
+        const eqIdx = nv.indexOf('=');
+        if (eqIdx !== -1) {
+          const cName = nv.slice(0, eqIdx).trim();
+          const rawVal = nv.slice(eqIdx + 1).trim();
+          let cVal = rawVal;
+          try {
+            if (rawVal.includes('%')) cVal = decodeURIComponent(rawVal);
+          } catch {}
+          parsedCookies.push({
+            name: cName,
+            value: cVal,
+            options: {
+              path: '/',
+              httpOnly: true,
+              secure: process.env.NODE_ENV === 'production',
+              sameSite: 'lax',
+              maxAge: 60 * 60 * 24 * 7,
+            },
+          });
+        }
+      }
+
+      if (parsedCookies.length > 0) {
+        applySessionCookies(response, parsedCookies);
+      }
+
+      return response;
+    }
+
+    // 4. Production safeguard: never write new accounts to read-only Supabase fallback
+    if (process.env.NODE_ENV === 'production') {
+      return NextResponse.json(
+        { error: 'Account registration service is temporarily unavailable (D1 unbound).' },
+        { status: 503 }
+      );
+    }
+
+    // 5. Dev/test fallback when D1 is unbound
+    const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL || process.env.SUPABASE_URL || '';
+    const supabaseKey =
+      process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ||
+      process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY ||
+      process.env.SUPABASE_PUBLISHABLE_KEY ||
+      '';
+
+    if (!supabaseUrl || !supabaseKey) {
+      return NextResponse.json(
+        { error: 'Authentication backend is not configured.' },
+        { status: 503 }
+      );
+    }
 
     let cookiesToSet: any[] = [];
     const serverSupabase = createServerClient(supabaseUrl, supabaseKey, {
@@ -72,7 +210,6 @@ export async function POST(request: Request) {
       },
     });
 
-    const origin = new URL(request.url).origin;
     const { data: authData, error: authError } = await serverSupabase.auth.signUp({
       email: cleanEmail,
       password,

@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { generateMembersVCard, validatePhoneNumber } from '@/lib/safety';
 import { isCompleteFullName } from '@/lib/roster';
 import { isAssociateId } from '@/lib/auth';
+import { escapeCsvCell } from '@/lib/csv';
 
 interface RosterMember {
   cardNumber: string;
@@ -57,6 +58,8 @@ export default function ExportPage() {
         const breakdown: Record<string, Record<string, number>> = {};
         if (Array.isArray(data)) {
           data.forEach((order: any) => {
+            const normalizedStatus = String(order?.status || '').toUpperCase();
+            if (!['PAID', 'COLLECTED', 'FULFILLED'].includes(normalizedStatus)) return;
             order.items?.forEach((item: any) => {
               if (!breakdown[item.name]) {
                 breakdown[item.name] = { XS: 0, S: 0, M: 0, L: 0, XL: 0, XXL: 0, Total: 0 };
@@ -101,17 +104,19 @@ export default function ExportPage() {
     if (matrix.length === 0) return;
     const header = ['Garment', 'XS', 'S', 'M', 'L', 'XL', 'XXL', 'Total'];
     const rows = matrix.map((row) => [
-      row.name,
-      row.XS,
-      row.S,
-      row.M,
-      row.L,
-      row.XL,
-      row.XXL,
-      row.Total,
+      escapeCsvCell(String(row.name ?? ''), { sanitizeFormula: true }),
+      escapeCsvCell(String(row.XS ?? 0), { sanitizeFormula: true }),
+      escapeCsvCell(String(row.S ?? 0), { sanitizeFormula: true }),
+      escapeCsvCell(String(row.M ?? 0), { sanitizeFormula: true }),
+      escapeCsvCell(String(row.L ?? 0), { sanitizeFormula: true }),
+      escapeCsvCell(String(row.XL ?? 0), { sanitizeFormula: true }),
+      escapeCsvCell(String(row.XXL ?? 0), { sanitizeFormula: true }),
+      escapeCsvCell(String(row.Total ?? 0), { sanitizeFormula: true }),
     ]);
 
-    const csvContent = [header, ...rows].map((e) => e.join(',')).join('\n');
+    const csvContent = [header.map((h) => escapeCsvCell(h, { sanitizeFormula: true })), ...rows]
+      .map((e) => e.join(','))
+      .join('\n');
     const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
@@ -138,10 +143,7 @@ export default function ExportPage() {
     ];
 
     const sanitizeCell = (val: string | null | undefined) => {
-      if (!val) return '""';
-      let clean = String(val).replace(/"/g, '""').trim();
-      if (/^[=+@-]/.test(clean)) clean = `'` + clean; // prevent spreadsheet formula injection
-      return `"${clean}"`;
+      return escapeCsvCell(val ?? '', { sanitizeFormula: true });
     };
 
     const rows = members.map((m) => [

@@ -82,8 +82,17 @@ export class D1RosterAdapter implements RosterStorageAdapter {
     const now = new Date().toISOString();
 
     // FAILSAFE TIER 2: Edge User Shadowing
-    // Automatically ensure the parent `users` record exists so foreign key constraints never fail for new signups
+    // Ensure both Better Auth `"user"` (real D1 FK target) and legacy `users` record exist
     const shadowEmail = `${userId}@shadow.kclmc.internal`;
+    await db
+      .prepare(`
+        INSERT OR IGNORE INTO "user" (id, name, email, emailVerified, createdAt, updatedAt, role)
+        VALUES (?, ?, ?, 0, ?, ?, ?)
+      `)
+      .bind(userId, full_name || 'Climber', shadowEmail, now, now, role)
+      .run()
+      .catch(() => {});
+
     await db
       .prepare(`
         INSERT INTO users (id, email, password_hash, salt, role, created_at, updated_at)
@@ -224,11 +233,18 @@ export class D1RosterAdapter implements RosterStorageAdapter {
       LEFT JOIN profiles p ON (r.user_id IS NOT NULL AND r.user_id = p.id)
       LEFT JOIN (
         SELECT student_id, full_name, phone, emergency_contact_name, emergency_contact_phone
-        FROM profiles
-        WHERE student_id IS NOT NULL AND student_id != ''
-        GROUP BY student_id
-        HAVING MAX(CASE WHEN phone IS NOT NULL AND emergency_contact_phone IS NOT NULL THEN 1 ELSE 0 END)
-      ) p2 ON (r.user_id IS NULL AND r.card_number = p2.student_id)
+        FROM (
+          SELECT student_id, full_name, phone, emergency_contact_name, emergency_contact_phone,
+                 ROW_NUMBER() OVER (
+                   PARTITION BY UPPER(student_id)
+                   ORDER BY (CASE WHEN phone IS NOT NULL AND emergency_contact_phone IS NOT NULL THEN 1 ELSE 0 END) DESC,
+                            updated_at DESC
+                 ) AS rn
+          FROM profiles
+          WHERE student_id IS NOT NULL AND student_id != ''
+        )
+        WHERE rn = 1
+      ) p2 ON (r.user_id IS NULL AND UPPER(r.card_number) = UPPER(p2.student_id))
       ORDER BY r.purchase_date DESC
     `;
 

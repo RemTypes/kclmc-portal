@@ -1,8 +1,9 @@
 import { NextResponse } from 'next/server';
-import { createClient, isSupabaseConfigured } from '@/lib/supabase/server';
+import { createReadOnlyFallbackClient, isSupabaseConfigured } from '@/lib/supabase/server';
 import { validateProductionSecrets } from '@/lib/security/env-guard';
 import { aiSpendingConfig } from '@/config/ai.config';
 import { getAuthenticatedUser } from '@/lib/auth/server';
+import { getD1Database } from '@/lib/db/d1';
 
 export const dynamic = 'force-dynamic';
 
@@ -22,23 +23,36 @@ export async function GET(request?: Request): Promise<NextResponse> {
 
   try {
     let dbStatus: 'operational' | 'degraded' | 'unconfigured' = 'unconfigured';
+    let dbEngine = 'unconfigured';
     let dbLatencyMs = 0;
 
-    if (isSupabaseConfigured()) {
+    let db: any = null;
+    try {
+      db = await getD1Database();
+    } catch {}
+
+    if (db) {
+      dbEngine = 'cloudflare_d1';
       const dbStart = Date.now();
-      const supabase = await createClient();
-      const { data, error } = await supabase
+      try {
+        await db.prepare('SELECT 1 AS ok').first();
+        dbLatencyMs = Date.now() - dbStart;
+        dbStatus = 'operational';
+      } catch {
+        dbLatencyMs = Date.now() - dbStart;
+        dbStatus = 'degraded';
+      }
+    } else if (isSupabaseConfigured()) {
+      dbEngine = 'supabase_readonly_fallback';
+      const dbStart = Date.now();
+      const supabase = createReadOnlyFallbackClient();
+      const { error } = await supabase
         .from('shop_items')
         .select('id')
         .limit(1);
 
       dbLatencyMs = Date.now() - dbStart;
-
-      if (error) {
-        dbStatus = 'degraded';
-      } else {
-        dbStatus = 'operational';
-      }
+      dbStatus = error ? 'degraded' : 'operational';
     }
 
     const { getCloudflareEnv } = await import('@/lib/db/d1');
@@ -67,6 +81,7 @@ export async function GET(request?: Request): Promise<NextResponse> {
         },
         database_engine: {
           status: dbStatus === 'operational' ? 'operational' : 'degraded',
+          engine: dbEngine,
           connection_pooling: 'active',
           latencyMs: dbLatencyMs,
         },

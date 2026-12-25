@@ -24,12 +24,10 @@ export async function GET(request: Request) {
             };
 
             const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
-            if (serviceRoleKey) {
+            const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL || process.env.SUPABASE_URL || '';
+            if (serviceRoleKey && supabaseUrl) {
               const { createClient: createAdminClient } = await import('@supabase/supabase-js');
-              const adminSupabase = createAdminClient(
-                process.env.NEXT_PUBLIC_SUPABASE_URL || 'https://bsvnyibipcwrcyzqilge.supabase.co',
-                serviceRoleKey
-              );
+              const adminSupabase = createAdminClient(supabaseUrl, serviceRoleKey);
               await adminSupabase.from('profiles').upsert(
                 { id: user.id, ...profilePayload },
                 { onConflict: 'id' }

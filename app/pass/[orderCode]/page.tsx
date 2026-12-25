@@ -3,36 +3,7 @@
 import React, { useEffect, useState } from 'react';
 import { useParams } from 'next/navigation';
 import Link from 'next/link';
-
-const QRCodePattern = ({ value }: { value: string }) => {
-  const hash = Array.from(value).reduce((acc, char) => ((acc << 5) - acc) + char.charCodeAt(0), 0);
-  
-  return (
-    <svg viewBox="0 0 100 100" className="w-full h-full text-black bg-white p-2">
-      <rect width="100" height="100" fill="white" />
-      {[...Array(10)].map((_, i) => 
-        [...Array(10)].map((_, j) => {
-          const isFilled = Math.abs(Math.sin(hash * (i + 1) * (j + 1))) > 0.5;
-          return isFilled ? (
-            <rect key={`${i}-${j}`} x={i * 10} y={j * 10} width="10" height="10" fill="currentColor" />
-          ) : null;
-        })
-      )}
-      {/* Corner markers */}
-      <rect x="0" y="0" width="30" height="30" fill="currentColor" />
-      <rect x="5" y="5" width="20" height="20" fill="white" />
-      <rect x="10" y="10" width="10" height="10" fill="currentColor" />
-      
-      <rect x="70" y="0" width="30" height="30" fill="currentColor" />
-      <rect x="75" y="5" width="20" height="20" fill="white" />
-      <rect x="80" y="10" width="10" height="10" fill="currentColor" />
-      
-      <rect x="0" y="70" width="30" height="30" fill="currentColor" />
-      <rect x="5" y="75" width="20" height="20" fill="white" />
-      <rect x="10" y="80" width="10" height="10" fill="currentColor" />
-    </svg>
-  );
-};
+import { QRCodeSVG } from 'qrcode.react';
 
 export default function DigitalPass() {
   const params = useParams();
@@ -88,7 +59,7 @@ export default function DigitalPass() {
           
           <div className="mx-auto w-48 h-48 mb-6 flex items-center justify-center border-4 border-dashed border-zinc-700 rounded-xl overflow-hidden bg-white p-2">
             {order?.status !== 'NOT FOUND' && order?.status !== 'ERROR' ? (
-              <QRCodePattern value={order?.orderCode || 'LUBE-0000'} />
+              <QRCodeSVG value={order?.orderCode || orderCode} size={168} level="M" />
             ) : (
               <span className="text-zinc-500 font-mono text-xs">[QR NOT AVAILABLE]</span>
             )}

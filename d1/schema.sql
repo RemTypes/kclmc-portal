@@ -133,6 +133,7 @@ CREATE TABLE IF NOT EXISTS profiles (
   dietary_requirements TEXT,
   medical_notes TEXT,
   role INTEGER NOT NULL DEFAULT 0 CHECK (role IN (0, 1, 2)),
+  bmc_insured INTEGER NOT NULL DEFAULT 0,
   avatar_url TEXT,
   created_at TEXT NOT NULL DEFAULT (datetime('now')),
   updated_at TEXT NOT NULL DEFAULT (datetime('now'))
@@ -259,6 +260,9 @@ CREATE TABLE IF NOT EXISTS guides (
   grade_range TEXT,
   discount_info TEXT,
   website_url TEXT,
+  tube_station TEXT,
+  map_url TEXT,
+  topo_url TEXT,
   image_url TEXT,
   sort_order INTEGER NOT NULL DEFAULT 0,
   is_published INTEGER NOT NULL DEFAULT 1,
@@ -288,7 +292,7 @@ CREATE TABLE IF NOT EXISTS merch_orders (
   items TEXT NOT NULL DEFAULT '[]', -- JSON array string
   total_pence INTEGER NOT NULL DEFAULT 0,
   brand TEXT NOT NULL CHECK (brand IN ('KCL', 'LUBE')),
-  status TEXT NOT NULL DEFAULT 'pending' CHECK (status IN ('pending', 'paid', 'collected', 'refunded')),
+  status TEXT NOT NULL DEFAULT 'pending' CHECK (status IN ('pending', 'paid', 'fulfilled', 'cancelled', 'collected', 'refunded')),
   created_at TEXT NOT NULL DEFAULT (datetime('now')),
   updated_at TEXT NOT NULL DEFAULT (datetime('now'))
 );
@@ -308,6 +312,14 @@ CREATE TABLE IF NOT EXISTS telemetry_events (
 
 CREATE INDEX IF NOT EXISTS idx_telemetry_type ON telemetry_events(event_type);
 CREATE INDEX IF NOT EXISTS idx_telemetry_created ON telemetry_events(created_at);
+
+-- 15. RATE LIMITS (Sliding-Window Cross-Isolate Request Quotas)
+CREATE TABLE IF NOT EXISTS rate_limits (
+  key TEXT NOT NULL,
+  created_at INTEGER NOT NULL
+);
+
+CREATE INDEX IF NOT EXISTS idx_rate_limits_key_created ON rate_limits(key, created_at);
 
 -- ============================================================
 -- SEED DATA: Default Portal Links

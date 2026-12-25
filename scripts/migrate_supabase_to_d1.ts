@@ -25,11 +25,17 @@ function loadEnv() {
 
 loadEnv();
 
-const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
-const supabaseKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
+const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL || process.env.SUPABASE_URL;
+const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.SUPABASE_SECRET_KEY;
+const anonKey =
+  process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ||
+  process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY ||
+  process.env.SUPABASE_PUBLISHABLE_KEY;
+const supabaseKey = serviceRoleKey || anonKey;
+const isServiceRole = Boolean(serviceRoleKey);
 
 if (!supabaseUrl || !supabaseKey) {
-  console.error('❌ Error: Supabase credentials not found in .env.local.');
+  console.error('❌ Error: Supabase credentials not found in environment or .env.local.');
   process.exit(1);
 }
 
@@ -77,6 +83,12 @@ async function runMigration() {
   const d1Roster = fetchD1('kclsu_roster');
   const d1Orders = fetchD1('merch_orders');
   const d1Telemetry = fetchD1('telemetry_events');
+  const d1PortalLinks = fetchD1('portal_links');
+  const d1BmcDispatches = fetchD1('bmc_dispatches');
+  const d1Trips = fetchD1('trips');
+  const d1TripRegs = fetchD1('trip_registrations');
+  const d1Guides = fetchD1('guides');
+  const d1ShopItems = fetchD1('shop_items');
 
   console.log(`  ✔ Existing D1 records:`);
   console.log(`     - "user" (Better Auth): ${d1BetterUsers.length}`);
@@ -86,6 +98,12 @@ async function runMigration() {
   console.log(`     - kclsu_roster: ${d1Roster.length}`);
   console.log(`     - merch_orders: ${d1Orders.length}`);
   console.log(`     - telemetry_events: ${d1Telemetry.length}`);
+  console.log(`     - portal_links: ${d1PortalLinks.length}`);
+  console.log(`     - bmc_dispatches: ${d1BmcDispatches.length}`);
+  console.log(`     - trips: ${d1Trips.length}`);
+  console.log(`     - trip_registrations: ${d1TripRegs.length}`);
+  console.log(`     - guides: ${d1Guides.length}`);
+  console.log(`     - shop_items: ${d1ShopItems.length}`);
 
   const d1UserMap = new Map(d1BetterUsers.map((u: any) => [u.id, u]));
   const d1UserEmailMap = new Map(d1BetterUsers.map((u: any) => [u.email.toLowerCase(), u]));
@@ -94,40 +112,86 @@ async function runMigration() {
   const d1RosterMap = new Map(d1Roster.map((r: any) => [r.card_number, r]));
   const d1OrderCodes = new Set(d1Orders.map((o: any) => o.order_code));
   const d1TelemetryIds = new Set(d1Telemetry.map((t: any) => t.id));
+  const d1PortalLinkIds = new Set(d1PortalLinks.map((l: any) => l.id));
+  const d1BmcKeys = new Set(d1BmcDispatches.map((b: any) => `${String(b.card_number).toUpperCase()}|${b.academic_year || '2026/27'}`));
+  const d1TripIds = new Set(d1Trips.map((t: any) => t.id));
+  const d1TripRegIds = new Set(d1TripRegs.map((tr: any) => tr.id));
+  const d1GuideIds = new Set(d1Guides.map((g: any) => g.id));
+  const d1ShopItemIds = new Set(d1ShopItems.map((s: any) => s.id));
 
   // 2. Fetch Supabase Data
-  console.log('\n⏳ Step 2: Fetching full dataset from Supabase...');
+  console.log(`\n⏳ Step 2: Fetching dataset from Supabase (${isServiceRole ? 'full service-role mode' : 'public read-only anon mode'})...`);
 
-  // Auth Users
+  // Auth Users (service role only)
   let suUsers: any[] = [];
-  let page = 1;
-  while (true) {
-    const { data, error } = await supabase.auth.admin.listUsers({ page, perPage: 100 });
-    if (error || !data?.users?.length) break;
-    suUsers.push(...data.users);
-    if (data.users.length < 100) break;
-    page++;
+  if (isServiceRole) {
+    let page = 1;
+    while (true) {
+      const { data, error } = await supabase.auth.admin.listUsers({ page, perPage: 100 });
+      if (error || !data?.users?.length) break;
+      suUsers.push(...data.users);
+      if (data.users.length < 100) break;
+      page++;
+    }
+    console.log(`  ✔ Supabase auth.users: ${suUsers.length}`);
+  } else {
+    console.log('  ℹ️ Skipping auth.users (SUPABASE_SERVICE_ROLE_KEY not set — syncing public tables only)');
   }
-  console.log(`  ✔ Supabase auth.users: ${suUsers.length}`);
 
-  // Profiles
-  const { data: suProfiles, error: profErr } = await supabase.from('profiles').select('*');
-  if (profErr) throw new Error(`Failed to fetch profiles: ${profErr.message}`);
-  console.log(`  ✔ Supabase profiles: ${suProfiles.length}`);
+  // Profiles (service role only)
+  let suProfiles: any[] = [];
+  if (isServiceRole) {
+    const { data, error: profErr } = await supabase.from('profiles').select('*');
+    if (profErr) throw new Error(`Failed to fetch profiles: ${profErr.message}`);
+    suProfiles = data || [];
+    console.log(`  ✔ Supabase profiles: ${suProfiles.length}`);
+  }
   const suProfileMap = new Map(suProfiles.map((p: any) => [p.id, p]));
 
-  // Roster
-  const { data: suRoster, error: rosterErr } = await supabase.from('kclsu_roster').select('*');
-  if (rosterErr) throw new Error(`Failed to fetch kclsu_roster: ${rosterErr.message}`);
-  console.log(`  ✔ Supabase kclsu_roster: ${suRoster.length}`);
+  // Roster (service role only)
+  let suRoster: any[] = [];
+  if (isServiceRole) {
+    const { data, error: rosterErr } = await supabase.from('kclsu_roster').select('*');
+    if (rosterErr) throw new Error(`Failed to fetch kclsu_roster: ${rosterErr.message}`);
+    suRoster = data || [];
+    console.log(`  ✔ Supabase kclsu_roster: ${suRoster.length}`);
+  }
 
-  // Orders
-  const { data: suOrders } = await supabase.from('merch_orders').select('*');
-  console.log(`  ✔ Supabase merch_orders: ${suOrders?.length || 0}`);
+  // Orders & Telemetry (service role only)
+  let suOrders: any[] = [];
+  let suTelemetry: any[] = [];
+  let suBmcDispatches: any[] = [];
+  let suTripRegs: any[] = [];
+  if (isServiceRole) {
+    const ordersRes = await supabase.from('merch_orders').select('*');
+    suOrders = ordersRes.data || [];
+    console.log(`  ✔ Supabase merch_orders: ${suOrders.length}`);
 
-  // Telemetry
-  const { data: suTelemetry } = await supabase.from('telemetry_events').select('*');
-  console.log(`  ✔ Supabase telemetry_events: ${suTelemetry?.length || 0}`);
+    const telemetryRes = await supabase.from('telemetry_events').select('*');
+    suTelemetry = telemetryRes.data || [];
+    console.log(`  ✔ Supabase telemetry_events: ${suTelemetry.length}`);
+
+    const bmcRes = await supabase.from('bmc_dispatches').select('*');
+    suBmcDispatches = bmcRes.data || [];
+    console.log(`  ✔ Supabase bmc_dispatches: ${suBmcDispatches.length}`);
+
+    const tripRegRes = await supabase.from('trip_registrations').select('*');
+    suTripRegs = tripRegRes.data || [];
+    console.log(`  ✔ Supabase trip_registrations: ${suTripRegs.length}`);
+  }
+
+  // Public / CMS tables (supported with anon key as well as service role key)
+  const { data: suPortalLinks } = await supabase.from('portal_links').select('*');
+  console.log(`  ✔ Supabase portal_links: ${suPortalLinks?.length || 0}`);
+
+  const { data: suTrips } = await supabase.from('trips').select('*');
+  console.log(`  ✔ Supabase trips: ${suTrips?.length || 0}`);
+
+  const { data: suGuides } = await supabase.from('guides').select('*');
+  console.log(`  ✔ Supabase guides: ${suGuides?.length || 0}`);
+
+  const { data: suShopItems } = await supabase.from('shop_items').select('*');
+  console.log(`  ✔ Supabase shop_items: ${suShopItems?.length || 0}`);
 
   // 3. Build Migration Statements
   console.log('\n⏳ Step 3: Generating SQL upsert statements with data-preservation rules...');
@@ -146,6 +210,12 @@ async function runMigration() {
   let rosterToInsert = 0;
   let ordersToSync = 0;
   let telemetryToSync = 0;
+  let portalLinksToSync = 0;
+  let bmcDispatchesToSync = 0;
+  let tripsToSync = 0;
+  let tripRegsToSync = 0;
+  let guidesToSync = 0;
+  let shopItemsToSync = 0;
 
   // Pre-cleanup: resolve any ID mismatch where a user exists in D1 under a nanoid but matches a Supabase email
   for (const u of suUsers) {
@@ -346,18 +416,185 @@ ON CONFLICT(id) DO NOTHING;
   }
 
   sqlStatements.push('');
+
+  // F. PORTAL LINKS
+  for (const l of (suPortalLinks || [])) {
+    if (!d1PortalLinkIds.has(l.id)) {
+      sqlStatements.push(`
+INSERT INTO portal_links (id, title, url, subtitle, icon, sort_order, is_active, is_highlighted, created_at, updated_at)
+VALUES (
+  ${escapeSql(l.id)},
+  ${escapeSql(l.title || '')},
+  ${escapeSql(l.url || '#')},
+  ${escapeSql(l.subtitle || null)},
+  ${escapeSql(l.icon || '🔗')},
+  ${Number(l.sort_order ?? 0)},
+  ${l.is_active === false ? 0 : 1},
+  ${l.is_highlighted ? 1 : 0},
+  ${escapeSql(l.created_at || new Date().toISOString())},
+  ${escapeSql(l.updated_at || new Date().toISOString())}
+)
+ON CONFLICT(id) DO NOTHING;
+`.trim());
+      portalLinksToSync++;
+    }
+  }
+
+  // G. BMC DISPATCHES
+  for (const b of (suBmcDispatches || [])) {
+    const card = String(b.card_number || '').toUpperCase().trim();
+    const year = b.academic_year || '2026/27';
+    if (!card || d1BmcKeys.has(`${card}|${year}`)) continue;
+    sqlStatements.push(`
+INSERT INTO bmc_dispatches (id, card_number, email, full_name, sent_at, academic_year)
+VALUES (
+  ${escapeSql(b.id || `bmc_${card}_${year.replace('/', '-')}`)},
+  ${escapeSql(card)},
+  ${escapeSql(b.email || '')},
+  ${escapeSql(b.full_name || '')},
+  ${escapeSql(b.sent_at || new Date().toISOString())},
+  ${escapeSql(year)}
+)
+ON CONFLICT(card_number, academic_year) DO NOTHING;
+`.trim());
+    bmcDispatchesToSync++;
+  }
+
+  // H. TRIPS
+  for (const t of (suTrips || [])) {
+    if (!d1TripIds.has(t.id)) {
+      const validTypes = ['trad', 'sport', 'bouldering', 'winter', 'social', 'expedition'];
+      const tripType = validTypes.includes(String(t.trip_type || '').toLowerCase())
+        ? String(t.trip_type).toLowerCase()
+        : 'social';
+      const validStatuses = ['draft', 'open', 'waitlist', 'full', 'completed', 'cancelled'];
+      const status = validStatuses.includes(String(t.status || '').toLowerCase())
+        ? String(t.status).toLowerCase()
+        : 'draft';
+      const gearReq = t.gear_requirements
+        ? (typeof t.gear_requirements === 'string' ? t.gear_requirements : JSON.stringify(t.gear_requirements))
+        : null;
+      sqlStatements.push(`
+INSERT INTO trips (id, title, description, trip_type, location, date_start, date_end, difficulty_grade, trip_leader_id, max_capacity, gear_requirements, status, price_pence, created_at, updated_at)
+VALUES (
+  ${escapeSql(t.id)},
+  ${escapeSql(t.title || '')},
+  ${escapeSql(t.description || '')},
+  ${escapeSql(tripType)},
+  ${escapeSql(t.location || '')},
+  ${escapeSql(t.date_start || new Date().toISOString().split('T')[0])},
+  ${escapeSql(t.date_end || null)},
+  ${escapeSql(t.difficulty_grade || null)},
+  ${escapeSql(t.trip_leader_id || null)},
+  ${t.max_capacity !== null && t.max_capacity !== undefined ? Number(t.max_capacity) : 'NULL'},
+  ${escapeSql(gearReq)},
+  ${escapeSql(status)},
+  ${Number(t.price_pence || 0)},
+  ${escapeSql(t.created_at || new Date().toISOString())},
+  ${escapeSql(t.updated_at || new Date().toISOString())}
+)
+ON CONFLICT(id) DO NOTHING;
+`.trim());
+      tripsToSync++;
+    }
+  }
+
+  // I. TRIP REGISTRATIONS
+  for (const tr of (suTripRegs || [])) {
+    if (!d1TripRegIds.has(tr.id)) {
+      const validStatuses = ['confirmed', 'waitlist', 'cancelled'];
+      const status = validStatuses.includes(String(tr.status || '').toLowerCase())
+        ? String(tr.status).toLowerCase()
+        : 'confirmed';
+      sqlStatements.push(`
+INSERT INTO trip_registrations (id, trip_id, user_id, status, gear_notes, dietary_notes, emergency_contact_override, registered_at)
+VALUES (
+  ${escapeSql(tr.id)},
+  ${escapeSql(tr.trip_id)},
+  ${escapeSql(tr.user_id)},
+  ${escapeSql(status)},
+  ${escapeSql(tr.gear_notes || null)},
+  ${escapeSql(tr.dietary_notes || null)},
+  ${escapeSql(tr.emergency_contact_override || null)},
+  ${escapeSql(tr.registered_at || new Date().toISOString())}
+)
+ON CONFLICT(trip_id, user_id) DO NOTHING;
+`.trim());
+      tripRegsToSync++;
+    }
+  }
+
+  // J. GUIDES
+  for (const g of (suGuides || [])) {
+    if (!d1GuideIds.has(g.id)) {
+      const category = g.category === 'crag' ? 'crag' : 'indoor';
+      sqlStatements.push(`
+INSERT INTO guides (id, title, description, category, location, grade_range, discount_info, website_url, tube_station, map_url, topo_url, image_url, sort_order, is_published, created_at)
+VALUES (
+  ${escapeSql(g.id)},
+  ${escapeSql(g.title || '')},
+  ${escapeSql(g.description || '')},
+  ${escapeSql(category)},
+  ${escapeSql(g.location || null)},
+  ${escapeSql(g.grade_range || null)},
+  ${escapeSql(g.discount_info || null)},
+  ${escapeSql(g.website_url || null)},
+  ${escapeSql(g.tube_station || null)},
+  ${escapeSql(g.map_url || null)},
+  ${escapeSql(g.topo_url || null)},
+  ${escapeSql(g.image_url || null)},
+  ${Number(g.sort_order ?? 0)},
+  ${g.is_published === false ? 0 : 1},
+  ${escapeSql(g.created_at || new Date().toISOString())}
+)
+ON CONFLICT(id) DO NOTHING;
+`.trim());
+      guidesToSync++;
+    }
+  }
+
+  // K. SHOP ITEMS
+  for (const s of (suShopItems || [])) {
+    if (!d1ShopItemIds.has(s.id)) {
+      const brand = String(s.brand || '').toUpperCase() === 'LUBE' ? 'LUBE' : 'KCL';
+      sqlStatements.push(`
+INSERT INTO shop_items (id, name, brand, price_pence, garment_types, current_moq, target_moq, is_active, created_at)
+VALUES (
+  ${escapeSql(s.id)},
+  ${escapeSql(s.name || '')},
+  ${escapeSql(brand)},
+  ${Number(s.price_pence || 0)},
+  ${escapeSql(s.garment_types || '')},
+  ${Number(s.current_moq || 0)},
+  ${Number(s.target_moq || 50)},
+  ${s.is_active === false ? 0 : 1},
+  ${escapeSql(s.created_at || new Date().toISOString())}
+)
+ON CONFLICT(id) DO NOTHING;
+`.trim());
+      shopItemsToSync++;
+    }
+  }
+
+  sqlStatements.push('');
   sqlStatements.push('PRAGMA foreign_keys = ON;');
 
   console.log(`  ✔ Prepared migration payload:`);
-  console.log(`     - Stale users pruned:  ${staleUsersPruned}`);
-  console.log(`     - Users to sync:       ${usersToSync}`);
-  console.log(`     - New Accounts to add: ${accountsToSync}`);
-  console.log(`     - Profiles to sync:    ${profilesToSync}`);
-  console.log(`     - Roster to update:    ${rosterToUpdate}`);
-  console.log(`     - Roster to insert:    ${rosterToInsert}`);
-  console.log(`     - Orders to sync:      ${ordersToSync}`);
-  console.log(`     - Telemetry to sync:   ${telemetryToSync}`);
-  console.log(`     - Total SQL statements:${sqlStatements.length - 3}`);
+  console.log(`     - Stale users pruned:    ${staleUsersPruned}`);
+  console.log(`     - Users to sync:         ${usersToSync}`);
+  console.log(`     - New Accounts to add:   ${accountsToSync}`);
+  console.log(`     - Profiles to sync:      ${profilesToSync}`);
+  console.log(`     - Roster to update:      ${rosterToUpdate}`);
+  console.log(`     - Roster to insert:      ${rosterToInsert}`);
+  console.log(`     - Orders to sync:        ${ordersToSync}`);
+  console.log(`     - Telemetry to sync:     ${telemetryToSync}`);
+  console.log(`     - Portal links to sync:  ${portalLinksToSync}`);
+  console.log(`     - BMC dispatches sync:   ${bmcDispatchesToSync}`);
+  console.log(`     - Trips to sync:         ${tripsToSync}`);
+  console.log(`     - Trip regs to sync:     ${tripRegsToSync}`);
+  console.log(`     - Guides to sync:        ${guidesToSync}`);
+  console.log(`     - Shop items to sync:    ${shopItemsToSync}`);
+  console.log(`     - Total SQL statements:  ${sqlStatements.length - 3}`);
 
   // Write temporary migration SQL file
   const migrationFile = path.resolve(process.cwd(), 'd1/migration_delta.sql');
@@ -386,6 +623,12 @@ ON CONFLICT(id) DO NOTHING;
   const finalRoster = fetchD1('kclsu_roster');
   const finalOrders = fetchD1('merch_orders');
   const finalTelemetry = fetchD1('telemetry_events');
+  const finalPortalLinks = fetchD1('portal_links');
+  const finalBmcDispatches = fetchD1('bmc_dispatches');
+  const finalTrips = fetchD1('trips');
+  const finalTripRegs = fetchD1('trip_registrations');
+  const finalGuides = fetchD1('guides');
+  const finalShopItems = fetchD1('shop_items');
 
   const report = [
     { Table: '"user" (Better Auth)', Supabase: suUsers.length, 'D1 Before': d1BetterUsers.length, 'D1 After': finalBetterUsers.length, Status: finalBetterUsers.length >= suUsers.length ? '✅ Synced' : '⚠️ Deficit' },
@@ -395,6 +638,12 @@ ON CONFLICT(id) DO NOTHING;
     { Table: 'kclsu_roster', Supabase: suRoster.length, 'D1 Before': d1Roster.length, 'D1 After': finalRoster.length, Status: finalRoster.length >= suRoster.length ? '✅ Synced' : '⚠️ Deficit' },
     { Table: 'merch_orders', Supabase: suOrders?.length || 0, 'D1 Before': d1Orders.length, 'D1 After': finalOrders.length, Status: finalOrders.length >= (suOrders?.length || 0) ? '✅ Synced' : '⚠️ Deficit' },
     { Table: 'telemetry_events', Supabase: suTelemetry?.length || 0, 'D1 Before': d1Telemetry.length, 'D1 After': finalTelemetry.length, Status: finalTelemetry.length >= (suTelemetry?.length || 0) ? '✅ Synced' : '⚠️ Deficit' },
+    { Table: 'portal_links', Supabase: suPortalLinks?.length || 0, 'D1 Before': d1PortalLinks.length, 'D1 After': finalPortalLinks.length, Status: finalPortalLinks.length >= (suPortalLinks?.length || 0) ? '✅ Synced' : '⚠️ Deficit' },
+    { Table: 'bmc_dispatches', Supabase: suBmcDispatches?.length || 0, 'D1 Before': d1BmcDispatches.length, 'D1 After': finalBmcDispatches.length, Status: finalBmcDispatches.length >= (suBmcDispatches?.length || 0) ? '✅ Synced' : '⚠️ Deficit' },
+    { Table: 'trips', Supabase: suTrips?.length || 0, 'D1 Before': d1Trips.length, 'D1 After': finalTrips.length, Status: finalTrips.length >= (suTrips?.length || 0) ? '✅ Synced' : '⚠️ Deficit' },
+    { Table: 'trip_registrations', Supabase: suTripRegs?.length || 0, 'D1 Before': d1TripRegs.length, 'D1 After': finalTripRegs.length, Status: finalTripRegs.length >= (suTripRegs?.length || 0) ? '✅ Synced' : '⚠️ Deficit' },
+    { Table: 'guides', Supabase: suGuides?.length || 0, 'D1 Before': d1Guides.length, 'D1 After': finalGuides.length, Status: finalGuides.length >= (suGuides?.length || 0) ? '✅ Synced' : '⚠️ Deficit' },
+    { Table: 'shop_items', Supabase: suShopItems?.length || 0, 'D1 Before': d1ShopItems.length, 'D1 After': finalShopItems.length, Status: finalShopItems.length >= (suShopItems?.length || 0) ? '✅ Synced' : '⚠️ Deficit' },
   ];
 
   console.table(report);

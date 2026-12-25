@@ -8,6 +8,7 @@
     "build": "next build --webpack",
     "build:worker": "opennextjs-cloudflare build",
     "deploy:cloudflare": "opennextjs-cloudflare build && wrangler deploy",
+    "db:setup-d1": "tsx scripts/setup_cloudflare_d1.ts",
     "backup": "tsx scripts/backup_database.ts",
     "check:frontend-copy": "tsx scripts/check_frontend_copy.ts",
     "test": "vitest run",

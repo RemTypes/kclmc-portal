@@ -296,8 +296,25 @@ export class AuthSessionService {
 
     // 3.5. Fallback to Supabase Auth Engine if not authenticated via Better Auth
     if (!authenticatedUser) {
-      const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL || 'https://bsvnyibipcwrcyzqilge.supabase.co';
-      const supabaseKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || 'sb_publishable_IZmrUzhCzPpLG5ZuWVxY_A_QxQJl5Hg';
+      const supabaseUrl =
+        process.env.NEXT_PUBLIC_SUPABASE_URL || process.env.SUPABASE_URL || '';
+      const supabaseKey =
+        process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ||
+        process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY ||
+        process.env.SUPABASE_PUBLISHABLE_KEY ||
+        '';
+
+      if (!supabaseUrl || !supabaseKey) {
+        const failRecord = recordFailedAttempt(ip, cleanEmail, 'Invalid credentials');
+        return {
+          status: 'invalid_credentials',
+          error: 'Invalid email or password',
+          remainingAttempts: Math.max(0, 5 - failRecord.attemptCount),
+          requiresCaptcha: failRecord.requiresCaptcha,
+          isLocked: failRecord.isLocked,
+          backoffSeconds: failRecord.backoffSeconds,
+        };
+      }
 
       const serverSupabase = createServerClient(supabaseUrl, supabaseKey, {
         cookies: {
@@ -656,53 +673,59 @@ export class AuthSessionService {
         console.warn('[2FA] D1 twoFactor persistence error:', d1Err);
       }
 
-      // Legacy fallback: Persist 2FA enrollment metadata to Supabase if configured
-      const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY || (globalThis as any)?.__CF_ENV__?.SUPABASE_SERVICE_ROLE_KEY;
-      if (serviceKey) {
-        try {
-          const adminSupabase = createAdminClient();
-          if (adminSupabase?.auth?.admin?.updateUserById) {
+      // Legacy fallback: Persist 2FA enrollment metadata to Supabase ONLY when D1 is unbound
+      if (!d1Db) {
+        const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY || (globalThis as any)?.__CF_ENV__?.SUPABASE_SERVICE_ROLE_KEY;
+        if (serviceKey) {
+          try {
+            const adminSupabase = createAdminClient();
+            if (adminSupabase?.auth?.admin?.updateUserById) {
+              await Promise.race([
+                adminSupabase.auth.admin.updateUserById(result.userId, {
+                  user_metadata: {
+                    is_2fa_enrolled: true,
+                    totp_secret: result.enrolledSecret,
+                    backup_codes: result.hashedBackupCodes || [],
+                  },
+                }),
+                new Promise((_, reject) => setTimeout(() => reject(new Error('Timeout')), 2000)),
+              ]).catch(adminErr => {
+                console.warn('[2FA] Admin persistence timeout/warning:', adminErr);
+              });
+            }
+          } catch (adminErr) {
+            console.warn('[2FA] Admin persistence warning:', adminErr);
+          }
+        }
+
+        const accessToken = result.sessionData?.session?.access_token;
+        const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL || process.env.SUPABASE_URL || '';
+        const supabaseAnonKey =
+          process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ||
+          process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY ||
+          process.env.SUPABASE_PUBLISHABLE_KEY ||
+          '';
+        if (accessToken && supabaseUrl && supabaseAnonKey) {
+          try {
+            const userSupabase = createServerClient(supabaseUrl, supabaseAnonKey, {
+              global: { headers: { Authorization: `Bearer ${accessToken}` } },
+              cookies: { getAll() { return []; }, setAll() {} },
+            });
             await Promise.race([
-              adminSupabase.auth.admin.updateUserById(result.userId, {
-                user_metadata: {
+              userSupabase.auth.updateUser({
+                data: {
                   is_2fa_enrolled: true,
                   totp_secret: result.enrolledSecret,
                   backup_codes: result.hashedBackupCodes || [],
                 },
               }),
               new Promise((_, reject) => setTimeout(() => reject(new Error('Timeout')), 2000)),
-            ]).catch(adminErr => {
-              console.warn('[2FA] Admin persistence timeout/warning:', adminErr);
+            ]).catch(userErr => {
+              console.warn('[2FA] User metadata update timeout/warning:', userErr);
             });
+          } catch (userErr) {
+            console.warn('[2FA] User metadata update warning:', userErr);
           }
-        } catch (adminErr) {
-          console.warn('[2FA] Admin persistence warning:', adminErr);
-        }
-      }
-
-      const accessToken = result.sessionData?.session?.access_token;
-      if (accessToken) {
-        try {
-          const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL || 'https://bsvnyibipcwrcyzqilge.supabase.co';
-          const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || 'sb_publishable_IZmrUzhCzPpLG5ZuWVxY_A_QxQJl5Hg';
-          const userSupabase = createServerClient(supabaseUrl, supabaseAnonKey, {
-            global: { headers: { Authorization: `Bearer ${accessToken}` } },
-            cookies: { getAll() { return []; }, setAll() {} },
-          });
-          await Promise.race([
-            userSupabase.auth.updateUser({
-              data: {
-                is_2fa_enrolled: true,
-                totp_secret: result.enrolledSecret,
-                backup_codes: result.hashedBackupCodes || [],
-              },
-            }),
-            new Promise((_, reject) => setTimeout(() => reject(new Error('Timeout')), 2000)),
-          ]).catch(userErr => {
-            console.warn('[2FA] User metadata update timeout/warning:', userErr);
-          });
-        } catch (userErr) {
-          console.warn('[2FA] User metadata update warning:', userErr);
         }
       }
     }
@@ -724,7 +747,7 @@ export class AuthSessionService {
         console.warn('[2FA] D1 backup code burn error:', d1BurnErr);
       }
 
-      if (process.env.SUPABASE_SERVICE_ROLE_KEY) {
+      if (!d1Db && process.env.SUPABASE_SERVICE_ROLE_KEY) {
         try {
           const adminSupabase = createAdminClient();
           if (adminSupabase?.auth?.admin?.updateUserById) {

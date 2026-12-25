@@ -9,12 +9,13 @@ export const SESSION_COOKIE_OPTIONS = {
 };
 
 export function getProjectRef(): string {
-  const url = process.env.NEXT_PUBLIC_SUPABASE_URL || 'https://bsvnyibipcwrcyzqilge.supabase.co';
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL || process.env.SUPABASE_URL || '';
+  if (!url) return 'default';
   try {
     const hostname = new URL(url).hostname;
-    return hostname.split('.')[0] || 'bsvnyibipcwrcyzqilge';
+    return hostname.split('.')[0] || 'default';
   } catch {
-    return 'bsvnyibipcwrcyzqilge';
+    return 'default';
   }
 }
 

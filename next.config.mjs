@@ -1,22 +1,16 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   reactStrictMode: true,
+  typescript: {
+    // Type checking is enforced as a dedicated step (`tsc --noEmit` in `npm run lint` and CI Gate).
+    // Skipping it inside `next build` avoids Next 16 + TypeScript 7.0.2 hanging inside Cloudflare Workers Builds.
+    ignoreBuildErrors: true,
+  },
   compiler: {
     removeConsole:
       process.env.NODE_ENV === 'production'
         ? { exclude: ['error', 'warn'] }
         : false,
-  },
-  env: {
-    NEXT_PUBLIC_SUPABASE_URL:
-      process.env.NEXT_PUBLIC_SUPABASE_URL ||
-      process.env.SUPABASE_URL ||
-      'https://bsvnyibipcwrcyzqilge.supabase.co',
-    NEXT_PUBLIC_SUPABASE_ANON_KEY:
-      process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ||
-      process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY ||
-      process.env.SUPABASE_PUBLISHABLE_KEY ||
-      'sb_publishable_IZmrUzhCzPpLG5ZuWVxY_A_QxQJl5Hg',
   },
   async headers() {
     return [

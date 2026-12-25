@@ -1,9 +1,8 @@
 'use client';
 
-import { useState, useEffect, useMemo } from 'react';
+import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { supabaseMock } from '@/lib/supabase';
-import { createClient, isSupabaseConfigured } from '@/lib/supabase/client';
 import { PortalLink } from '@/lib/links';
 
 type TabName = 'trips' | 'guides' | 'drops' | 'links' | 'rounds' | 'leaderboard' | 'scorecards';
@@ -49,8 +48,6 @@ export default function ContentAdminPage() {
     is_highlighted: false,
   });
 
-  const dbClient = useMemo(() => createClient(), []);
-
   useEffect(() => {
     fetchData();
   }, []);
@@ -62,69 +59,60 @@ export default function ContentAdminPage() {
     let guidesData: any[] = [];
     let shopData: any[] = [];
 
-    if (isSupabaseConfigured()) {
-      try {
-        const [
-          { data: liveTrips },
-          { data: liveGuides },
-          { data: liveShop },
-        ] = await Promise.all([
-          dbClient.from('trips').select('*').order('date_start', { ascending: true }),
-          dbClient.from('guides').select('*').order('sort_order', { ascending: true }),
-          dbClient.from('shop_items').select('*'),
-        ]);
+    try {
+      const [tripsRes, guidesRes, shopRes] = await Promise.all([
+        fetch('/api/content?table=trips&scope=admin'),
+        fetch('/api/content?table=guides&scope=admin'),
+        fetch('/api/content?table=shop_items&scope=admin'),
+      ]);
 
-        if (liveTrips) {
-          tripsData = liveTrips.map(t => ({
+      if (tripsRes.ok) {
+        const json = await tripsRes.json();
+        if (Array.isArray(json.items)) {
+          tripsData = json.items.map((t: any) => ({
             ...t,
-            date: t.date_start,
-            type: t.trip_type,
+            date: t.date_start || t.date,
+            type: t.trip_type || t.type,
           }));
         }
-        if (liveGuides) {
-          guidesData = liveGuides;
-        }
-        if (liveShop) {
-          shopData = liveShop.map(s => ({
-            ...s,
-            price: s.price_pence ? s.price_pence / 100 : 20,
-            currentMoq: s.current_moq,
-            targetMoq: s.target_moq,
-          }));
-        }
-      } catch (err) {
-        console.error('CMS D1 fetch error:', err);
       }
+      if (guidesRes.ok) {
+        const json = await guidesRes.json();
+        if (Array.isArray(json.items)) {
+          guidesData = json.items;
+        }
+      }
+      if (shopRes.ok) {
+        const json = await shopRes.json();
+        if (Array.isArray(json.items)) {
+          shopData = json.items.map((s: any) => ({
+            ...s,
+            price: s.price_pence !== undefined ? s.price_pence / 100 : (s.price ?? 20),
+            currentMoq: s.current_moq ?? s.currentMoq ?? 0,
+            targetMoq: s.target_moq ?? s.targetMoq ?? 30,
+          }));
+        }
+      }
+    } catch (err) {
+      console.error('CMS API fetch error:', err);
     }
 
-    // Mock fallbacks for competitions / unconfigured
+    // Mock fallbacks for competitions tables
     const [
-      { data: mockTrips }, 
-      { data: mockGuides },
       { data: roundsData },
       { data: teamsData },
       { data: indData },
-      { data: mockShop },
-      { data: scorecardsData }
+      { data: scorecardsData },
     ] = await Promise.all([
-      supabaseMock.from('trips').select(),
-      supabaseMock.from('guides').select(),
       supabaseMock.from('lube_rounds').select(),
       supabaseMock.from('leaderboard_teams').select(),
       supabaseMock.from('leaderboard_individuals').select(),
-      supabaseMock.from('shop_items').select(),
-      supabaseMock.from('scorecards').select()
+      supabaseMock.from('scorecards').select(),
     ]);
-    
-    if (isSupabaseConfigured()) {
-      setTrips(tripsData);
-      setGuides(guidesData);
-      setShopItems(shopData);
-    } else {
-      setTrips(mockTrips || []);
-      setGuides(mockGuides || []);
-      setShopItems(mockShop || []);
-    }
+
+    setTrips(tripsData);
+    setGuides(guidesData);
+    setShopItems(shopData);
     setRounds(roundsData || []);
     setTeams(teamsData || []);
     setIndividuals(indData || []);
@@ -252,12 +240,19 @@ export default function ContentAdminPage() {
 
   // Generic Handlers
   async function handleAdd(table: any, payload: any, resetter: () => void) {
-    if (isSupabaseConfigured() && ['trips', 'guides', 'shop_items'].includes(table)) {
+    if (['trips', 'guides', 'shop_items'].includes(table)) {
       try {
+        let dataPayload: Record<string, any> = payload;
         if (table === 'trips') {
           const typeVal = (payload.type || 'bouldering').toLowerCase();
-          const cleanType = typeVal.includes('winter') ? 'winter' : typeVal.includes('sport') ? 'sport' : typeVal.includes('trad') ? 'trad' : 'social';
-          await dbClient.from('trips').insert({
+          const cleanType = typeVal.includes('winter')
+            ? 'winter'
+            : typeVal.includes('sport')
+            ? 'sport'
+            : typeVal.includes('trad')
+            ? 'trad'
+            : 'social';
+          dataPayload = {
             title: payload.title,
             description: `${payload.title} — Official KCLMC club meet`,
             trip_type: cleanType,
@@ -265,9 +260,9 @@ export default function ContentAdminPage() {
             date_start: payload.date || new Date().toISOString().split('T')[0],
             status: 'open',
             price_pence: (payload.price || 0) * 100,
-          });
+          };
         } else if (table === 'guides') {
-          await dbClient.from('guides').insert({
+          dataPayload = {
             title: payload.title,
             description: payload.description,
             category: payload.category || 'indoor',
@@ -275,11 +270,12 @@ export default function ContentAdminPage() {
             grade_range: payload.grade_range || null,
             discount_info: payload.discount_info || null,
             website_url: payload.website_url || null,
+            topo_url: payload.topo_url || null,
             is_published: true,
             sort_order: guides.length + 1,
-          });
+          };
         } else if (table === 'shop_items') {
-          await dbClient.from('shop_items').insert({
+          dataPayload = {
             name: payload.name,
             brand: payload.brand || 'KCL',
             price_pence: (payload.price || 20) * 100,
@@ -287,10 +283,21 @@ export default function ContentAdminPage() {
             current_moq: payload.currentMoq || 0,
             target_moq: payload.targetMoq || 30,
             is_active: true,
-          });
+          };
+        }
+        const res = await fetch('/api/content', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ table, data: dataPayload }),
+        });
+        if (!res.ok) {
+          const err = await res.json().catch(() => ({}));
+          alert(err.error || 'Failed to publish item');
+          return;
         }
       } catch (err) {
-        console.error('Error inserting into database:', err);
+        console.error('Error publishing content via /api/content:', err);
+        return;
       }
     } else {
       await supabaseMock.from(table).insert(payload);
@@ -300,11 +307,20 @@ export default function ContentAdminPage() {
   }
 
   async function handleDelete(table: any, id: string) {
-    if (isSupabaseConfigured() && ['trips', 'guides', 'shop_items'].includes(table)) {
+    if (['trips', 'guides', 'shop_items'].includes(table)) {
       try {
-        await dbClient.from(table).delete().eq('id', id);
+        const res = await fetch(
+          `/api/content?table=${encodeURIComponent(table)}&id=${encodeURIComponent(id)}`,
+          { method: 'DELETE' }
+        );
+        if (!res.ok) {
+          const err = await res.json().catch(() => ({}));
+          alert(err.error || 'Failed to delete item');
+          return;
+        }
       } catch (err) {
-        console.error('Error deleting from database:', err);
+        console.error('Error deleting content via /api/content:', err);
+        return;
       }
     } else {
       await supabaseMock.from(table).delete().eq('id', id);

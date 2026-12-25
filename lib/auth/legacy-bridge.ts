@@ -7,10 +7,14 @@
  */
 
 export async function verifySupabaseLegacyPassword(email: string, password: string): Promise<boolean> {
-  const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL || "https://bsvnyibipcwrcyzqilge.supabase.co";
-  const supabaseKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || "sb_publishable_IZmrUzhCzPpLG5ZuWVxY_A_QxQJl5Hg";
+  const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL || process.env.SUPABASE_URL || '';
+  const supabaseKey =
+    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ||
+    process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY ||
+    process.env.SUPABASE_PUBLISHABLE_KEY ||
+    '';
 
-  if (!email || !password) {
+  if (!supabaseUrl || !supabaseKey || !email || !password) {
     return false;
   }
 

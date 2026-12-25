@@ -1,25 +1,30 @@
 import { NextResponse } from 'next/server';
-import { createAdminClient, isSupabaseConfigured } from '@/lib/supabase/server';
+import { createAdminClient, createReadOnlyFallbackClient, isSupabaseConfigured } from '@/lib/supabase/server';
 import { getAuthenticatedUser } from '@/lib/auth/server';
 import { supabaseMock } from '@/lib/supabase';
 import { PortalLink, sanitizeLinkUrl, resolveLinkId } from '@/lib/links';
 import { verifyCsrfOrigin } from '@/lib/security/request-guards';
+import { getD1Database } from '@/lib/db/d1';
 
-/**
- * Returns the database client for committee operations.
- */
-function getCommitteeDbClient(userClient?: any) {
-  return createAdminClient();
+function normalizeD1Link(row: any): PortalLink {
+  return {
+    id: row.id,
+    title: row.title,
+    url: row.url,
+    subtitle: row.subtitle ?? null,
+    icon: row.icon || '🔗',
+    sort_order: Number(row.sort_order ?? 0),
+    is_active: Boolean(row.is_active),
+    is_highlighted: Boolean(row.is_highlighted),
+    created_at: row.created_at,
+    updated_at: row.updated_at,
+  };
 }
 
 /**
  * GET /api/links
- * Retrieves bio links from the portal_links database table.
- * 
- * Standard public calls (e.g. kclmc.org/links) ALWAYS return active links only (is_active = true),
- * even if the browsing user happens to be logged in as committee.
- * 
- * Passing ?scope=admin returns all links (including hidden ones) strictly for verified committee members.
+ * Retrieves bio links from D1 portal_links first, falling back to read-only Supabase SELECT
+ * only when D1 throws or returns empty (and Supabase is configured), then mock store.
  */
 export async function GET(request: Request) {
   try {
@@ -27,7 +32,6 @@ export async function GET(request: Request) {
     const isAdminScope = searchParams.get('scope') === 'admin' || searchParams.get('all') === 'true';
 
     let isCommittee = false;
-
     try {
       const user = await getAuthenticatedUser(request);
       if (user && user.role >= 1) {
@@ -37,7 +41,6 @@ export async function GET(request: Request) {
       // Fall through as public visitor
     }
 
-    // Reject non-committee requests for admin scope
     if (isAdminScope && !isCommittee) {
       return NextResponse.json(
         { error: 'Forbidden: Committee access required to view inactive links' },
@@ -45,14 +48,35 @@ export async function GET(request: Request) {
       );
     }
 
+    let db: any = null;
+    try {
+      db = await getD1Database();
+    } catch {}
+
+    // 1. Primary: Cloudflare D1
+    if (db) {
+      try {
+        const query = isAdminScope
+          ? 'SELECT * FROM portal_links ORDER BY sort_order ASC, created_at ASC'
+          : 'SELECT * FROM portal_links WHERE is_active = 1 ORDER BY sort_order ASC, created_at ASC';
+        const { results } = await db.prepare(query).all();
+        const links = Array.isArray(results) ? results.map(normalizeD1Link) : [];
+        if (links.length > 0 || !isSupabaseConfigured()) {
+          return NextResponse.json({ links });
+        }
+      } catch (d1Err) {
+        console.warn('[Links GET] D1 read error, checking read-only fallback:', d1Err);
+      }
+    }
+
+    // 2. Read-only Supabase fallback (SELECT only)
     if (isSupabaseConfigured()) {
-      const db = getCommitteeDbClient();
-      let query = db
+      const roClient = db ? createReadOnlyFallbackClient() : createAdminClient();
+      let query = roClient
         .from('portal_links')
         .select('*')
         .order('sort_order', { ascending: true });
 
-      // Unless explicitly requested via authenticated admin scope, only return active links
       if (!isAdminScope) {
         query = query.eq('is_active', true);
       }
@@ -60,19 +84,13 @@ export async function GET(request: Request) {
       const { data, error } = await query;
       if (error) throw error;
       return NextResponse.json({ links: data || [] });
-    } else {
-      // Mock provider fallback
-      if (isAdminScope && !isCommittee) {
-        return NextResponse.json(
-          { error: 'Forbidden: Committee access required' },
-          { status: 403 }
-        );
-      }
-      const { data } = await supabaseMock.from('portal_links').select<PortalLink>();
-      const list = data || [];
-      const filtered = isAdminScope ? list : list.filter(l => l.is_active);
-      return NextResponse.json({ links: filtered });
     }
+
+    // 3. Offline mock fallback
+    const { data } = await supabaseMock.from('portal_links').select<PortalLink>();
+    const list = data || [];
+    const filtered = isAdminScope ? list : list.filter(l => l.is_active);
+    return NextResponse.json({ links: filtered });
   } catch (err: any) {
     return NextResponse.json(
       { links: [], error: err.message },
@@ -83,7 +101,7 @@ export async function GET(request: Request) {
 
 /**
  * POST /api/links
- * Creates a new bio link card securely in the database (Role >= 1).
+ * Creates a new bio link card (Role >= 1). Writes exclusively to D1 when bound.
  */
 export async function POST(request: Request) {
   const csrf = verifyCsrfOrigin(request);
@@ -117,7 +135,9 @@ export async function POST(request: Request) {
       );
     }
 
+    const now = new Date().toISOString();
     const newLink = {
+      id: typeof body.id === 'string' && body.id.trim() ? body.id.trim() : crypto.randomUUID(),
       title,
       url: sanitizeLinkUrl(rawUrl),
       subtitle: (body.subtitle || '').trim() || null,
@@ -125,22 +145,60 @@ export async function POST(request: Request) {
       sort_order: Number.isInteger(body.sort_order) ? body.sort_order : 10,
       is_active: body.is_active !== false,
       is_highlighted: Boolean(body.is_highlighted),
+      created_at: now,
+      updated_at: now,
     };
 
+    let db: any = null;
+    try {
+      db = await getD1Database();
+    } catch {}
+
+    if (db) {
+      await db
+        .prepare(`
+          INSERT INTO portal_links (id, title, url, subtitle, icon, sort_order, is_active, is_highlighted, created_at, updated_at)
+          VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+        `)
+        .bind(
+          newLink.id,
+          newLink.title,
+          newLink.url,
+          newLink.subtitle,
+          newLink.icon,
+          newLink.sort_order,
+          newLink.is_active ? 1 : 0,
+          newLink.is_highlighted ? 1 : 0,
+          newLink.created_at,
+          newLink.updated_at
+        )
+        .run();
+
+      return NextResponse.json({ link: newLink, success: true }, { status: 201 });
+    }
+
+    if (process.env.NODE_ENV === 'production') {
+      return NextResponse.json(
+        { error: 'Database unavailable: D1 is not bound in production.' },
+        { status: 503 }
+      );
+    }
+
     if (isSupabaseConfigured()) {
-      const db = getCommitteeDbClient();
-      const { data, error } = await db
+      const { id: _ignoreId, created_at: _c, updated_at: _u, ...supabasePayload } = newLink;
+      const client = createAdminClient();
+      const { data, error } = await client
         .from('portal_links')
-        .insert(newLink)
+        .insert(supabasePayload)
         .select()
         .single();
 
       if (error) throw error;
       return NextResponse.json({ link: data, success: true }, { status: 201 });
-    } else {
-      const { data } = await supabaseMock.from('portal_links').insert(newLink);
-      return NextResponse.json({ link: data?.[0] || newLink, success: true }, { status: 201 });
     }
+
+    const { data } = await supabaseMock.from('portal_links').insert(newLink);
+    return NextResponse.json({ link: data?.[0] || newLink, success: true }, { status: 201 });
   } catch (err: any) {
     return NextResponse.json(
       { error: err.message || 'Failed to create link' },
@@ -151,7 +209,7 @@ export async function POST(request: Request) {
 
 /**
  * PATCH /api/links
- * Updates an existing link in the database (Role >= 1).
+ * Updates an existing link (Role >= 1). Writes exclusively to D1 when bound.
  */
 export async function PATCH(request: Request) {
   const csrf = verifyCsrfOrigin(request);
@@ -191,9 +249,72 @@ export async function PATCH(request: Request) {
     if (body.is_highlighted !== undefined) updates.is_highlighted = Boolean(body.is_highlighted);
     updates.updated_at = new Date().toISOString();
 
+    let db: any = null;
+    try {
+      db = await getD1Database();
+    } catch {}
+
+    if (db) {
+      const setClauses: string[] = [];
+      const values: any[] = [];
+      if (updates.title !== undefined) {
+        setClauses.push('title = ?');
+        values.push(updates.title);
+      }
+      if (updates.url !== undefined) {
+        setClauses.push('url = ?');
+        values.push(updates.url);
+      }
+      if (updates.subtitle !== undefined) {
+        setClauses.push('subtitle = ?');
+        values.push(updates.subtitle);
+      }
+      if (updates.icon !== undefined) {
+        setClauses.push('icon = ?');
+        values.push(updates.icon);
+      }
+      if (updates.sort_order !== undefined) {
+        setClauses.push('sort_order = ?');
+        values.push(updates.sort_order);
+      }
+      if (updates.is_active !== undefined) {
+        setClauses.push('is_active = ?');
+        values.push(updates.is_active ? 1 : 0);
+      }
+      if (updates.is_highlighted !== undefined) {
+        setClauses.push('is_highlighted = ?');
+        values.push(updates.is_highlighted ? 1 : 0);
+      }
+      setClauses.push('updated_at = ?');
+      values.push(updates.updated_at);
+      values.push(id);
+
+      await db
+        .prepare(`UPDATE portal_links SET ${setClauses.join(', ')} WHERE id = ?`)
+        .bind(...values)
+        .run();
+
+      const updated = await db
+        .prepare('SELECT * FROM portal_links WHERE id = ?')
+        .bind(id)
+        .first();
+
+      if (!updated) {
+        return NextResponse.json({ error: 'Link not found' }, { status: 404 });
+      }
+      return NextResponse.json({ link: normalizeD1Link(updated), success: true });
+    }
+
+    if (process.env.NODE_ENV === 'production') {
+      return NextResponse.json(
+        { error: 'Database unavailable: D1 is not bound in production.' },
+        { status: 503 }
+      );
+    }
+
     if (isSupabaseConfigured()) {
-      const db = getCommitteeDbClient();
-      const { data, error } = await db
+      const client = createAdminClient();
+      const { data, error } = await client
         .from('portal_links')
         .update(updates)
         .eq('id', id)
@@ -202,10 +323,10 @@ export async function PATCH(request: Request) {
 
       if (error) throw error;
       return NextResponse.json({ link: data, success: true });
-    } else {
-      const { data } = await supabaseMock.from('portal_links').update(updates).eq('id', id);
-      return NextResponse.json({ link: data?.[0], success: true });
     }
+
+    const { data } = await supabaseMock.from('portal_links').update(updates).eq('id', id);
+    return NextResponse.json({ link: data?.[0], success: true });
   } catch (err: any) {
     return NextResponse.json(
       { error: err.message || 'Failed to update link' },
@@ -216,7 +337,7 @@ export async function PATCH(request: Request) {
 
 /**
  * DELETE /api/links
- * Removes a link securely from the database (Role >= 1).
+ * Removes a link (Role >= 1). Writes exclusively to D1 when bound.
  */
 export async function DELETE(request: Request) {
   const csrf = verifyCsrfOrigin(request);
@@ -251,19 +372,36 @@ export async function DELETE(request: Request) {
     }
     const id = resolveLinkId(String(rawId));
 
+    let db: any = null;
+    try {
+      db = await getD1Database();
+    } catch {}
+
+    if (db) {
+      await db.prepare('DELETE FROM portal_links WHERE id = ?').bind(id).run();
+      return NextResponse.json({ success: true });
+    }
+
+    if (process.env.NODE_ENV === 'production') {
+      return NextResponse.json(
+        { error: 'Database unavailable: D1 is not bound in production.' },
+        { status: 503 }
+      );
+    }
+
     if (isSupabaseConfigured()) {
-      const db = getCommitteeDbClient();
-      const { error } = await db
+      const client = createAdminClient();
+      const { error } = await client
         .from('portal_links')
         .delete()
         .eq('id', id);
 
       if (error) throw error;
       return NextResponse.json({ success: true });
-    } else {
-      await supabaseMock.from('portal_links').delete().eq('id', id);
-      return NextResponse.json({ success: true });
     }
+
+    await supabaseMock.from('portal_links').delete().eq('id', id);
+    return NextResponse.json({ success: true });
   } catch (err: any) {
     return NextResponse.json(
       { error: err.message || 'Failed to delete link' },
