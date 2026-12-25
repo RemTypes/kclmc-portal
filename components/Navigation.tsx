@@ -3,6 +3,7 @@
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
+import { CLUB_CONFIG } from '@/config/club.config';
 import { usePathname, useRouter } from 'next/navigation';
 
 export default function Navigation() {
@@ -64,7 +65,7 @@ export default function Navigation() {
         </div>
         <div className="flex items-center gap-4 text-zinc-400 shrink-0">
           <a
-            href="https://www.instagram.com/kclmc/"
+            href={CLUB_CONFIG.urls.instagram}
             target="_blank"
             rel="noopener noreferrer"
             className="hover:text-[#FFBD59] transition-colors hidden sm:inline"
@@ -72,7 +73,7 @@ export default function Navigation() {
             @kclmc Instagram ↗
           </a>
           <a
-            href="https://www.kclsu.org/groups/sports/join/mountaineerclimbsoc/"
+            href={CLUB_CONFIG.urls.kclsuShop}
             target="_blank"
             rel="noopener noreferrer"
             className="hover:text-[#FFBD59] transition-colors hidden md:inline"
@@ -294,7 +295,7 @@ export default function Navigation() {
                 Committee Admin Portal ↗
               </Link>
               <a
-                href="https://www.instagram.com/kclmc/"
+                href={CLUB_CONFIG.urls.instagram}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="hover:text-[#FFBD59] transition-colors"

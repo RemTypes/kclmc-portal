@@ -1,6 +1,7 @@
 import './globals.css';
 import React from 'react';
 import type { Metadata, Viewport } from 'next';
+import { getSiteUrl } from '@/config/club.config';
 import Navigation from '@/components/Navigation';
 import Footer from '@/components/Footer';
 import { Barlow_Condensed, Inter, Space_Mono } from 'next/font/google';
@@ -32,7 +33,7 @@ export const viewport: Viewport = {
 };
 
 export const metadata: Metadata = {
-  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || 'https://kclmc.org'),
+  metadataBase: new URL(getSiteUrl()),
   title: {
     default: "KCLMC | Mountaineering & Climbing Club",
     template: "%s | KCLMC",
@@ -50,7 +51,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: "King's College London Mountaineering & Climbing Club (KCLMC)",
     description: "Official student climbing and mountaineering society at King's College London. Digital membership passes, trips, and London wall discounts.",
-    url: 'https://kclmc.org',
+    url: getSiteUrl(),
     siteName: 'KCLMC',
     images: [
       {

@@ -236,6 +236,8 @@ export function generateMembersVCard(
   return cards.join('\r\n') + '\r\n';
 }
 
+import { CLUB_CONFIG } from '@/config/club.config';
+
 /**
  * Constructs a deep link (wa.me) for a member to directly request WhatsApp Community
  * admittance from the committee without exposing any public invite link.
@@ -245,6 +247,6 @@ export function generateWhatsAppRequestUrl(
   member: { name: string; studentId: string }
 ): string {
   const cleanPhone = committeePhone.replace(/[^0-9]/g, '');
-  const message = `Hi KCLMC! I've activated my 2026/27 climbing pass (Name: ${member.name}, Student ID: ${member.studentId}). Please add me to the WhatsApp Community!`;
+  const message = `Hi KCLMC! I've activated my ${CLUB_CONFIG.season.academicYear} climbing pass (Name: ${member.name}, Student ID: ${member.studentId}). Please add me to the WhatsApp Community!`;
   return `https://wa.me/${cleanPhone}?text=${encodeURIComponent(message)}`;
 }

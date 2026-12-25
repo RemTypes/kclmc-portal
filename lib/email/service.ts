@@ -18,12 +18,14 @@ export interface EmailDispatchResult {
   error?: string;
 }
 
+import { CLUB_CONFIG } from '@/config/club.config';
+
 export async function sendEmail(
   env: { EMAIL?: any; [key: string]: any },
   options: SendEmailOptions
 ): Promise<EmailDispatchResult> {
-  const fromAddress = process.env.EMAIL_FROM || env?.EMAIL_FROM || "portal@kclmc.org";
-  const replyToAddress = "kclmc.committee@gmail.com";
+  const fromAddress = process.env.EMAIL_FROM || env?.EMAIL_FROM || CLUB_CONFIG.defaultFromEmail;
+  const replyToAddress = CLUB_CONFIG.committeeEmail;
   const recipientName = options.name?.trim() || options.to.split("@")[0] || "Climber";
 
   // Production dispatch via Cloudflare Workers send_email binding

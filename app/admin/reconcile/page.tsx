@@ -4,6 +4,7 @@ import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { parseKclsuCsv, KclsuMemberRecord, isCompleteFullName } from '@/lib/roster';
 import { UNIVERSITIES, isAssociateId } from '@/lib/auth';
+import { CLUB_CONFIG, getSiteUrl } from '@/config/club.config';
 
 interface RosterDirectoryRow extends KclsuMemberRecord {
   phone?: string | null;
@@ -213,9 +214,9 @@ export default function ReconcilePage() {
   };
 
   const copyAssociateInvite = async (member: { name: string; cardNumber: string; tier: string }) => {
-    const origin = typeof window !== 'undefined' ? window.location.origin : 'https://kclmc.uk';
+    const origin = getSiteUrl();
     const inviteUrl = `${origin}/login?view=sign_up&type=associate&id=${encodeURIComponent(member.cardNumber)}`;
-    const message = `Hi ${member.name.split(' ')[0]}! Climbing pass setup for KCLMC 2026/27:\n\nYour Custom Associate ID is: ${member.cardNumber} (${member.tier.toUpperCase()} Tier)\n\n1. Register or sign in via the Associate Member tab here: ${inviteUrl}\n2. Enter your Custom Associate ID (${member.cardNumber}) and complete your Emergency Contact details to unlock your digital pass!`;
+    const message = `Hi ${member.name.split(' ')[0]}! Climbing pass setup for KCLMC ${CLUB_CONFIG.season.academicYear}:\n\nYour Custom Associate ID is: ${member.cardNumber} (${member.tier.toUpperCase()} Tier)\n\n1. Register or sign in via the Associate Member tab here: ${inviteUrl}\n2. Enter your Custom Associate ID (${member.cardNumber}) and complete your Emergency Contact details to unlock your digital pass!`;
     try {
       await navigator.clipboard.writeText(message);
       setCopiedId(member.cardNumber);

@@ -1,3 +1,5 @@
+import { CLUB_CONFIG } from '@/config/club.config';
+
 export interface KclsuMemberRecord {
   cardNumber: string; // KCL ID e.g. K1234567 or Associate ID e.g. ASSOC-2601
   name: string;       // Formatted name e.g. "Alex Honnold"
@@ -352,10 +354,10 @@ export function isMembershipProduct(productName: string): boolean {
   const p = productName.toLowerCase();
   // Explicit membership product IDs
   if (
-    p.includes('10002480') || // Recreational Membership
-    p.includes('10166870') || // Social Membership
-    p.includes('10188720') || // Soc to Rec Upgrade
-    p.includes('10002490')    // Associate Membership (Non-students)
+    p.includes(CLUB_CONFIG.kclsuProductIds.recreational) || // Recreational Membership
+    p.includes(CLUB_CONFIG.kclsuProductIds.social) ||       // Social Membership
+    p.includes(CLUB_CONFIG.kclsuProductIds.socToRecUpgrade) || // Soc to Rec Upgrade
+    p.includes(CLUB_CONFIG.kclsuProductIds.associate)       // Associate Membership (Non-students)
   ) {
     return true;
   }
@@ -380,7 +382,7 @@ export function isAssociateMembership(productName: string, purchaserType?: strin
   const p = (productName || '').toLowerCase();
   const t = (purchaserType || '').toLowerCase();
   return (
-    p.includes('10002490') ||
+    p.includes(CLUB_CONFIG.kclsuProductIds.associate) ||
     /associate|non-student|non-students|external|alumni|guest/i.test(p) ||
     /associate|non-student|non-students|external|alumni|guest/i.test(t)
   );
@@ -394,9 +396,9 @@ export function determineMemberTier(productName: string): 'recreational' | 'soci
   // e.g. [10002480] Recreational Membership
   // e.g. [10002490] Associate Membership (Non-students)
   if (
-    p.includes('10188720') ||
-    p.includes('10002480') ||
-    p.includes('10002490') ||
+    p.includes(CLUB_CONFIG.kclsuProductIds.socToRecUpgrade) ||
+    p.includes(CLUB_CONFIG.kclsuProductIds.recreational) ||
+    p.includes(CLUB_CONFIG.kclsuProductIds.associate) ||
     p.includes('associate') ||
     p.includes('soc to rec') ||
     p.includes('social to rec') ||
@@ -411,7 +413,7 @@ export function determineMemberTier(productName: string): 'recreational' | 'soci
   }
 
   // Pure social membership
-  if (p.includes('social') || p.includes('10166870')) {
+  if (p.includes('social') || p.includes(CLUB_CONFIG.kclsuProductIds.social)) {
     return 'social';
   }
 

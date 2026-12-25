@@ -12,15 +12,14 @@
  * - Social only: [10166870] Social Membership (excluded from insurance form release)
  */
 
+import { CLUB_CONFIG, getSiteUrl, getSiteHost, getBmcFormUrl } from '@/config/club.config';
 import { isMembershipProduct, isAssociateMembership, parseCsvRow } from '@/lib/roster';
 
-export const DEFAULT_BMC_GOOGLE_FORM_ID = '1FAIpQLSekfG2gtiKdh2WQiAkBQpbkgrm3gFBQzkD37bDRJTsVMsDK-Q';
-export const DEFAULT_BMC_FORM_URL =
-  process.env.BMC_FORM_URL ||
-  `https://docs.google.com/forms/d/e/${DEFAULT_BMC_GOOGLE_FORM_ID}/viewform`;
-export const BMC_FORM_FIELD_FORENAME = 'entry.2046598546';
-export const BMC_FORM_FIELD_SURNAME = 'entry.1697412362';
-export const BMC_FORM_FIELD_MEMBERSHIP_TYPE = 'entry.812283993';
+export const DEFAULT_BMC_GOOGLE_FORM_ID = CLUB_CONFIG.bmcForm.googleFormId;
+export const DEFAULT_BMC_FORM_URL = getBmcFormUrl();
+export const BMC_FORM_FIELD_FORENAME = CLUB_CONFIG.bmcForm.fieldForename;
+export const BMC_FORM_FIELD_SURNAME = CLUB_CONFIG.bmcForm.fieldSurname;
+export const BMC_FORM_FIELD_MEMBERSHIP_TYPE = CLUB_CONFIG.bmcForm.fieldMembershipType;
 
 export interface BmcMemberRecipient {
   cardNumber: string;      // e.g. "K26135219"
@@ -193,7 +192,7 @@ export function isRecreationalProduct(productName: string): {
   const p = (productName || '').toLowerCase();
   
   const isUpgrade =
-    p.includes('10188720') ||
+    p.includes(CLUB_CONFIG.kclsuProductIds.socToRecUpgrade) ||
     p.includes('soc to rec') ||
     p.includes('social to rec') ||
     p.includes('upgrade') ||
@@ -202,8 +201,8 @@ export function isRecreationalProduct(productName: string): {
 
   const isRec =
     isUpgrade ||
-    p.includes('10002480') ||
-    p.includes('10002490') ||
+    p.includes(CLUB_CONFIG.kclsuProductIds.recreational) ||
+    p.includes(CLUB_CONFIG.kclsuProductIds.associate) ||
     p.includes('associate') ||
     p.includes('recreational');
 
@@ -565,13 +564,13 @@ YOUR MEMBERSHIP VERIFICATION DETAILS:
 IMPORTANT SAFETY INSTRUCTIONS:
 1. Please complete this form before attending your first climbing session or outdoor meet.
 2. We have pre-filled your First Name and Last Name on the form to match your official KCLSU record.
-3. Once completed, your climbing pass on the KCLMC portal (https://portal.kclmc.org/membership) will show your verified BMC insurance status.
+3. Once completed, your climbing pass on the KCLMC portal (${getSiteUrl()}/membership) will show your verified BMC insurance status.
 
-If you have any questions or encounter issues opening the link, reply directly to this email or contact us at kclmc.committee@gmail.com.
+If you have any questions or encounter issues opening the link, reply directly to this email or contact us at ${CLUB_CONFIG.committeeEmail}.
 
 Climb safe,
-King's College London Mountaineering Club Committee
-https://kclmc.org`;
+${CLUB_CONFIG.fullName} Committee
+${getSiteUrl()}`;
 
   const html = `<!DOCTYPE html>
 <html lang="en">
@@ -683,9 +682,9 @@ https://kclmc.org`;
 
     <!-- Footer -->
     <div style="background-color: #F8FAFC; background-image: linear-gradient(#F8FAFC, #F8FAFC); border-top: 1px solid #E2E8F0; padding: 20px; text-align: center; font-size: 11px; color: #64748B;">
-      <p style="margin: 0; font-weight: 600; color: #1E293B;"><span style="color: #1E293B !important;">King&apos;s College London Mountaineering Club • KCLSU Accredited Society</span></p>
+      <p style="margin: 0; font-weight: 600; color: #1E293B;"><span style="color: #1E293B !important;">${CLUB_CONFIG.fullName} • KCLSU Accredited Society</span></p>
       <p style="margin: 4px 0 0;">
-        Contact: <a href="mailto:kclmc.committee@gmail.com" style="color: #0F766E; text-decoration: underline;">kclmc.committee@gmail.com</a> • <a href="https://kclmc.org" style="color: #0F766E; text-decoration: underline;">kclmc.org</a>
+        Contact: <a href="mailto:${CLUB_CONFIG.committeeEmail}" style="color: #0F766E; text-decoration: underline;">${CLUB_CONFIG.committeeEmail}</a> • <a href="${getSiteUrl()}" style="color: #0F766E; text-decoration: underline;">${getSiteHost()}</a>
       </p>
     </div>
 

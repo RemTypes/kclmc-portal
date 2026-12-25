@@ -5,6 +5,8 @@
  * and CSRF Origin / Fetch-Metadata validation for mutating endpoints.
  */
 
+import { getSiteUrl } from '@/config/club.config';
+
 const MUTATING_METHODS = new Set(['POST', 'PUT', 'PATCH', 'DELETE']);
 
 /**
@@ -45,7 +47,7 @@ function tryParseOrigin(candidate?: string | null): string | null {
 /**
  * Validates Fetch Metadata (`Sec-Fetch-Site`) and `Origin` header on mutating HTTP methods.
  * - Rejects `Sec-Fetch-Site: cross-site`.
- * - If `Origin` is present, requires it to match the request origin, `https://kclmc.org`,
+ * - If `Origin` is present, requires it to match the request origin, the configured site URL,
  *   or `BETTER_AUTH_URL` (from `env` or `process.env`).
  * - If `Origin` is absent (e.g. non-browser API calls or unit tests), allows unless
  *   `Sec-Fetch-Site` is explicitly `cross-site`.
@@ -77,7 +79,9 @@ export function verifyCsrfOrigin(
       };
     }
 
-    const allowedOrigins = new Set<string>(['https://kclmc.org']);
+    const allowedOrigins = new Set<string>();
+    const canonicalOrigin = tryParseOrigin(getSiteUrl(env));
+    if (canonicalOrigin) allowedOrigins.add(canonicalOrigin);
     const ownOrigin = tryParseOrigin(request.url);
     if (ownOrigin) allowedOrigins.add(ownOrigin);
 

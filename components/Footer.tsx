@@ -4,6 +4,7 @@ import React from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { usePathname } from 'next/navigation';
+import { CLUB_CONFIG } from '@/config/club.config';
 
 export default function Footer() {
   const pathname = usePathname();
@@ -114,7 +115,7 @@ export default function Footer() {
             </li>
             <li>
               <a 
-                href="https://www.kclsu.org/policyzone/"
+                href={CLUB_CONFIG.urls.kclsuPolicyZone}
                 target="_blank" 
                 rel="noopener noreferrer" 
                 className="hover:text-[#FFBD59] transition-colors text-zinc-400 inline-flex items-center gap-1"
@@ -125,7 +126,7 @@ export default function Footer() {
             </li>
             <li>
               <a
-                href="https://www.thebmc.co.uk/en/bmc-participation-statement"
+                href={CLUB_CONFIG.urls.bmcParticipationStatement}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="hover:text-[#FFBD59] transition-colors text-zinc-400 inline-flex items-center gap-1"
@@ -146,10 +147,10 @@ export default function Footer() {
             Inquiries, emergency contact verification, or data subject requests:
           </p>
           <a
-            href="mailto:kclmc.committee@gmail.com"
+            href={`mailto:${CLUB_CONFIG.committeeEmail}`}
             className="inline-block text-xs font-mono text-[#FFBD59] hover:underline"
           >
-            kclmc.committee@gmail.com
+            {CLUB_CONFIG.committeeEmail}
           </a>
           <div className="pt-2 flex flex-col gap-2">
             <Link
@@ -160,7 +161,7 @@ export default function Footer() {
               <span>Social &amp; Bio Links (/links)</span>
             </Link>
             <a
-              href="https://www.instagram.com/kclmc/"
+              href={CLUB_CONFIG.urls.instagram}
               target="_blank"
               rel="noopener noreferrer"
               className="text-xs text-zinc-300 hover:text-[#FFBD59] transition-colors inline-flex items-center gap-1.5"
@@ -169,7 +170,7 @@ export default function Footer() {
               <span>@kclmc Instagram Dispatches ↗</span>
             </a>
             <a
-              href="https://www.kclsu.org/groups/sports/join/mountaineerclimbsoc/"
+              href={CLUB_CONFIG.urls.kclsuShop}
               target="_blank"
               rel="noopener noreferrer"
               className="text-xs text-zinc-300 hover:text-[#FFBD59] transition-colors inline-flex items-center gap-1.5"
