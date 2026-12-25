@@ -5,9 +5,9 @@ import Image from 'next/image';
 
 export default function NotFound() {
   return (
-    <div className="min-h-[75vh] flex items-center justify-center px-6 py-20 bg-[#052322] text-white">
+    <div className="min-h-[75vh] flex items-center justify-center px-6 py-20 bg-kclmc-green text-white">
       <div className="max-w-md w-full text-center space-y-6">
-        <div className="w-20 h-20 mx-auto rounded-2xl bg-[#084746] border border-[#FFBD59]/40 overflow-hidden flex items-center justify-center p-2.5 shadow-xl shadow-black/40">
+        <div className="w-20 h-20 mx-auto rounded-2xl bg-kclmc-forest border border-kclmc-gold/40 overflow-hidden flex items-center justify-center p-2.5 shadow-xl shadow-black/40">
           <Image
             src="/images/kclmc-logo.png"
             alt="KCLMC Logo"
@@ -18,7 +18,7 @@ export default function NotFound() {
         </div>
 
         <div className="space-y-2">
-          <div className="inline-block px-3 py-1 rounded-full bg-[#FFBD59]/10 border border-[#FFBD59]/30 text-[#FFBD59] font-mono text-xs uppercase tracking-widest">
+          <div className="inline-block px-3 py-1 rounded-full bg-kclmc-gold/10 border border-kclmc-gold/30 text-kclmc-gold font-mono text-xs uppercase tracking-widest">
             Error 404 // Off Route
           </div>
           <h1 className="text-3xl sm:text-4xl font-heading font-black text-white tracking-wide">
@@ -39,17 +39,17 @@ export default function NotFound() {
           </Link>
           <Link
             href="/membership"
-            className="py-3 px-5 rounded bg-[#084746] border border-[#FFBD59]/30 text-white hover:text-[#FFBD59] hover:border-[#FFBD59] transition-colors text-sm font-heading uppercase tracking-wider font-semibold flex items-center justify-center"
+            className="py-3 px-5 rounded bg-kclmc-forest border border-kclmc-gold/30 text-white hover:text-kclmc-gold hover:border-kclmc-gold transition-colors text-sm font-heading uppercase tracking-wider font-semibold flex items-center justify-center"
           >
             My Digital Pass
           </Link>
         </div>
 
-        <div className="pt-8 border-t border-[#084746]/60 text-xs text-zinc-400 font-sans">
+        <div className="pt-8 border-t border-kclmc-forest/60 text-xs text-zinc-400 font-sans">
           Need assistance? Contact the committee at{' '}
           <a
             href={`mailto:${CLUB_CONFIG.committeeEmail}`}
-            className="text-[#FFBD59] hover:underline"
+            className="text-kclmc-gold hover:underline"
           >
             {CLUB_CONFIG.committeeEmail}
           </a>

@@ -14,9 +14,9 @@ import type { Profile, Membership } from '@/types/database';
 
 function MembershipTierGuide() {
   return (
-    <div className="bg-[#084746]/70 backdrop-blur-md border border-[#FFBD59]/30 rounded-3xl p-6 md:p-10 shadow-xl mb-12">
+    <div className="bg-kclmc-forest/70 backdrop-blur-md border border-kclmc-gold/30 rounded-3xl p-6 md:p-10 shadow-xl mb-12">
       <div className="max-w-3xl mb-8">
-        <span className="text-[10px] font-mono uppercase tracking-widest text-[#FFBD59] bg-[#041F1E] px-2.5 py-1 rounded border border-[#FFBD59]/30">
+        <span className="text-[10px] font-mono uppercase tracking-widest text-kclmc-gold bg-kclmc-pine px-2.5 py-1 rounded border border-kclmc-gold/30">
           Official KCLMC Guide
         </span>
         <h2 className="text-3xl font-black font-heading uppercase tracking-tight text-white mt-3 mb-2">
@@ -29,13 +29,13 @@ function MembershipTierGuide() {
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
         {/* Social Membership Card */}
-        <div className="bg-[#041F1E]/95 border-2 border-[#FFBD59]/40 rounded-2xl p-6 relative flex flex-col justify-between shadow-lg">
+        <div className="bg-kclmc-pine/95 border-2 border-kclmc-gold/40 rounded-2xl p-6 relative flex flex-col justify-between shadow-lg">
           <div>
             <div className="flex justify-between items-center mb-3">
-              <h3 className="text-xl font-bold font-heading uppercase tracking-wide text-[#FFBD59]">
+              <h3 className="text-xl font-bold font-heading uppercase tracking-wide text-kclmc-gold">
                 Social Membership
               </h3>
-              <span className="text-xs font-mono uppercase bg-[#084746] text-[#FFBD59] px-2.5 py-1 rounded font-bold border border-[#FFBD59]/40">
+              <span className="text-xs font-mono uppercase bg-kclmc-forest text-kclmc-gold px-2.5 py-1 rounded font-bold border border-kclmc-gold/40">
                 Bouldering &amp; Social
               </span>
             </div>
@@ -46,7 +46,7 @@ function MembershipTierGuide() {
               Developed specifically for boulderers and brand-new climbers, as well as those not ready to commit to full expeditions yet but who want to be within the club's sphere of influence. If you'd like to boulder with KCLMC during official climbing sessions, this is the membership for you.
             </p>
 
-            <h4 className="text-xs font-mono uppercase text-[#FFBD59] font-bold mb-3">
+            <h4 className="text-xs font-mono uppercase text-kclmc-gold font-bold mb-3">
               Included Perks &amp; Benefits:
             </h4>
             <ul className="space-y-3 text-xs text-zinc-300">
@@ -94,19 +94,19 @@ function MembershipTierGuide() {
               href="https://www.kclsu.org/groups/sports/join/mountaineerclimbsoc/"
               target="_blank"
               rel="noopener noreferrer"
-              className="mt-6 w-full py-3 bg-[#FFBD59] text-[#052322] font-heading font-black text-sm uppercase tracking-wider rounded-xl text-center hover:bg-[#FFE0A3] transition-colors shadow-md block"
+              className="mt-6 w-full py-3 bg-kclmc-gold text-kclmc-green font-heading font-black text-sm uppercase tracking-wider rounded-xl text-center hover:bg-kclmc-goldLight transition-colors shadow-md block"
             >
               Join Social on KCLSU (£15) ↗
             </a>
-            <div className="mt-4 pt-4 border-t border-[#FFBD59]/20 flex items-center justify-between text-xs font-mono">
+            <div className="mt-4 pt-4 border-t border-kclmc-gold/20 flex items-center justify-between text-xs font-mono">
               <span className="text-zinc-400">Best for: Boulderers &amp; New Climbers</span>
-              <span className="text-[#FFBD59] font-bold">£15 / Year</span>
+              <span className="text-kclmc-gold font-bold">£15 / Year</span>
             </div>
           </div>
         </div>
 
         {/* Recreational Membership Card */}
-        <div className="bg-[#041F1E]/95 border-2 border-emerald-500/50 rounded-2xl p-6 relative flex flex-col justify-between shadow-lg">
+        <div className="bg-kclmc-pine/95 border-2 border-emerald-500/50 rounded-2xl p-6 relative flex flex-col justify-between shadow-lg">
           <div>
             <div className="flex justify-between items-center mb-3">
               <h3 className="text-xl font-bold font-heading uppercase tracking-wide text-emerald-400">
@@ -465,15 +465,15 @@ export default function MembershipDashboard() {
   };
 
   return (
-    <div className="min-h-screen bg-[#041F1E] text-[#F7F7F7] p-6 md:p-12 relative overflow-hidden font-sans topo-pattern">
+    <div className="min-h-screen bg-kclmc-pine text-kclmc-chalk p-6 md:p-12 relative overflow-hidden font-sans topo-pattern">
       <div className="max-w-6xl mx-auto relative z-10">
         {/* Top Header */}
-        <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-8 pb-4 border-b border-[#FFBD59]/20">
+        <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-8 pb-4 border-b border-kclmc-gold/20">
           <div>
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#084746] border border-[#FFBD59]/40 text-[#FFBD59] text-xs font-mono uppercase tracking-widest mb-3">
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-kclmc-forest border border-kclmc-gold/40 text-kclmc-gold text-xs font-mono uppercase tracking-widest mb-3">
               {currentUser ? 'Official KCLMC Pass // Season 2026/27' : 'KCLSU Accredited Society // Season 2026/27'}
             </div>
-            <h1 className="text-4xl md:text-5xl font-black font-heading uppercase tracking-tight text-[#FFBD59]">
+            <h1 className="text-4xl md:text-5xl font-black font-heading uppercase tracking-tight text-kclmc-gold">
               {currentUser ? 'Membership Portal' : 'Club Memberships & Passes'}
             </h1>
             <p className="text-zinc-300 text-sm mt-1">
@@ -492,7 +492,7 @@ export default function MembershipDashboard() {
           ) : (
             <Link
               href="/login?next=/membership"
-              className="px-5 py-2.5 rounded-lg bg-[#FFBD59] text-[#052322] font-bold hover:bg-[#FFE0A3] text-xs font-mono transition-colors self-start sm:self-auto shadow-md"
+              className="px-5 py-2.5 rounded-lg bg-kclmc-gold text-kclmc-green font-bold hover:bg-kclmc-goldLight text-xs font-mono transition-colors self-start sm:self-auto shadow-md"
             >
               Sign In
             </Link>
@@ -505,13 +505,13 @@ export default function MembershipDashboard() {
             <MembershipTierGuide />
 
             {loading ? (
-              <div className="mb-12 p-8 bg-[#084746]/60 backdrop-blur-md border border-[#FFBD59]/20 rounded-3xl text-center max-w-xl mx-auto shadow-xl">
-                <div className="w-8 h-8 rounded-full border-2 border-[#FFBD59] border-t-transparent animate-spin mx-auto mb-3"></div>
+              <div className="mb-12 p-8 bg-kclmc-forest/60 backdrop-blur-md border border-kclmc-gold/20 rounded-3xl text-center max-w-xl mx-auto shadow-xl">
+                <div className="w-8 h-8 rounded-full border-2 border-kclmc-gold border-t-transparent animate-spin mx-auto mb-3"></div>
                 <p className="text-xs font-mono text-zinc-300">Checking membership pass status...</p>
               </div>
             ) : (
-              <div className="mb-12 p-8 md:p-12 bg-[#084746]/80 backdrop-blur-md border border-[#FFBD59]/30 rounded-3xl shadow-2xl text-center max-w-2xl mx-auto">
-                <div className="w-16 h-16 rounded-full bg-[#FFBD59]/20 text-[#FFBD59] flex items-center justify-center mx-auto text-3xl mb-4 border border-[#FFBD59]/40">
+              <div className="mb-12 p-8 md:p-12 bg-kclmc-forest/80 backdrop-blur-md border border-kclmc-gold/30 rounded-3xl shadow-2xl text-center max-w-2xl mx-auto">
+                <div className="w-16 h-16 rounded-full bg-kclmc-gold/20 text-kclmc-gold flex items-center justify-center mx-auto text-3xl mb-4 border border-kclmc-gold/40">
                   🔒
                 </div>
                 <h2 className="text-2xl md:text-3xl font-black font-heading uppercase text-white tracking-wide mb-3">
@@ -523,13 +523,13 @@ export default function MembershipDashboard() {
                 <div className="flex flex-col sm:flex-row gap-3 justify-center items-center font-mono">
                   <Link
                     href="/login?next=/membership"
-                    className="w-full sm:w-auto px-6 py-3 bg-[#FFBD59] text-[#052322] font-black text-xs uppercase tracking-wider rounded-xl hover:bg-[#FFE0A3] transition-colors shadow-lg"
+                    className="w-full sm:w-auto px-6 py-3 bg-kclmc-gold text-kclmc-green font-black text-xs uppercase tracking-wider rounded-xl hover:bg-kclmc-goldLight transition-colors shadow-lg"
                   >
                     Sign In to View Pass →
                   </Link>
                   <Link
                     href="/login?view=sign_up&next=/membership"
-                    className="w-full sm:w-auto px-6 py-3 bg-[#041F1E] border border-[#FFBD59]/40 text-[#FFBD59] font-bold text-xs uppercase tracking-wider rounded-xl hover:bg-[#084746] transition-colors"
+                    className="w-full sm:w-auto px-6 py-3 bg-kclmc-pine border border-kclmc-gold/40 text-kclmc-gold font-bold text-xs uppercase tracking-wider rounded-xl hover:bg-kclmc-forest transition-colors"
                   >
                     Register New Account
                   </Link>
@@ -541,7 +541,7 @@ export default function MembershipDashboard() {
 
         {/* 2. Authenticated: Verified & Bound to Account */}
         {currentUser && boundStudentId && suRecord && (
-          <div className="mb-8 p-6 bg-[#084746]/80 backdrop-blur-md border border-emerald-500/40 rounded-3xl shadow-xl flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+          <div className="mb-8 p-6 bg-kclmc-forest/80 backdrop-blur-md border border-emerald-500/40 rounded-3xl shadow-xl flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
             <div className="flex items-center gap-4">
               <div className="w-12 h-12 rounded-2xl bg-emerald-950/80 border border-emerald-500/50 flex items-center justify-center text-emerald-400 text-xl shrink-0">
                 🔒
@@ -555,7 +555,7 @@ export default function MembershipDashboard() {
                     VERIFIED
                   </span>
                   {(suRecord?.isAssociate || isAssociateId(boundStudentId)) && (
-                    <span className="bg-[#041F1E] text-[#FFBD59] text-[10px] font-mono px-2 py-0.5 rounded border border-[#FFBD59]/40">
+                    <span className="bg-kclmc-pine text-kclmc-gold text-[10px] font-mono px-2 py-0.5 rounded border border-kclmc-gold/40">
                       🤝 ASSOCIATE MEMBER
                     </span>
                   )}
@@ -567,7 +567,7 @@ export default function MembershipDashboard() {
                 </div>
                 <p className="text-sm font-bold text-white mt-0.5">
                   {suRecord?.isAssociate || isAssociateId(boundStudentId) ? 'Associate Member ID:' : 'KCL Student ID:'}{' '}
-                  <span className="font-mono text-[#FFBD59] tracking-wider">{boundStudentId}</span>
+                  <span className="font-mono text-kclmc-gold tracking-wider">{boundStudentId}</span>
                   {suRecord?.name ? ` • ${suRecord.name}` : ''}
                 </p>
                 <p className="text-xs text-zinc-300 mt-0.5">
@@ -583,7 +583,7 @@ export default function MembershipDashboard() {
                   setInputStudentId(boundStudentId);
                   setSearchError('');
                 }}
-                className="text-[#FFBD59] hover:underline cursor-pointer"
+                className="text-kclmc-gold hover:underline cursor-pointer"
               >
                 {isEditingId ? 'Cancel ID Edit' : 'Entered wrong ID / Associate ID? Fix here →'}
               </button>
@@ -596,9 +596,9 @@ export default function MembershipDashboard() {
 
         {/* 3. Authenticated: Associate Member Linking OR Unmatched/Error Recovery ID Input */}
         {currentUser && (!boundStudentId || !suRecord || isEditingId) && (
-          <div className="mb-8 p-6 md:p-8 bg-[#084746]/80 backdrop-blur-md border border-[#FFBD59]/30 rounded-3xl shadow-xl">
+          <div className="mb-8 p-6 md:p-8 bg-kclmc-forest/80 backdrop-blur-md border border-kclmc-gold/30 rounded-3xl shadow-xl">
             <div className="max-w-2xl">
-              <span className="text-[10px] font-mono uppercase tracking-widest text-[#FFBD59] bg-[#041F1E] px-2.5 py-1 rounded border border-[#FFBD59]/30">
+              <span className="text-[10px] font-mono uppercase tracking-widest text-kclmc-gold bg-kclmc-pine px-2.5 py-1 rounded border border-kclmc-gold/30">
                 {boundStudentId && !suRecord ? 'ID Verification / Error Recovery' : 'Account Verification'}
               </span>
               <h2 className="text-2xl font-black font-heading uppercase text-white mt-2 mb-3">
@@ -612,12 +612,12 @@ export default function MembershipDashboard() {
               {boundStudentId && !suRecord && (
                 <div className="mb-4 p-3.5 bg-amber-950/70 border border-amber-500/50 rounded-xl text-amber-200 text-xs font-sans leading-relaxed">
                   <strong>⚠️ ID Pending Roster Match:</strong> Your account currently has ID{' '}
-                  <span className="font-mono font-bold text-[#FFBD59]">{boundStudentId}</span> saved from registration, but no matching KCLSU purchase or Associate record was found yet. If you made a typo at sign-up or have been issued a Custom Associate ID (<span className="font-mono text-[#FFBD59]">ASSOC-26XX</span>), you can update it below.
+                  <span className="font-mono font-bold text-kclmc-gold">{boundStudentId}</span> saved from registration, but no matching KCLSU purchase or Associate record was found yet. If you made a typo at sign-up or have been issued a Custom Associate ID (<span className="font-mono text-kclmc-gold">ASSOC-26XX</span>), you can update it below.
                 </div>
               )}
 
               {/* Toggle between KCL Student ID and Associate ID */}
-              <div className="inline-grid grid-cols-2 gap-1.5 p-1 bg-[#041F1E] border border-[#FFBD59]/30 rounded-2xl mb-4">
+              <div className="inline-grid grid-cols-2 gap-1.5 p-1 bg-kclmc-pine border border-kclmc-gold/30 rounded-2xl mb-4">
                 <button
                   type="button"
                   onClick={() => {
@@ -626,7 +626,7 @@ export default function MembershipDashboard() {
                   }}
                   className={`py-2 px-4 rounded-xl font-heading font-bold uppercase tracking-wider text-xs transition-all cursor-pointer flex items-center justify-center gap-1.5 ${
                     linkMode === 'kcl'
-                      ? 'bg-[#FFBD59] text-[#052322] shadow-sm'
+                      ? 'bg-kclmc-gold text-kclmc-green shadow-sm'
                       : 'text-zinc-400 hover:text-white'
                   }`}
                 >
@@ -641,7 +641,7 @@ export default function MembershipDashboard() {
                   }}
                   className={`py-2 px-4 rounded-xl font-heading font-bold uppercase tracking-wider text-xs transition-all cursor-pointer flex items-center justify-center gap-1.5 ${
                     linkMode === 'associate'
-                      ? 'bg-[#FFBD59] text-[#052322] shadow-sm'
+                      ? 'bg-kclmc-gold text-kclmc-green shadow-sm'
                       : 'text-zinc-400 hover:text-white'
                   }`}
                 >
@@ -653,11 +653,11 @@ export default function MembershipDashboard() {
               <p className="text-xs text-zinc-300 mb-6 font-sans leading-relaxed">
                 {linkMode === 'associate' ? (
                   <>
-                    Enter the Custom Associate ID (e.g. <span className="font-mono text-[#FFBD59]">ASSOC-2601</span>) issued to you by the KCLMC Committee while KCLSU processes your associate membership. Once verified, your pass will be permanently bound to your account (<span className="text-white font-mono">{currentUser.email}</span>).
+                    Enter the Custom Associate ID (e.g. <span className="font-mono text-kclmc-gold">ASSOC-2601</span>) issued to you by the KCLMC Committee while KCLSU processes your associate membership. Once verified, your pass will be permanently bound to your account (<span className="text-white font-mono">{currentUser.email}</span>).
                   </>
                 ) : (
                   <>
-                    KCL Student IDs entered at sign-up are automatically linked to your account. If you need to correct a typo in your K-number (e.g. <span className="font-mono text-[#FFBD59]">K25008223</span>) or re-verify after purchasing membership on KCLSU, enter it below.
+                    KCL Student IDs entered at sign-up are automatically linked to your account. If you need to correct a typo in your K-number (e.g. <span className="font-mono text-kclmc-gold">K25008223</span>) or re-verify after purchasing membership on KCLSU, enter it below.
                   </>
                 )}
               </p>
@@ -672,12 +672,12 @@ export default function MembershipDashboard() {
                     setSearchError('');
                   }}
                   placeholder={linkMode === 'associate' ? 'e.g. ASSOC-2601' : 'e.g. K25008223'}
-                  className="bg-[#041F1E] border border-[#FFBD59]/40 rounded-xl px-4 py-3 text-white font-mono text-sm tracking-wider uppercase focus:outline-none focus:border-[#FFBD59] flex-1"
+                  className="bg-kclmc-pine border border-kclmc-gold/40 rounded-xl px-4 py-3 text-white font-mono text-sm tracking-wider uppercase focus:outline-none focus:border-kclmc-gold flex-1"
                 />
                 <button
                   type="submit"
                   disabled={linkLoading}
-                  className="px-6 py-3 bg-[#FFBD59] text-[#052322] font-mono font-bold text-xs uppercase rounded-xl hover:bg-[#FFE0A3] transition-colors shrink-0 shadow disabled:opacity-50"
+                  className="px-6 py-3 bg-kclmc-gold text-kclmc-green font-mono font-bold text-xs uppercase rounded-xl hover:bg-kclmc-goldLight transition-colors shrink-0 shadow disabled:opacity-50"
                 >
                   {linkLoading ? 'Verifying...' : boundStudentId ? 'Update & Verify ID' : 'Link to Account'}
                 </button>
@@ -690,7 +690,7 @@ export default function MembershipDashboard() {
                     href="https://www.kclsu.org/groups/sports/join/mountaineerclimbsoc/"
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="underline text-[#FFBD59] hover:text-white shrink-0"
+                    className="underline text-kclmc-gold hover:text-white shrink-0"
                   >
                     Purchase on KCLSU Shop →
                   </a>
@@ -762,7 +762,7 @@ export default function MembershipDashboard() {
                             })}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="px-3 py-1.5 bg-[#FFBD59] hover:bg-white text-[#041F1E] font-heading font-black text-xs uppercase tracking-wider rounded-xl transition-colors shadow-sm text-center shrink-0"
+                            className="px-3 py-1.5 bg-kclmc-gold hover:bg-white text-kclmc-pine font-heading font-black text-xs uppercase tracking-wider rounded-xl transition-colors shadow-sm text-center shrink-0"
                           >
                             Complete Form ↗
                           </a>
@@ -772,14 +772,14 @@ export default function MembershipDashboard() {
                   )}
 
                   {/* Official Members WhatsApp Group Chat Card */}
-                  <div className="mt-6 bg-[#052322] border-2 border-[#25D366]/40 rounded-3xl p-6 shadow-2xl relative overflow-hidden topo-pattern">
+                  <div className="mt-6 bg-kclmc-green border-2 border-whatsapp/40 rounded-3xl p-6 shadow-2xl relative overflow-hidden topo-pattern">
                     <div className="flex items-start justify-between gap-4 mb-3">
                       <div className="flex items-center gap-3">
-                        <div className="w-10 h-10 rounded-xl bg-[#25D366]/20 border border-[#25D366]/50 flex items-center justify-center text-xl shrink-0">
+                        <div className="w-10 h-10 rounded-xl bg-whatsapp/20 border border-whatsapp/50 flex items-center justify-center text-xl shrink-0">
                           💬
                         </div>
                         <div>
-                          <span className="text-[10px] font-mono uppercase tracking-widest text-[#25D366] bg-[#041F1E] px-2.5 py-0.5 rounded border border-[#25D366]/30">
+                          <span className="text-[10px] font-mono uppercase tracking-widest text-whatsapp bg-kclmc-pine px-2.5 py-0.5 rounded border border-whatsapp/30">
                             Members Only Chat
                           </span>
                           <h3 className="text-lg font-bold font-heading uppercase tracking-wide text-white mt-1">
@@ -796,7 +796,7 @@ export default function MembershipDashboard() {
                       Official group chat for verified KCLMC members within our community. To keep our climbing space safe and exclusive to paid members, invite links are kept private on our secure server, and this chat is set to Admin Approval Only.
                     </p>
 
-                    <div className="bg-[#041F1E] border border-[#084746] rounded-xl p-3 mb-4 font-mono text-[11px] flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2">
+                    <div className="bg-kclmc-pine border border-kclmc-forest rounded-xl p-3 mb-4 font-mono text-[11px] flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2">
                       <span className="text-zinc-400">Registered Mobile Phone:</span>
                       <span className="text-emerald-300 font-bold">{profile?.phone || phone || 'Verified on Roster'}</span>
                     </div>
@@ -806,7 +806,7 @@ export default function MembershipDashboard() {
                         href="/api/whatsapp/join"
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="w-full sm:w-auto px-5 py-2.5 bg-[#25D366] hover:bg-[#20bd5a] text-[#052322] font-heading font-black text-xs uppercase tracking-wider rounded-xl transition-all shadow-md inline-flex items-center justify-center gap-2 cursor-pointer"
+                        className="w-full sm:w-auto px-5 py-2.5 bg-whatsapp hover:bg-whatsapp-dark text-kclmc-green font-heading font-black text-xs uppercase tracking-wider rounded-xl transition-all shadow-md inline-flex items-center justify-center gap-2 cursor-pointer"
                       >
                         <span>Join WhatsApp Group Chat ↗</span>
                       </a>
@@ -817,7 +817,7 @@ export default function MembershipDashboard() {
                   </div>
                 </>
                 ) : (
-                  <div className="bg-[#084746]/80 border-2 border-amber-500/50 rounded-3xl p-8 shadow-2xl space-y-5">
+                  <div className="bg-kclmc-forest/80 border-2 border-amber-500/50 rounded-3xl p-8 shadow-2xl space-y-5">
                     <div className="flex items-start justify-between gap-4">
                       <div className="w-12 h-12 rounded-2xl bg-amber-950/80 border border-amber-500/50 flex items-center justify-center text-amber-400 text-2xl shrink-0">
                         🛡️
@@ -836,7 +836,7 @@ export default function MembershipDashboard() {
                       </p>
                     </div>
 
-                    <div className="bg-[#041F1E] border border-[#084746] rounded-2xl p-4 font-mono text-xs space-y-2.5">
+                    <div className="bg-kclmc-pine border border-kclmc-forest rounded-2xl p-4 font-mono text-xs space-y-2.5">
                       <div className="flex items-center justify-between text-[11px]">
                         <span className="text-zinc-400">1. KCLSU Purchase Roster:</span>
                         <span className="text-emerald-400 font-bold flex items-center gap-1">
@@ -857,14 +857,14 @@ export default function MembershipDashboard() {
                       </div>
                     </div>
 
-                    <p className="text-[11px] font-mono text-[#FFBD59] bg-[#041F1E]/80 border border-[#FFBD59]/30 rounded-xl p-3">
+                    <p className="text-[11px] font-mono text-kclmc-gold bg-kclmc-pine/80 border border-kclmc-gold/30 rounded-xl p-3">
                       👉 Please complete your mobile phone and emergency contact in the form on the right and click <strong>&quot;Save Details &amp; Activate Pass&quot;</strong> to unlock your climbing card.
                     </p>
                   </div>
                 )
               ) : (
-                <div className="bg-[#084746]/60 border-2 border-dashed border-[#FFBD59]/40 rounded-3xl p-8 text-center space-y-4">
-                  <div className="w-12 h-12 rounded-full bg-[#FFBD59]/20 text-[#FFBD59] flex items-center justify-center mx-auto text-2xl">
+                <div className="bg-kclmc-forest/60 border-2 border-dashed border-kclmc-gold/40 rounded-3xl p-8 text-center space-y-4">
+                  <div className="w-12 h-12 rounded-full bg-kclmc-gold/20 text-kclmc-gold flex items-center justify-center mx-auto text-2xl">
                     🔒
                   </div>
                   <h3 className="text-xl font-bold font-heading uppercase tracking-wide text-white">Pass Locked</h3>
@@ -876,9 +876,9 @@ export default function MembershipDashboard() {
 
               {/* KCLSU Purchase Verification Receipt */}
               {suRecord && boundStudentId && profileSafetyCheck.isComplete && (
-                <div className="bg-[#084746]/60 border border-[#FFBD59]/30 rounded-2xl p-6 font-mono text-xs shadow-lg">
-                  <div className="flex items-center justify-between border-b border-[#FFBD59]/20 pb-3 mb-3">
-                    <span className="text-[#FFBD59] font-bold uppercase tracking-wider">
+                <div className="bg-kclmc-forest/60 border border-kclmc-gold/30 rounded-2xl p-6 font-mono text-xs shadow-lg">
+                  <div className="flex items-center justify-between border-b border-kclmc-gold/20 pb-3 mb-3">
+                    <span className="text-kclmc-gold font-bold uppercase tracking-wider">
                       Official SU Purchase Details
                     </span>
                     <span className="text-emerald-400 bg-emerald-950 px-2 py-0.5 rounded border border-emerald-500/40 text-[10px]">
@@ -896,7 +896,7 @@ export default function MembershipDashboard() {
                     </div>
                     <div className="flex justify-between">
                       <span className="text-zinc-500 uppercase">KCL Card Number:</span>
-                      <span className="text-[#FFBD59] font-bold">{suRecord.cardNumber}</span>
+                      <span className="text-kclmc-gold font-bold">{suRecord.cardNumber}</span>
                     </div>
                     <div className="flex justify-between">
                       <span className="text-zinc-500 uppercase">Transaction ID:</span>
@@ -912,7 +912,7 @@ export default function MembershipDashboard() {
             </div>
 
             {/* Right Column: Climber Safety Profile */}
-            <div id="safety-form" className="lg:col-span-6 bg-[#084746]/70 backdrop-blur-md border border-[#FFBD59]/30 rounded-3xl p-6 md:p-8 shadow-xl">
+            <div id="safety-form" className="lg:col-span-6 bg-kclmc-forest/70 backdrop-blur-md border border-kclmc-gold/30 rounded-3xl p-6 md:p-8 shadow-xl">
               <div className="flex justify-between items-start mb-2">
                 <h2 className="text-2xl font-black font-heading uppercase tracking-wide text-white">
                   Climber Safety &amp; Expedition Notes
@@ -922,7 +922,7 @@ export default function MembershipDashboard() {
                     ? 'text-emerald-400 bg-emerald-950/60 border-emerald-500/40' 
                     : boundStudentId
                     ? 'text-amber-400 bg-amber-950/60 border-amber-500/40'
-                    : 'text-[#FFBD59] bg-[#041F1E] border-[#FFBD59]/30'
+                    : 'text-kclmc-gold bg-kclmc-pine border-kclmc-gold/30'
                 }`}>
                   {profileSafetyCheck.isComplete 
                     ? '✔ Pass Active' 
@@ -961,7 +961,7 @@ export default function MembershipDashboard() {
                       disabled
                       value={suRecord?.name || profile?.full_name || ''}
                       placeholder="Link Student ID to unlock"
-                      className="w-full bg-[#041F1E]/60 border border-zinc-700 rounded-xl p-3 text-zinc-300 cursor-not-allowed text-xs font-semibold placeholder:text-zinc-600"
+                      className="w-full bg-kclmc-pine/60 border border-zinc-700 rounded-xl p-3 text-zinc-300 cursor-not-allowed text-xs font-semibold placeholder:text-zinc-600"
                     />
                   </div>
                   <div>
@@ -976,7 +976,7 @@ export default function MembershipDashboard() {
                       disabled={!!boundStudentId}
                       value={boundStudentId || profile?.student_id || ''}
                       placeholder="Not linked"
-                      className="w-full bg-[#041F1E]/60 border border-zinc-700 rounded-xl p-3 text-[#FFBD59] cursor-not-allowed text-xs font-mono font-bold placeholder:text-zinc-600"
+                      className="w-full bg-kclmc-pine/60 border border-zinc-700 rounded-xl p-3 text-kclmc-gold cursor-not-allowed text-xs font-mono font-bold placeholder:text-zinc-600"
                     />
                   </div>
                 </div>
@@ -990,10 +990,10 @@ export default function MembershipDashboard() {
                     <select
                       value={university}
                       onChange={e => setUniversity(e.target.value)}
-                      className="w-full bg-[#041F1E] border border-[#FFBD59]/30 rounded-xl p-3 text-white focus:outline-none focus:border-[#FFBD59] text-xs font-semibold cursor-pointer"
+                      className="w-full bg-kclmc-pine border border-kclmc-gold/30 rounded-xl p-3 text-white focus:outline-none focus:border-kclmc-gold text-xs font-semibold cursor-pointer"
                     >
                       {UNIVERSITIES.map(u => (
-                        <option key={u} value={u} className="bg-[#041F1E] text-white">
+                        <option key={u} value={u} className="bg-kclmc-pine text-white">
                           {u}
                         </option>
                       ))}
@@ -1009,14 +1009,14 @@ export default function MembershipDashboard() {
                         value={customUniversity}
                         onChange={e => setCustomUniversity(e.target.value)}
                         placeholder="e.g. University of Cambridge"
-                        className="w-full bg-[#041F1E] border border-[#FFBD59]/30 rounded-xl p-3 text-white focus:outline-none focus:border-[#FFBD59] text-xs font-semibold"
+                        className="w-full bg-kclmc-pine border border-kclmc-gold/30 rounded-xl p-3 text-white focus:outline-none focus:border-kclmc-gold text-xs font-semibold"
                       />
                     </div>
                   ) : (
                     <div>
                       <label className="block uppercase text-zinc-300 mb-1 font-bold flex items-center justify-between">
                         <span>Climber Mobile Phone</span>
-                        <span className="text-[10px] text-amber-400 font-sans font-normal bg-[#041F1E] px-2 py-0.5 rounded border border-amber-500/30">
+                        <span className="text-[10px] text-amber-400 font-sans font-normal bg-kclmc-pine px-2 py-0.5 rounded border border-amber-500/30">
                           * Required
                         </span>
                       </label>
@@ -1029,7 +1029,7 @@ export default function MembershipDashboard() {
                           setFormError('');
                         }}
                         placeholder="e.g. +44 7123 456789 or 07123..."
-                        className="w-full bg-[#041F1E] border border-[#FFBD59]/30 rounded-xl p-3 text-white focus:outline-none focus:border-[#FFBD59] text-xs font-mono"
+                        className="w-full bg-kclmc-pine border border-kclmc-gold/30 rounded-xl p-3 text-white focus:outline-none focus:border-kclmc-gold text-xs font-mono"
                       />
                     </div>
                   )}
@@ -1039,7 +1039,7 @@ export default function MembershipDashboard() {
                   <div>
                     <label className="block uppercase text-zinc-300 mb-1 font-bold flex items-center justify-between">
                       <span>Climber Mobile Phone</span>
-                      <span className="text-[10px] text-amber-400 font-sans font-normal bg-[#041F1E] px-2 py-0.5 rounded border border-amber-500/30">
+                      <span className="text-[10px] text-amber-400 font-sans font-normal bg-kclmc-pine px-2 py-0.5 rounded border border-amber-500/30">
                         * Required
                       </span>
                     </label>
@@ -1052,17 +1052,17 @@ export default function MembershipDashboard() {
                         setFormError('');
                       }}
                       placeholder="e.g. +44 7123 456789 or 07123..."
-                      className="w-full bg-[#041F1E] border border-[#FFBD59]/30 rounded-xl p-3 text-white focus:outline-none focus:border-[#FFBD59] text-xs font-mono"
+                      className="w-full bg-kclmc-pine border border-kclmc-gold/30 rounded-xl p-3 text-white focus:outline-none focus:border-kclmc-gold text-xs font-mono"
                     />
                   </div>
                 )}
 
-                <div className="pt-2 border-t border-[#FFBD59]/20">
+                <div className="pt-2 border-t border-kclmc-gold/20">
                   <div className="flex items-center justify-between mb-3">
-                    <span className="text-[11px] font-bold text-[#FFBD59] uppercase">
+                    <span className="text-[11px] font-bold text-kclmc-gold uppercase">
                       Emergency Contact (Next of Kin)
                     </span>
-                    <span className="text-[10px] text-amber-400 font-sans bg-[#041F1E] px-2 py-0.5 rounded border border-amber-500/30">
+                    <span className="text-[10px] text-amber-400 font-sans bg-kclmc-pine px-2 py-0.5 rounded border border-amber-500/30">
                       * Required
                     </span>
                   </div>
@@ -1078,7 +1078,7 @@ export default function MembershipDashboard() {
                           setFormError('');
                         }}
                         placeholder="e.g. Sarah Smith (Parent/Next of Kin)"
-                        className="w-full bg-[#041F1E] border border-[#FFBD59]/30 rounded-xl p-3 text-white focus:outline-none focus:border-[#FFBD59]"
+                        className="w-full bg-kclmc-pine border border-kclmc-gold/30 rounded-xl p-3 text-white focus:outline-none focus:border-kclmc-gold"
                       />
                     </div>
                     <div>
@@ -1092,7 +1092,7 @@ export default function MembershipDashboard() {
                           setFormError('');
                         }}
                         placeholder="e.g. +44 7987 654321"
-                        className="w-full bg-[#041F1E] border border-[#FFBD59]/30 rounded-xl p-3 text-white focus:outline-none focus:border-[#FFBD59] font-mono"
+                        className="w-full bg-kclmc-pine border border-kclmc-gold/30 rounded-xl p-3 text-white focus:outline-none focus:border-kclmc-gold font-mono"
                       />
                     </div>
                   </div>
@@ -1110,20 +1110,20 @@ export default function MembershipDashboard() {
                     value={dietary}
                     onChange={e => setDietary(e.target.value)}
                     placeholder="e.g. Vegetarian, carrying EpiPen, asthma inhaler..."
-                    className="w-full bg-[#041F1E] border border-[#FFBD59]/30 rounded-xl p-3 text-white focus:outline-none focus:border-[#FFBD59]"
+                    className="w-full bg-kclmc-pine border border-kclmc-gold/30 rounded-xl p-3 text-white focus:outline-none focus:border-kclmc-gold"
                   />
                   <span className="text-[10px] text-zinc-400 font-sans mt-1 block">
                     Voluntary disclosure for residential bunkhouses and outdoor mountain meets.
                   </span>
                 </div>
 
-                <div className="p-3 bg-[#041F1E] border border-[#084746] rounded-xl">
+                <div className="p-3 bg-kclmc-pine border border-kclmc-forest rounded-xl">
                   <label className="flex items-start gap-2.5 cursor-pointer text-zinc-300 hover:text-white transition-colors">
                     <input
                       type="checkbox"
                       checked={safetyConsent}
                       onChange={e => setSafetyConsent(e.target.checked)}
-                      className="mt-0.5 rounded border-[#FFBD59]/40 bg-[#052322] text-[#FFBD59] focus:ring-0 cursor-pointer"
+                      className="mt-0.5 rounded border-kclmc-gold/40 bg-kclmc-green text-kclmc-gold focus:ring-0 cursor-pointer"
                     />
                     <span className="text-[11px] leading-relaxed font-sans">
                       <strong className="text-white">Club Safety Notices:</strong> I acknowledge that the KCLMC committee may contact me or my emergency contact regarding club climbing sessions, trips, and emergency incidents.
@@ -1134,7 +1134,7 @@ export default function MembershipDashboard() {
                 <button
                   type="submit"
                   disabled={saving || !profile}
-                  className="w-full py-3 bg-[#FFBD59] text-[#052322] font-black rounded-xl hover:bg-[#FFE0A3] transition-colors font-mono uppercase tracking-wider disabled:opacity-50 text-xs shadow-lg cursor-pointer"
+                  className="w-full py-3 bg-kclmc-gold text-kclmc-green font-black rounded-xl hover:bg-kclmc-goldLight transition-colors font-mono uppercase tracking-wider disabled:opacity-50 text-xs shadow-lg cursor-pointer"
                 >
                   {saving 
                     ? 'Saving Details...' 

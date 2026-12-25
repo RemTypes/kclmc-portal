@@ -70,8 +70,8 @@ export default function AdminSuperAdmin2FAReset() {
   };
 
   return (
-    <div className="bg-[#052322] border border-red-900/60 rounded-2xl p-6 shadow-xl mb-12">
-      <div className="flex items-center justify-between mb-4 border-b border-[#084746] pb-3">
+    <div className="bg-kclmc-green border border-red-900/60 rounded-2xl p-6 shadow-xl mb-12">
+      <div className="flex items-center justify-between mb-4 border-b border-kclmc-forest pb-3">
         <div className="flex items-center gap-2">
           <span className="w-2.5 h-2.5 rounded-full bg-red-400"></span>
           <h2 className="text-lg font-bold font-heading uppercase text-white">
@@ -84,7 +84,7 @@ export default function AdminSuperAdmin2FAReset() {
       </div>
 
       <p className="text-xs text-zinc-300 mb-4 leading-relaxed">
-        If a committee member loses their phone or inherited a broken legacy 2FA record during migration, enter their email below to wipe their D1 <code className="text-[#FFBD59] font-mono">twoFactor</code> record and prompt a clean guided setup on their next login.
+        If a committee member loses their phone or inherited a broken legacy 2FA record during migration, enter their email below to wipe their D1 <code className="text-kclmc-gold font-mono">twoFactor</code> record and prompt a clean guided setup on their next login.
       </p>
 
       {message && (
@@ -105,7 +105,7 @@ export default function AdminSuperAdmin2FAReset() {
           value={targetIdentifier}
           onChange={(e) => setTargetIdentifier(e.target.value)}
           placeholder="officer@kclmc.org or User ID"
-          className="flex-1 bg-[#041F1E] border border-[#084746] focus:border-red-500 rounded-xl px-4 py-2.5 text-xs text-white placeholder-zinc-500 font-mono focus:outline-none"
+          className="flex-1 bg-kclmc-pine border border-kclmc-forest focus:border-red-500 rounded-xl px-4 py-2.5 text-xs text-white placeholder-zinc-500 font-mono focus:outline-none"
         />
         <button
           type="submit"
@@ -116,7 +116,7 @@ export default function AdminSuperAdmin2FAReset() {
         </button>
       </form>
 
-      <div className="pt-3 border-t border-[#084746]/60 flex items-center justify-between">
+      <div className="pt-3 border-t border-kclmc-forest/60 flex items-center justify-between">
         <p className="text-[11px] text-zinc-400 font-sans">
           Post-migration cleanup: wipe all legacy/corrupted 2FA records across the club.
         </p>
@@ -124,7 +124,7 @@ export default function AdminSuperAdmin2FAReset() {
           type="button"
           onClick={handleResetAll}
           disabled={loading}
-          className="px-3.5 py-1.5 bg-[#041F1E] hover:bg-red-950/60 text-red-400 hover:text-red-300 border border-red-900/50 rounded-lg text-[11px] font-mono font-bold uppercase transition-colors disabled:opacity-50 cursor-pointer whitespace-nowrap"
+          className="px-3.5 py-1.5 bg-kclmc-pine hover:bg-red-950/60 text-red-400 hover:text-red-300 border border-red-900/50 rounded-lg text-[11px] font-mono font-bold uppercase transition-colors disabled:opacity-50 cursor-pointer whitespace-nowrap"
         >
           Wipe All Committee 2FA Keys ⚠️
         </button>

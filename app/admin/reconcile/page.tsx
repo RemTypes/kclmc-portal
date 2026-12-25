@@ -382,17 +382,17 @@ export default function ReconcilePage() {
   });
 
   return (
-    <div className="min-h-screen bg-[#041F1E] text-slate-100 p-6 md:p-10 font-sans relative overflow-hidden topo-pattern">
+    <div className="min-h-screen bg-kclmc-pine text-slate-100 p-6 md:p-10 font-sans relative overflow-hidden topo-pattern">
       <div className="max-w-6xl mx-auto relative z-10">
         {/* Header */}
-        <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-8 border-b border-[#084746] pb-4 gap-4">
+        <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-8 border-b border-kclmc-forest pb-4 gap-4">
           <div>
             <div className="flex items-center gap-3">
-              <Link href="/admin" className="text-zinc-400 hover:text-[#FFBD59] text-xs font-mono transition-colors">
+              <Link href="/admin" className="text-zinc-400 hover:text-kclmc-gold text-xs font-mono transition-colors">
                 ← Back to Dashboard
               </Link>
               <span className="text-zinc-600">/</span>
-              <span className="text-xs font-mono font-bold text-[#FFBD59]">KCLSU Roster &amp; Associate Management</span>
+              <span className="text-xs font-mono font-bold text-kclmc-gold">KCLSU Roster &amp; Associate Management</span>
             </div>
             <h1 className="text-3xl font-black font-heading uppercase tracking-wide text-white mt-2">
               Reconciliation &amp; Associate IDs
@@ -407,7 +407,7 @@ export default function ReconcilePage() {
               <button
                 onClick={handleSyncRosterToDb}
                 disabled={rosterSyncLoading}
-                className="px-5 py-2.5 bg-[#FFBD59] hover:bg-[#FFE0A3] disabled:opacity-50 text-[#052322] font-heading font-black text-xs uppercase tracking-wider rounded-xl transition-all shadow-md flex items-center gap-2 cursor-pointer"
+                className="px-5 py-2.5 bg-kclmc-gold hover:bg-kclmc-goldLight disabled:opacity-50 text-kclmc-green font-heading font-black text-xs uppercase tracking-wider rounded-xl transition-all shadow-md flex items-center gap-2 cursor-pointer"
               >
                 <span>{rosterSyncLoading ? 'Synchronizing...' : '⚡ Sync Roster to Database'}</span>
               </button>
@@ -415,7 +415,7 @@ export default function ReconcilePage() {
             {activeTab === 'merch' && (
               <button
                 onClick={loadSampleMerch}
-                className="px-4 py-2.5 bg-[#084746] hover:bg-[#0a5857] text-[#FFBD59] border border-[#FFBD59]/40 font-heading font-black text-xs uppercase tracking-wider rounded-xl transition-all shadow-md flex items-center gap-2 cursor-pointer"
+                className="px-4 py-2.5 bg-kclmc-forest hover:bg-kclmc-moss text-kclmc-gold border border-kclmc-gold/40 font-heading font-black text-xs uppercase tracking-wider rounded-xl transition-all shadow-md flex items-center gap-2 cursor-pointer"
               >
                 <span>Load Sample Data</span>
               </button>
@@ -424,18 +424,18 @@ export default function ReconcilePage() {
         </div>
 
         {/* Navigation Tabs */}
-        <div className="flex flex-wrap gap-2 border-b border-[#084746] mb-8 font-mono text-xs">
+        <div className="flex flex-wrap gap-2 border-b border-kclmc-forest mb-8 font-mono text-xs">
           <button
             onClick={() => setActiveTab('roster')}
             className={`pb-3 px-4 font-bold uppercase transition-all flex items-center gap-2 border-b-2 cursor-pointer ${
               activeTab === 'roster'
-                ? 'border-[#FFBD59] text-[#FFBD59]'
+                ? 'border-kclmc-gold text-kclmc-gold'
                 : 'border-transparent text-zinc-400 hover:text-white'
             }`}
           >
             <span>📋 KCLSU Member Roster Sync</span>
             {dbStats && (
-              <span className="bg-[#084746] text-[#FFBD59] px-2 py-0.5 rounded-full text-[10px]">
+              <span className="bg-kclmc-forest text-kclmc-gold px-2 py-0.5 rounded-full text-[10px]">
                 {dbStats.total}
               </span>
             )}
@@ -444,13 +444,13 @@ export default function ReconcilePage() {
             onClick={() => setActiveTab('associates')}
             className={`pb-3 px-4 font-bold uppercase transition-all flex items-center gap-2 border-b-2 cursor-pointer ${
               activeTab === 'associates'
-                ? 'border-[#FFBD59] text-[#FFBD59]'
+                ? 'border-kclmc-gold text-kclmc-gold'
                 : 'border-transparent text-zinc-400 hover:text-white'
             }`}
           >
             <span>🤝 Associate Members &amp; Custom IDs</span>
             {dbStats && (
-              <span className="bg-[#084746] text-[#FFBD59] px-2 py-0.5 rounded-full text-[10px]">
+              <span className="bg-kclmc-forest text-kclmc-gold px-2 py-0.5 rounded-full text-[10px]">
                 {dbStats.associateCount}
               </span>
             )}
@@ -459,13 +459,13 @@ export default function ReconcilePage() {
             onClick={() => setActiveTab('merch')}
             className={`pb-3 px-4 font-bold uppercase transition-all flex items-center gap-2 border-b-2 cursor-pointer ${
               activeTab === 'merch'
-                ? 'border-[#FFBD59] text-[#FFBD59]'
+                ? 'border-kclmc-gold text-kclmc-gold'
                 : 'border-transparent text-zinc-400 hover:text-white'
             }`}
           >
             <span>👕 Merch Drop Reconciliation</span>
             {merchResults && (
-              <span className="bg-[#084746] text-zinc-300 px-2 py-0.5 rounded-full text-[10px]">
+              <span className="bg-kclmc-forest text-zinc-300 px-2 py-0.5 rounded-full text-[10px]">
                 {merchResults.matched?.length || 0}
               </span>
             )}
@@ -477,12 +477,12 @@ export default function ReconcilePage() {
           <div className="space-y-6">
             {/* Quick Metrics */}
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-              <div className="p-4 bg-[#052322] border border-[#084746] rounded-2xl flex flex-col justify-between">
+              <div className="p-4 bg-kclmc-green border border-kclmc-forest rounded-2xl flex flex-col justify-between">
                 <div className="flex items-center justify-between">
                   <span className="text-zinc-400 font-mono text-[11px] uppercase block">Total Database Roster</span>
                   <button
                     onClick={fetchDbStats}
-                    className="text-[11px] text-[#FFBD59] hover:underline font-mono"
+                    className="text-[11px] text-kclmc-gold hover:underline font-mono"
                     title="Refresh database count"
                   >
                     Refresh ↻
@@ -497,7 +497,7 @@ export default function ReconcilePage() {
                 </span>
               </div>
 
-              <div className="p-4 bg-[#052322] border border-[#084746] rounded-2xl">
+              <div className="p-4 bg-kclmc-green border border-kclmc-forest rounded-2xl">
                 <span className="text-zinc-400 font-mono text-[11px] uppercase block">Recreational Members</span>
                 <div className="mt-2 flex items-baseline gap-2">
                   <span className="text-2xl font-black font-heading text-emerald-400">{dbStats?.recreationalCount ?? 0}</span>
@@ -508,13 +508,13 @@ export default function ReconcilePage() {
                 </span>
               </div>
 
-              <div className="p-4 bg-[#052322] border border-[#084746] rounded-2xl">
+              <div className="p-4 bg-kclmc-green border border-kclmc-forest rounded-2xl">
                 <span className="text-zinc-400 font-mono text-[11px] uppercase block">Social Members</span>
                 <div className="mt-2 flex items-baseline gap-2">
-                  <span className="text-2xl font-black font-heading text-[#FFBD59]">{dbStats?.socialCount ?? 0}</span>
+                  <span className="text-2xl font-black font-heading text-kclmc-gold">{dbStats?.socialCount ?? 0}</span>
                   <span className="text-xs text-zinc-400 font-mono">Members</span>
                 </div>
-                <span className="text-[10px] text-[#FFBD59]/80 font-mono mt-1 block">
+                <span className="text-[10px] text-kclmc-gold/80 font-mono mt-1 block">
                   Social events &amp; non-climbing
                 </span>
               </div>
@@ -524,8 +524,8 @@ export default function ReconcilePage() {
             <div
               className={`border-2 border-dashed rounded-3xl p-8 sm:p-10 text-center transition-colors ${
                 dragActive
-                  ? 'border-[#FFBD59] bg-[#084746]/70'
-                  : 'border-[#084746] bg-[#052322] hover:border-[#FFBD59]/60'
+                  ? 'border-kclmc-gold bg-kclmc-forest/70'
+                  : 'border-kclmc-forest bg-kclmc-green hover:border-kclmc-gold/60'
               }`}
               onDragOver={(e) => {
                 e.preventDefault();
@@ -542,7 +542,7 @@ export default function ReconcilePage() {
                 Accepts official student union purchase export with card_number, purchaser, product_name, and transaction_id.
               </p>
               <div className="flex justify-center items-center gap-3">
-                <label className="cursor-pointer px-5 py-2.5 bg-[#FFBD59] hover:bg-[#FFE0A3] text-[#052322] font-heading font-black text-xs uppercase tracking-wider rounded-xl transition-all shadow-md inline-block">
+                <label className="cursor-pointer px-5 py-2.5 bg-kclmc-gold hover:bg-kclmc-goldLight text-kclmc-green font-heading font-black text-xs uppercase tracking-wider rounded-xl transition-all shadow-md inline-block">
                   <span>Select CSV File</span>
                   <input
                     type="file"
@@ -572,7 +572,7 @@ export default function ReconcilePage() {
                   <span>{rosterSyncResult.success ? '✔' : '✖'}</span>
                   <span>{rosterSyncResult.message}</span>
                 </div>
-                <span className="text-[10px] text-zinc-400 bg-[#041F1E] px-2.5 py-1 rounded-full border border-zinc-700">
+                <span className="text-[10px] text-zinc-400 bg-kclmc-pine px-2.5 py-1 rounded-full border border-zinc-700">
                   Target: {rosterSyncResult.source}
                 </span>
               </div>
@@ -580,15 +580,15 @@ export default function ReconcilePage() {
 
             {/* Parsed CSV Preview Table */}
             {parsedMembers.length > 0 && (
-              <div className="bg-[#052322] border border-[#084746] rounded-2xl overflow-hidden shadow-2xl">
-                <div className="p-5 border-b border-[#084746] flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 bg-[#041F1E]/80">
+              <div className="bg-kclmc-green border border-kclmc-forest rounded-2xl overflow-hidden shadow-2xl">
+                <div className="p-5 border-b border-kclmc-forest flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 bg-kclmc-pine/80">
                   <div>
                     <div className="flex flex-wrap items-center gap-2">
                       <h2 className="text-base font-bold font-heading uppercase text-white tracking-wide">
                         Parsed CSV Roster: {parsedMembers.length} Unique Members
                       </h2>
                       {rawTransactionCount > parsedMembers.length && (
-                        <span className="text-[10px] font-mono text-[#FFBD59] bg-[#084746] px-2.5 py-0.5 rounded-full border border-[#FFBD59]/30">
+                        <span className="text-[10px] font-mono text-kclmc-gold bg-kclmc-forest px-2.5 py-0.5 rounded-full border border-kclmc-gold/30">
                           {rawTransactionCount} total purchase rows • Upgrades merged
                         </span>
                       )}
@@ -597,7 +597,7 @@ export default function ReconcilePage() {
                       {parsedMembers.filter((m) => m.tier === 'recreational' && !m.isAssociate).length} Recreational •{' '}
                       {parsedMembers.filter((m) => m.tier === 'social').length} Social
                       {parsedMembers.some((m) => m.isAssociate) && (
-                        <span> • <span className="text-[#FFBD59] font-bold">{parsedMembers.filter((m) => m.isAssociate).length} Associate</span></span>
+                        <span> • <span className="text-kclmc-gold font-bold">{parsedMembers.filter((m) => m.isAssociate).length} Associate</span></span>
                       )}
                       {rawTransactionCount > parsedMembers.length && (
                         <span> • <span className="text-zinc-500 font-mono">({rawTransactionCount - parsedMembers.length} non-membership or merged rows skipped)</span></span>
@@ -607,19 +607,19 @@ export default function ReconcilePage() {
                   <button
                     onClick={handleSyncRosterToDb}
                     disabled={rosterSyncLoading}
-                    className="px-5 py-2.5 bg-[#FFBD59] hover:bg-[#FFE0A3] disabled:opacity-50 text-[#052322] font-heading font-black text-xs uppercase tracking-wider rounded-xl transition-all shadow-md flex items-center gap-2 cursor-pointer"
+                    className="px-5 py-2.5 bg-kclmc-gold hover:bg-kclmc-goldLight disabled:opacity-50 text-kclmc-green font-heading font-black text-xs uppercase tracking-wider rounded-xl transition-all shadow-md flex items-center gap-2 cursor-pointer"
                   >
                     <span>{rosterSyncLoading ? 'Synchronizing...' : 'Sync Roster to Database ⚡'}</span>
                   </button>
                 </div>
 
-                <div className="p-3 bg-[#084746]/50 border border-emerald-500/30 rounded-xl flex items-center justify-between text-xs text-emerald-300 font-mono mb-4">
+                <div className="p-3 bg-kclmc-forest/50 border border-emerald-500/30 rounded-xl flex items-center justify-between text-xs text-emerald-300 font-mono mb-4">
                   <span>🛡️ <strong>ETL Survivor Rule Active:</strong> Syncing will safely ingest new sales while preserving any manually curated full names in your database. Single-word names from KCLSU will not overwrite existing first names.</span>
                 </div>
 
                 <div className="overflow-x-auto">
                   <table className="w-full text-left font-mono">
-                    <thead className="bg-[#041F1E] text-zinc-400 text-xs uppercase tracking-wider border-b border-[#084746]">
+                    <thead className="bg-kclmc-pine text-zinc-400 text-xs uppercase tracking-wider border-b border-kclmc-forest">
                       <tr>
                         <th className="p-4 font-bold text-white">Student / Associate ID</th>
                         <th className="p-4 font-bold text-white">Member Name</th>
@@ -628,10 +628,10 @@ export default function ReconcilePage() {
                         <th className="p-4">Purchase Date</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-[#084746]/60 text-xs">
+                    <tbody className="divide-y divide-kclmc-forest/60 text-xs">
                       {parsedMembers.slice(0, 10).map((m, i) => (
-                        <tr key={i} className="hover:bg-[#084746]/30 transition-colors">
-                          <td className="p-4 text-[#FFBD59] font-bold">
+                        <tr key={i} className="hover:bg-kclmc-forest/30 transition-colors">
+                          <td className="p-4 text-kclmc-gold font-bold">
                             <div className="flex items-center gap-1.5">
                               <span>{m.cardNumber}</span>
                               {m.isAssociate && (
@@ -656,7 +656,7 @@ export default function ReconcilePage() {
                               className={`px-2 py-0.5 rounded ${
                                 m.tier === 'recreational'
                                   ? 'bg-emerald-950 text-emerald-300'
-                                  : 'bg-[#084746] text-[#FFBD59]'
+                                  : 'bg-kclmc-forest text-kclmc-gold'
                               }`}
                             >
                               {m.tier}
@@ -669,7 +669,7 @@ export default function ReconcilePage() {
                     </tbody>
                   </table>
                   {parsedMembers.length > 10 && (
-                    <div className="p-3 text-center text-zinc-400 text-xs bg-[#041F1E]/50 border-t border-[#084746]">
+                    <div className="p-3 text-center text-zinc-400 text-xs bg-kclmc-pine/50 border-t border-kclmc-forest">
                       + {parsedMembers.length - 10} more members in upload
                     </div>
                   )}
@@ -684,10 +684,10 @@ export default function ReconcilePage() {
           <div className="space-y-8">
             {/* Summary Metrics */}
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-              <div className="p-4 bg-[#052322] border border-[#084746] rounded-2xl">
+              <div className="p-4 bg-kclmc-green border border-kclmc-forest rounded-2xl">
                 <span className="text-zinc-400 font-mono text-[11px] uppercase block">Issued Associate IDs</span>
                 <div className="mt-2 flex items-baseline gap-2">
-                  <span className="text-2xl font-black font-heading text-[#FFBD59]">{dbStats?.associateCount ?? 0}</span>
+                  <span className="text-2xl font-black font-heading text-kclmc-gold">{dbStats?.associateCount ?? 0}</span>
                   <span className="text-xs text-zinc-400 font-mono">Non-KCL / External</span>
                 </div>
                 <span className="text-[10px] text-zinc-400 font-mono mt-1 block">
@@ -695,7 +695,7 @@ export default function ReconcilePage() {
                 </span>
               </div>
 
-              <div className="p-4 bg-[#052322] border border-[#084746] rounded-2xl">
+              <div className="p-4 bg-kclmc-green border border-kclmc-forest rounded-2xl">
                 <span className="text-zinc-400 font-mono text-[11px] uppercase block">Awaiting KCLSU Processing</span>
                 <div className="mt-2 flex items-baseline gap-2">
                   <span className="text-2xl font-black font-heading text-amber-400">{dbStats?.awaitingSuCount ?? 0}</span>
@@ -706,7 +706,7 @@ export default function ReconcilePage() {
                 </span>
               </div>
 
-              <div className="p-4 bg-[#052322] border border-[#084746] rounded-2xl">
+              <div className="p-4 bg-kclmc-green border border-kclmc-forest rounded-2xl">
                 <span className="text-zinc-400 font-mono text-[11px] uppercase block">Next Auto-Generated ID</span>
                 <div className="mt-2 flex items-baseline gap-2">
                   <span className="text-2xl font-black font-mono text-emerald-400">{dbStats?.nextAssociateId ?? 'ASSOC-2601'}</span>
@@ -718,10 +718,10 @@ export default function ReconcilePage() {
             </div>
 
             {/* Issue Custom Associate ID Card */}
-            <div className="bg-[#052322] border-2 border-[#FFBD59]/40 rounded-3xl p-6 md:p-8 shadow-2xl">
-              <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 mb-6 pb-4 border-b border-[#084746]">
+            <div className="bg-kclmc-green border-2 border-kclmc-gold/40 rounded-3xl p-6 md:p-8 shadow-2xl">
+              <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 mb-6 pb-4 border-b border-kclmc-forest">
                 <div>
-                  <span className="text-[10px] font-mono uppercase tracking-widest text-[#FFBD59] bg-[#041F1E] px-2.5 py-1 rounded border border-[#FFBD59]/30">
+                  <span className="text-[10px] font-mono uppercase tracking-widest text-kclmc-gold bg-kclmc-pine px-2.5 py-1 rounded border border-kclmc-gold/30">
                     Manual Associate Onboarding
                   </span>
                   <h2 className="text-xl font-black font-heading uppercase text-white mt-2">
@@ -745,7 +745,7 @@ export default function ReconcilePage() {
                       value={assocFullName}
                       onChange={e => setAssocFullName(e.target.value)}
                       placeholder="e.g. Tommy Caldwell"
-                      className="w-full bg-[#041F1E] border border-[#084746] focus:border-[#FFBD59] rounded-xl px-4 py-2.5 text-sm text-white font-sans outline-none"
+                      className="w-full bg-kclmc-pine border border-kclmc-forest focus:border-kclmc-gold rounded-xl px-4 py-2.5 text-sm text-white font-sans outline-none"
                     />
                   </div>
 
@@ -755,7 +755,7 @@ export default function ReconcilePage() {
                       <button
                         type="button"
                         onClick={() => setAssocCustomId(dbStats?.nextAssociateId || 'ASSOC-2601')}
-                        className="text-[10px] font-mono text-[#FFBD59] hover:underline cursor-pointer"
+                        className="text-[10px] font-mono text-kclmc-gold hover:underline cursor-pointer"
                       >
                         Reset to {dbStats?.nextAssociateId || 'ASSOC-2601'}
                       </button>
@@ -765,7 +765,7 @@ export default function ReconcilePage() {
                       value={assocCustomId}
                       onChange={e => setAssocCustomId(e.target.value.toUpperCase())}
                       placeholder={dbStats?.nextAssociateId || 'ASSOC-2601'}
-                      className="w-full bg-[#041F1E] border border-[#084746] focus:border-[#FFBD59] rounded-xl px-4 py-2.5 text-sm text-[#FFBD59] font-mono uppercase tracking-wider outline-none"
+                      className="w-full bg-kclmc-pine border border-kclmc-forest focus:border-kclmc-gold rounded-xl px-4 py-2.5 text-sm text-kclmc-gold font-mono uppercase tracking-wider outline-none"
                     />
                   </div>
 
@@ -776,7 +776,7 @@ export default function ReconcilePage() {
                     <select
                       value={assocTier}
                       onChange={e => setAssocTier(e.target.value as 'social' | 'recreational')}
-                      className="w-full bg-[#041F1E] border border-[#084746] focus:border-[#FFBD59] rounded-xl px-4 py-2.5 text-sm text-white font-sans outline-none cursor-pointer"
+                      className="w-full bg-kclmc-pine border border-kclmc-forest focus:border-kclmc-gold rounded-xl px-4 py-2.5 text-sm text-white font-sans outline-none cursor-pointer"
                     >
                       <option value="recreational">Recreational (£45 — Full Trips &amp; Gear)</option>
                       <option value="social">Social (£15 — Bouldering &amp; Socials)</option>
@@ -794,7 +794,7 @@ export default function ReconcilePage() {
                       value={assocEmail}
                       onChange={e => setAssocEmail(e.target.value)}
                       placeholder="climber@gmail.com"
-                      className="w-full bg-[#041F1E] border border-[#084746] focus:border-[#FFBD59] rounded-xl px-4 py-2.5 text-sm text-white font-sans outline-none"
+                      className="w-full bg-kclmc-pine border border-kclmc-forest focus:border-kclmc-gold rounded-xl px-4 py-2.5 text-sm text-white font-sans outline-none"
                     />
                   </div>
 
@@ -805,7 +805,7 @@ export default function ReconcilePage() {
                     <select
                       value={assocUniversity}
                       onChange={e => setAssocUniversity(e.target.value)}
-                      className="w-full bg-[#041F1E] border border-[#084746] focus:border-[#FFBD59] rounded-xl px-4 py-2.5 text-sm text-white font-sans outline-none cursor-pointer"
+                      className="w-full bg-kclmc-pine border border-kclmc-forest focus:border-kclmc-gold rounded-xl px-4 py-2.5 text-sm text-white font-sans outline-none cursor-pointer"
                     >
                       {UNIVERSITIES.map(u => (
                         <option key={u} value={u}>
@@ -822,7 +822,7 @@ export default function ReconcilePage() {
                     <select
                       value={assocSuStatus}
                       onChange={e => setAssocSuStatus(e.target.value as 'awaiting_su' | 'verified')}
-                      className="w-full bg-[#041F1E] border border-[#084746] focus:border-[#FFBD59] rounded-xl px-4 py-2.5 text-sm text-white font-sans outline-none cursor-pointer"
+                      className="w-full bg-kclmc-pine border border-kclmc-forest focus:border-kclmc-gold rounded-xl px-4 py-2.5 text-sm text-white font-sans outline-none cursor-pointer"
                     >
                       <option value="awaiting_su">⏳ Awaiting KCLSU Processing (Pass Active)</option>
                       <option value="verified">✔ Verified / Paid</option>
@@ -840,7 +840,7 @@ export default function ReconcilePage() {
                       value={assocCustomUniversity}
                       onChange={e => setAssocCustomUniversity(e.target.value)}
                       placeholder="e.g. University of Bristol / KCL Alumni"
-                      className="w-full bg-[#041F1E] border border-[#084746] focus:border-[#FFBD59] rounded-xl px-4 py-2.5 text-sm text-white font-sans outline-none"
+                      className="w-full bg-kclmc-pine border border-kclmc-forest focus:border-kclmc-gold rounded-xl px-4 py-2.5 text-sm text-white font-sans outline-none"
                     />
                   </div>
                 )}
@@ -852,7 +852,7 @@ export default function ReconcilePage() {
                   <button
                     type="submit"
                     disabled={assocCreating || !assocFullName.trim()}
-                    className="px-6 py-3 bg-[#FFBD59] hover:bg-[#FFE0A3] disabled:opacity-50 text-[#052322] font-heading font-black text-xs uppercase tracking-wider rounded-xl transition-all shadow-md cursor-pointer shrink-0"
+                    className="px-6 py-3 bg-kclmc-gold hover:bg-kclmc-goldLight disabled:opacity-50 text-kclmc-green font-heading font-black text-xs uppercase tracking-wider rounded-xl transition-all shadow-md cursor-pointer shrink-0"
                   >
                     {assocCreating ? 'Issuing ID...' : '➕ Issue Associate ID & Activate'}
                   </button>
@@ -875,7 +875,7 @@ export default function ReconcilePage() {
                     <button
                       type="button"
                       onClick={() => copyAssociateInvite(assocFeedback.member!)}
-                      className="px-3.5 py-2 bg-[#FFBD59] text-[#052322] font-heading font-black uppercase tracking-wider rounded-xl hover:bg-white transition-colors cursor-pointer shrink-0"
+                      className="px-3.5 py-2 bg-kclmc-gold text-kclmc-green font-heading font-black uppercase tracking-wider rounded-xl hover:bg-white transition-colors cursor-pointer shrink-0"
                     >
                       {copiedId === assocFeedback.member.cardNumber
                         ? '✓ Login Instructions Copied!'
@@ -887,8 +887,8 @@ export default function ReconcilePage() {
             </div>
 
             {/* Roster & Associate Management Table */}
-            <div className="bg-[#052322] border border-[#084746] rounded-3xl overflow-hidden shadow-2xl">
-              <div className="p-5 border-b border-[#084746] bg-[#041F1E]/80 flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+            <div className="bg-kclmc-green border border-kclmc-forest rounded-3xl overflow-hidden shadow-2xl">
+              <div className="p-5 border-b border-kclmc-forest bg-kclmc-pine/80 flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
                 <div>
                   <h2 className="text-base font-bold font-heading uppercase text-white tracking-wide">
                     Associate &amp; Member Roster Management
@@ -899,12 +899,12 @@ export default function ReconcilePage() {
                 </div>
 
                 <div className="flex flex-wrap items-center gap-2 w-full md:w-auto">
-                  <div className="flex bg-[#052322] p-1 rounded-xl border border-[#084746] font-mono text-[11px]">
+                  <div className="flex bg-kclmc-green p-1 rounded-xl border border-kclmc-forest font-mono text-[11px]">
                     <button
                       type="button"
                       onClick={() => setRosterFilter('associates')}
                       className={`px-3 py-1.5 rounded-lg transition-colors cursor-pointer ${
-                        rosterFilter === 'associates' ? 'bg-[#FFBD59] text-[#052322] font-bold' : 'text-zinc-400 hover:text-white'
+                        rosterFilter === 'associates' ? 'bg-kclmc-gold text-kclmc-green font-bold' : 'text-zinc-400 hover:text-white'
                       }`}
                     >
                       Associates ({dbStats?.associateCount ?? 0})
@@ -913,7 +913,7 @@ export default function ReconcilePage() {
                       type="button"
                       onClick={() => setRosterFilter('awaiting_su')}
                       className={`px-3 py-1.5 rounded-lg transition-colors cursor-pointer ${
-                        rosterFilter === 'awaiting_su' ? 'bg-[#FFBD59] text-[#052322] font-bold' : 'text-zinc-400 hover:text-white'
+                        rosterFilter === 'awaiting_su' ? 'bg-kclmc-gold text-kclmc-green font-bold' : 'text-zinc-400 hover:text-white'
                       }`}
                     >
                       Awaiting SU ({dbStats?.awaitingSuCount ?? 0})
@@ -922,7 +922,7 @@ export default function ReconcilePage() {
                       type="button"
                       onClick={() => setRosterFilter('all')}
                       className={`px-3 py-1.5 rounded-lg transition-colors cursor-pointer ${
-                        rosterFilter === 'all' ? 'bg-[#FFBD59] text-[#052322] font-bold' : 'text-zinc-400 hover:text-white'
+                        rosterFilter === 'all' ? 'bg-kclmc-gold text-kclmc-green font-bold' : 'text-zinc-400 hover:text-white'
                       }`}
                     >
                       All Roster ({rosterMembers.length})
@@ -934,14 +934,14 @@ export default function ReconcilePage() {
                     value={rosterSearch}
                     onChange={e => setRosterSearch(e.target.value)}
                     placeholder="Search ID, name, email..."
-                    className="bg-[#052322] border border-[#084746] focus:border-[#FFBD59] rounded-xl px-3 py-1.5 text-xs font-mono text-white outline-none"
+                    className="bg-kclmc-green border border-kclmc-forest focus:border-kclmc-gold rounded-xl px-3 py-1.5 text-xs font-mono text-white outline-none"
                   />
                 </div>
               </div>
 
               <div className="overflow-x-auto">
                 <table className="w-full text-left font-mono">
-                  <thead className="bg-[#041F1E] text-zinc-400 text-xs uppercase tracking-wider border-b border-[#084746]">
+                  <thead className="bg-kclmc-pine text-zinc-400 text-xs uppercase tracking-wider border-b border-kclmc-forest">
                     <tr>
                       <th className="p-4 font-bold text-white">Member ID</th>
                       <th className="p-4 font-bold text-white">Name &amp; Affiliation</th>
@@ -950,7 +950,7 @@ export default function ReconcilePage() {
                       <th className="p-4 text-right">Actions</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-[#084746]/60 text-xs">
+                  <tbody className="divide-y divide-kclmc-forest/60 text-xs">
                     {filteredRosterMembers.length === 0 ? (
                       <tr>
                         <td colSpan={5} className="p-8 text-center text-zinc-400 font-mono">
@@ -966,11 +966,11 @@ export default function ReconcilePage() {
                         const status = m.suStatus || 'verified';
 
                         return (
-                          <tr key={m.cardNumber} className="hover:bg-[#084746]/30 transition-colors">
+                          <tr key={m.cardNumber} className="hover:bg-kclmc-forest/30 transition-colors">
                             <td className="p-4 align-top">
-                              <div className="font-bold text-[#FFBD59]">{m.cardNumber}</div>
+                              <div className="font-bold text-kclmc-gold">{m.cardNumber}</div>
                               {isAssoc && (
-                                <span className="inline-block mt-1 px-1.5 py-0.5 rounded text-[9px] bg-[#084746] text-[#FFBD59] border border-[#FFBD59]/30">
+                                <span className="inline-block mt-1 px-1.5 py-0.5 rounded text-[9px] bg-kclmc-forest text-kclmc-gold border border-kclmc-gold/30">
                                   🤝 ASSOCIATE
                                 </span>
                               )}
@@ -984,21 +984,21 @@ export default function ReconcilePage() {
                                     value={editingRow.fullName}
                                     onChange={e => setEditingRow({ ...editingRow, fullName: e.target.value })}
                                     placeholder="Full Name"
-                                    className="w-full bg-[#041F1E] border border-[#FFBD59]/50 rounded-lg px-2.5 py-1.5 text-xs text-white"
+                                    className="w-full bg-kclmc-pine border border-kclmc-gold/50 rounded-lg px-2.5 py-1.5 text-xs text-white"
                                   />
                                   <input
                                     type="email"
                                     value={editingRow.email}
                                     onChange={e => setEditingRow({ ...editingRow, email: e.target.value })}
                                     placeholder="Email address"
-                                    className="w-full bg-[#041F1E] border border-[#084746] rounded-lg px-2.5 py-1.5 text-xs text-white font-mono"
+                                    className="w-full bg-kclmc-pine border border-kclmc-forest rounded-lg px-2.5 py-1.5 text-xs text-white font-mono"
                                   />
                                   <input
                                     type="text"
                                     value={editingRow.university}
                                     onChange={e => setEditingRow({ ...editingRow, university: e.target.value })}
                                     placeholder="University / Affiliation"
-                                    className="w-full bg-[#041F1E] border border-[#084746] rounded-lg px-2.5 py-1.5 text-xs text-white"
+                                    className="w-full bg-kclmc-pine border border-kclmc-forest rounded-lg px-2.5 py-1.5 text-xs text-white"
                                   />
                                 </div>
                               ) : (
@@ -1015,7 +1015,7 @@ export default function ReconcilePage() {
                                 <select
                                   value={editingRow.tier}
                                   onChange={e => setEditingRow({ ...editingRow, tier: e.target.value as 'social' | 'recreational' })}
-                                  className="bg-[#041F1E] border border-[#FFBD59]/50 rounded-lg px-2 py-1 text-xs text-white"
+                                  className="bg-kclmc-pine border border-kclmc-gold/50 rounded-lg px-2 py-1 text-xs text-white"
                                 >
                                   <option value="recreational">RECREATIONAL</option>
                                   <option value="social">SOCIAL</option>
@@ -1026,7 +1026,7 @@ export default function ReconcilePage() {
                                     className={`px-2 py-0.5 rounded uppercase text-[10px] font-bold ${
                                       m.tier === 'recreational'
                                         ? 'bg-emerald-950 text-emerald-300 border border-emerald-500/30'
-                                        : 'bg-[#084746] text-[#FFBD59] border border-[#FFBD59]/30'
+                                        : 'bg-kclmc-forest text-kclmc-gold border border-kclmc-gold/30'
                                     }`}
                                   >
                                     {m.tier}
@@ -1056,7 +1056,7 @@ export default function ReconcilePage() {
                                       suStatus: e.target.value as 'verified' | 'awaiting_su' | 'revoked',
                                     })
                                   }
-                                  className="bg-[#041F1E] border border-[#FFBD59]/50 rounded-lg px-2 py-1 text-xs text-white"
+                                  className="bg-kclmc-pine border border-kclmc-gold/50 rounded-lg px-2 py-1 text-xs text-white"
                                 >
                                   <option value="awaiting_su">AWAITING SU</option>
                                   <option value="verified">VERIFIED</option>
@@ -1111,7 +1111,7 @@ export default function ReconcilePage() {
                                   <button
                                     type="button"
                                     onClick={() => setEditingRow(null)}
-                                    className="px-2.5 py-1 bg-[#041F1E] text-zinc-300 rounded-lg text-[11px] hover:bg-[#084746] cursor-pointer"
+                                    className="px-2.5 py-1 bg-kclmc-pine text-zinc-300 rounded-lg text-[11px] hover:bg-kclmc-forest cursor-pointer"
                                   >
                                     Cancel
                                   </button>
@@ -1122,7 +1122,7 @@ export default function ReconcilePage() {
                                     <button
                                       type="button"
                                       onClick={() => copyAssociateInvite(m)}
-                                      className="px-2.5 py-1 bg-[#084746] hover:bg-[#0b5c5a] text-[#FFBD59] border border-[#FFBD59]/30 rounded-lg text-[10px] font-bold cursor-pointer"
+                                      className="px-2.5 py-1 bg-kclmc-forest hover:bg-kclmc-moss text-kclmc-gold border border-kclmc-gold/30 rounded-lg text-[10px] font-bold cursor-pointer"
                                       title="Copy login link and instructions for this Associate Member"
                                     >
                                       {copiedId === m.cardNumber ? '✓ Copied' : '📋 Invite'}
@@ -1140,7 +1140,7 @@ export default function ReconcilePage() {
                                         suStatus: m.suStatus || 'verified',
                                       })
                                     }
-                                    className="px-2.5 py-1 bg-[#041F1E] hover:bg-[#084746] text-zinc-200 border border-[#084746] rounded-lg text-[10px] cursor-pointer"
+                                    className="px-2.5 py-1 bg-kclmc-pine hover:bg-kclmc-forest text-zinc-200 border border-kclmc-forest rounded-lg text-[10px] cursor-pointer"
                                   >
                                     ✏️ Edit
                                   </button>
@@ -1174,8 +1174,8 @@ export default function ReconcilePage() {
             <div
               className={`border-2 border-dashed rounded-3xl p-8 sm:p-10 text-center transition-colors ${
                 dragActive
-                  ? 'border-[#FFBD59] bg-[#084746]/70'
-                  : 'border-[#084746] bg-[#052322] hover:border-[#FFBD59]/60'
+                  ? 'border-kclmc-gold bg-kclmc-forest/70'
+                  : 'border-kclmc-forest bg-kclmc-green hover:border-kclmc-gold/60'
               }`}
               onDragOver={(e) => {
                 e.preventDefault();
@@ -1192,7 +1192,7 @@ export default function ReconcilePage() {
                 The 3-tier matching engine will automatically pair payments to pending merch order passes.
               </p>
               <div className="flex justify-center items-center gap-3">
-                <label className="cursor-pointer px-5 py-2.5 bg-[#FFBD59] hover:bg-[#FFE0A3] text-[#052322] font-heading font-black text-xs uppercase tracking-wider rounded-xl transition-all shadow-md inline-block">
+                <label className="cursor-pointer px-5 py-2.5 bg-kclmc-gold hover:bg-kclmc-goldLight text-kclmc-green font-heading font-black text-xs uppercase tracking-wider rounded-xl transition-all shadow-md inline-block">
                   <span>Select CSV File</span>
                   <input
                     type="file"
@@ -1208,7 +1208,7 @@ export default function ReconcilePage() {
                 </label>
                 <button
                   onClick={loadSampleMerch}
-                  className="px-4 py-2.5 bg-[#084746] hover:bg-[#0a5857] text-[#FFBD59] border border-[#FFBD59]/40 font-heading font-black text-xs uppercase tracking-wider rounded-xl transition-all shadow-md"
+                  className="px-4 py-2.5 bg-kclmc-forest hover:bg-kclmc-moss text-kclmc-gold border border-kclmc-gold/40 font-heading font-black text-xs uppercase tracking-wider rounded-xl transition-all shadow-md"
                 >
                   Load Sample Data
                 </button>
@@ -1219,8 +1219,8 @@ export default function ReconcilePage() {
             {merchResults && (
               <div className="space-y-6">
                 {/* Matched */}
-                <div className="bg-[#052322] border border-emerald-500/40 rounded-2xl overflow-hidden shadow-xl">
-                  <div className="p-4 border-b border-[#084746] bg-[#041F1E]/80 flex justify-between items-center">
+                <div className="bg-kclmc-green border border-emerald-500/40 rounded-2xl overflow-hidden shadow-xl">
+                  <div className="p-4 border-b border-kclmc-forest bg-kclmc-pine/80 flex justify-between items-center">
                     <h2 className="text-xs font-mono uppercase font-bold text-emerald-400 flex items-center gap-2">
                       <span>✔ Matched Payments</span>
                       <span className="bg-emerald-950 text-emerald-300 px-2 py-0.5 rounded-full text-[10px]">
@@ -1235,7 +1235,7 @@ export default function ReconcilePage() {
                     ) : (
                       <ul className="space-y-2">
                         {merchResults.matched.map((m: any, i: number) => (
-                          <li key={i} className="flex justify-between items-center p-3 bg-[#041F1E] border border-[#084746] text-emerald-200 rounded-xl font-mono text-xs">
+                          <li key={i} className="flex justify-between items-center p-3 bg-kclmc-pine border border-kclmc-forest text-emerald-200 rounded-xl font-mono text-xs">
                             <span className="font-bold text-white">{m.orderCode}</span>
                             <span className="text-emerald-400 font-bold">£{m.amount}</span>
                           </li>
@@ -1246,8 +1246,8 @@ export default function ReconcilePage() {
                 </div>
 
                 {/* Partial */}
-                <div className="bg-[#052322] border border-amber-500/40 rounded-2xl overflow-hidden shadow-xl">
-                  <div className="p-4 border-b border-[#084746] bg-[#041F1E]/80 flex justify-between items-center">
+                <div className="bg-kclmc-green border border-amber-500/40 rounded-2xl overflow-hidden shadow-xl">
+                  <div className="p-4 border-b border-kclmc-forest bg-kclmc-pine/80 flex justify-between items-center">
                     <h2 className="text-xs font-mono uppercase font-bold text-amber-400 flex items-center gap-2">
                       <span>⏳ Partial Payments</span>
                       <span className="bg-amber-950 text-amber-300 px-2 py-0.5 rounded-full text-[10px]">
@@ -1262,7 +1262,7 @@ export default function ReconcilePage() {
                     ) : (
                       <ul className="space-y-2">
                         {merchResults.partial.map((m: any, i: number) => (
-                          <li key={i} className="flex justify-between items-center p-3 bg-[#041F1E] border border-[#084746] text-amber-200 rounded-xl font-mono text-xs">
+                          <li key={i} className="flex justify-between items-center p-3 bg-kclmc-pine border border-kclmc-forest text-amber-200 rounded-xl font-mono text-xs">
                             <span className="font-bold text-white">{m.orderCode}</span>
                             <span className="text-amber-400">Paid: £{m.amount} / Expected: £{m.expected}</span>
                           </li>
@@ -1273,8 +1273,8 @@ export default function ReconcilePage() {
                 </div>
 
                 {/* Orphan */}
-                <div className="bg-[#052322] border border-red-500/40 rounded-2xl overflow-hidden shadow-xl">
-                  <div className="p-4 border-b border-[#084746] bg-[#041F1E]/80 flex justify-between items-center">
+                <div className="bg-kclmc-green border border-red-500/40 rounded-2xl overflow-hidden shadow-xl">
+                  <div className="p-4 border-b border-kclmc-forest bg-kclmc-pine/80 flex justify-between items-center">
                     <h2 className="text-xs font-mono uppercase font-bold text-red-400 flex items-center gap-2">
                       <span>✖ Orphan Payments</span>
                       <span className="bg-red-950 text-red-300 px-2 py-0.5 rounded-full text-[10px]">
@@ -1289,7 +1289,7 @@ export default function ReconcilePage() {
                     ) : (
                       <ul className="space-y-2">
                         {merchResults.orphan.map((m: any, i: number) => (
-                          <li key={i} className="flex justify-between items-center p-3 bg-[#041F1E] border border-[#084746] text-red-200 rounded-xl font-mono text-xs">
+                          <li key={i} className="flex justify-between items-center p-3 bg-kclmc-pine border border-kclmc-forest text-red-200 rounded-xl font-mono text-xs">
                             <span className="font-bold text-white">{m.orderCode}</span>
                             <span className="flex items-center gap-4">
                               <span className="text-red-400 font-bold">£{m.amount}</span>

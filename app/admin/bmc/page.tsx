@@ -543,14 +543,14 @@ export default function BmcInsuranceAdminPage() {
 
 
   return (
-    <div className="min-h-screen bg-[#041F1E] text-slate-100 p-6 md:p-10 font-sans relative overflow-hidden topo-pattern">
+    <div className="min-h-screen bg-kclmc-pine text-slate-100 p-6 md:p-10 font-sans relative overflow-hidden topo-pattern">
       <div className="max-w-6xl mx-auto relative z-10">
         
         {/* Navigation Breadcrumb */}
         <div className="mb-6 flex items-center justify-between">
           <Link
             href="/admin"
-            className="inline-flex items-center gap-2 text-xs font-mono text-[#FFBD59] hover:text-white transition-colors"
+            className="inline-flex items-center gap-2 text-xs font-mono text-kclmc-gold hover:text-white transition-colors"
           >
             ← Back to Committee Dashboard
           </Link>
@@ -560,10 +560,10 @@ export default function BmcInsuranceAdminPage() {
         </div>
 
         {/* Header */}
-        <div className="border-b border-[#084746] pb-6 mb-8">
+        <div className="border-b border-kclmc-forest pb-6 mb-8">
           <div className="flex items-center gap-2 mb-2">
-            <span className="w-2.5 h-2.5 rounded-full bg-[#FFBD59] animate-pulse"></span>
-            <span className="text-xs font-mono uppercase tracking-wider text-[#FFBD59]">
+            <span className="w-2.5 h-2.5 rounded-full bg-kclmc-gold animate-pulse"></span>
+            <span className="text-xs font-mono uppercase tracking-wider text-kclmc-gold">
               Safety &amp; Compliance Engine
             </span>
           </div>
@@ -576,18 +576,18 @@ export default function BmcInsuranceAdminPage() {
         </div>
 
         {/* Main Tab Switcher */}
-        <div className="flex border-b border-[#084746] mb-8 gap-4">
+        <div className="flex border-b border-kclmc-forest mb-8 gap-4">
           <button
             onClick={() => setMainTab('broadcast')}
             className={`pb-3 font-heading font-black text-sm uppercase tracking-wider transition-all border-b-2 flex items-center gap-2 ${
               mainTab === 'broadcast'
-                ? 'border-[#FFBD59] text-[#FFBD59]'
+                ? 'border-kclmc-gold text-kclmc-gold'
                 : 'border-transparent text-zinc-400 hover:text-white'
             }`}
           >
             <span>✉️ 1. Broadcast &amp; Mail Merge</span>
             {recipients.length > 0 && (
-              <span className="bg-[#084746] text-white text-[10px] px-2 py-0.5 rounded-full font-mono">
+              <span className="bg-kclmc-forest text-white text-[10px] px-2 py-0.5 rounded-full font-mono">
                 {recipients.length} Rec
               </span>
             )}
@@ -597,7 +597,7 @@ export default function BmcInsuranceAdminPage() {
             onClick={() => setMainTab('responses')}
             className={`pb-3 font-heading font-black text-sm uppercase tracking-wider transition-all border-b-2 flex items-center gap-2 ${
               mainTab === 'responses'
-                ? 'border-[#FFBD59] text-[#FFBD59]'
+                ? 'border-kclmc-gold text-kclmc-gold'
                 : 'border-transparent text-zinc-400 hover:text-white'
             }`}
           >
@@ -614,18 +614,18 @@ export default function BmcInsuranceAdminPage() {
         {mainTab === 'broadcast' && (
           <>
             {/* Control Panel Card */}
-            <div className="bg-[#052322] border border-[#084746] rounded-2xl p-6 shadow-xl mb-8 space-y-6">
+            <div className="bg-kclmc-green border border-kclmc-forest rounded-2xl p-6 shadow-xl mb-8 space-y-6">
               <div className="grid md:grid-cols-2 gap-6">
                 {/* File Upload */}
                 <div>
-                  <label className="block text-xs font-mono font-bold uppercase tracking-wider text-[#FFBD59] mb-2">
+                  <label className="block text-xs font-mono font-bold uppercase tracking-wider text-kclmc-gold mb-2">
                     1. Upload KCLSU Purchasers Report (CSV)
                   </label>
                   <input
                     type="file"
                     accept=".csv"
                     onChange={handleFileUpload}
-                    className="block w-full text-xs text-zinc-300 file:mr-4 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-mono file:font-bold file:bg-[#FFBD59] file:text-[#041F1E] hover:file:bg-white cursor-pointer bg-[#041F1E] border border-[#084746] rounded-xl p-2"
+                    className="block w-full text-xs text-zinc-300 file:mr-4 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-mono file:font-bold file:bg-kclmc-gold file:text-kclmc-pine hover:file:bg-white cursor-pointer bg-kclmc-pine border border-kclmc-forest rounded-xl p-2"
                   />
                   <p className="text-[11px] text-zinc-400 mt-2 font-mono">
                     System automatically classifies Recreational [10002480], Social [10166870], and Upgrades [10188720].
@@ -634,7 +634,7 @@ export default function BmcInsuranceAdminPage() {
 
                 {/* Form URL Input */}
                 <div>
-                  <label className="block text-xs font-mono font-bold uppercase tracking-wider text-[#FFBD59] mb-2">
+                  <label className="block text-xs font-mono font-bold uppercase tracking-wider text-kclmc-gold mb-2">
                     2. Target Google Form URL
                   </label>
                   <input
@@ -645,7 +645,7 @@ export default function BmcInsuranceAdminPage() {
                       if (csvText) processCsv(csvText, e.target.value);
                     }}
                     placeholder="https://docs.google.com/forms/d/e/.../viewform"
-                    className="w-full bg-[#041F1E] border border-[#084746] rounded-xl px-4 py-2 text-xs font-mono text-white focus:outline-none focus:border-[#FFBD59]"
+                    className="w-full bg-kclmc-pine border border-kclmc-forest rounded-xl px-4 py-2 text-xs font-mono text-white focus:outline-none focus:border-kclmc-gold"
                   />
                   <p className="text-[11px] text-emerald-400 mt-2 font-mono">
                     ⚡ Auto pre-fills Forename, Surname, and Student status for each member.
@@ -658,23 +658,23 @@ export default function BmcInsuranceAdminPage() {
             {stats && (
               <div className="space-y-4 mb-8">
                 <div className="grid grid-cols-2 sm:grid-cols-5 gap-4">
-                  <div className="bg-[#052322] border border-[#084746] p-4 rounded-xl">
+                  <div className="bg-kclmc-green border border-kclmc-forest p-4 rounded-xl">
                     <p className="text-zinc-400 text-[10px] font-mono uppercase">Total Rows</p>
                     <p className="text-2xl font-black font-heading text-white">{stats.totalRows}</p>
                   </div>
-                  <div className="bg-[#052322] border border-[#084746] p-4 rounded-xl">
+                  <div className="bg-kclmc-green border border-kclmc-forest p-4 rounded-xl">
                     <p className="text-zinc-400 text-[10px] font-mono uppercase">Unique Members</p>
                     <p className="text-2xl font-black font-heading text-white">{stats.totalUniqueMembers}</p>
                   </div>
-                  <div className="bg-[#052322] border border-emerald-800/80 p-4 rounded-xl bg-emerald-950/20">
+                  <div className="bg-kclmc-green border border-emerald-800/80 p-4 rounded-xl bg-emerald-950/20">
                     <p className="text-emerald-400 text-[10px] font-mono uppercase">Recreational (Eligible)</p>
                     <p className="text-2xl font-black font-heading text-emerald-400">{stats.recreationalCount}</p>
                   </div>
-                  <div className="bg-[#052322] border border-amber-800/80 p-4 rounded-xl bg-amber-950/20">
+                  <div className="bg-kclmc-green border border-amber-800/80 p-4 rounded-xl bg-amber-950/20">
                     <p className="text-amber-400 text-[10px] font-mono uppercase">Upgraded (Social➔Rec)</p>
                     <p className="text-2xl font-black font-heading text-amber-400">{stats.upgradedCount}</p>
                   </div>
-                  <div className="bg-[#052322] border border-zinc-800 p-4 rounded-xl">
+                  <div className="bg-kclmc-green border border-zinc-800 p-4 rounded-xl">
                     <p className="text-zinc-400 text-[10px] font-mono uppercase">Social Only (Excluded)</p>
                     <p className="text-2xl font-black font-heading text-zinc-400">{stats.socialCount}</p>
                   </div>
@@ -683,7 +683,7 @@ export default function BmcInsuranceAdminPage() {
                 {/* Anti-Duplicate Tracking Ribbon */}
                 {recipients.length > 0 && (
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                    <div className="bg-[#052322] border border-emerald-700/80 p-4 rounded-xl bg-emerald-950/30 flex items-center justify-between">
+                    <div className="bg-kclmc-green border border-emerald-700/80 p-4 rounded-xl bg-emerald-950/30 flex items-center justify-between">
                       <div>
                         <p className="text-emerald-400 text-[10px] font-mono uppercase font-bold">Total Rec in Report</p>
                         <p className="text-2xl font-black font-heading text-white">{recipients.length}</p>
@@ -691,7 +691,7 @@ export default function BmcInsuranceAdminPage() {
                       <span className="text-3xl">🏔️</span>
                     </div>
 
-                    <div className="bg-[#052322] border border-emerald-800/80 p-4 rounded-xl bg-emerald-950/20 flex items-center justify-between">
+                    <div className="bg-kclmc-green border border-emerald-800/80 p-4 rounded-xl bg-emerald-950/20 flex items-center justify-between">
                       <div>
                         <p className="text-emerald-400 text-[10px] font-mono uppercase font-bold">Already Emailed (Protected)</p>
                         <p className="text-2xl font-black font-heading text-emerald-300">{alreadySentCount}</p>
@@ -701,7 +701,7 @@ export default function BmcInsuranceAdminPage() {
                       </span>
                     </div>
 
-                    <div className="bg-[#052322] border border-amber-800/80 p-4 rounded-xl bg-amber-950/20 flex items-center justify-between">
+                    <div className="bg-kclmc-green border border-amber-800/80 p-4 rounded-xl bg-amber-950/20 flex items-center justify-between">
                       <div>
                         <p className="text-amber-400 text-[10px] font-mono uppercase font-bold">New Members (Pending)</p>
                         <p className="text-2xl font-black font-heading text-amber-300">{unsentCount}</p>
@@ -721,29 +721,29 @@ export default function BmcInsuranceAdminPage() {
 
             {/* Actions Bar */}
             {recipients.length > 0 && (
-              <div className="flex flex-wrap items-center justify-between gap-4 mb-6 bg-[#052322] p-4 rounded-2xl border border-[#084746]">
+              <div className="flex flex-wrap items-center justify-between gap-4 mb-6 bg-kclmc-green p-4 rounded-2xl border border-kclmc-forest">
                 <div className="flex flex-wrap items-center gap-3">
                   <button
                     onClick={downloadMailMergeCsv}
-                    className="px-4 py-2 bg-[#FFBD59] hover:bg-white text-[#041F1E] font-heading font-black text-xs uppercase tracking-wider rounded-xl transition-colors shadow-md flex items-center gap-2"
+                    className="px-4 py-2 bg-kclmc-gold hover:bg-white text-kclmc-pine font-heading font-black text-xs uppercase tracking-wider rounded-xl transition-colors shadow-md flex items-center gap-2"
                   >
                     <span>📥 {skipAlreadySent && unsentCount < recipients.length ? `Download CSV (${unsentCount} Unsent)` : 'Download Mail Merge CSV'}</span>
                   </button>
 
                   <button
                     onClick={copyBccEmails}
-                    className="px-4 py-2 bg-[#084746] hover:bg-[#0d5f5e] text-white font-mono text-xs font-bold rounded-xl border border-[#0D5F5E] transition-colors"
+                    className="px-4 py-2 bg-kclmc-forest hover:bg-kclmc-moss text-white font-mono text-xs font-bold rounded-xl border border-kclmc-moss transition-colors"
                   >
                     {copiedBcc ? `✓ Copied ${targetRecipients.length} Emails!` : `📋 Copy BCC (${targetRecipients.length})`}
                   </button>
 
                   {/* Anti-Duplicate Skip Toggle */}
-                  <label className="flex items-center gap-2 bg-[#041F1E] px-3.5 py-2 rounded-xl border border-[#084746] cursor-pointer text-xs font-mono select-none hover:border-[#FFBD59]/60 transition-colors">
+                  <label className="flex items-center gap-2 bg-kclmc-pine px-3.5 py-2 rounded-xl border border-kclmc-forest cursor-pointer text-xs font-mono select-none hover:border-kclmc-gold/60 transition-colors">
                     <input
                       type="checkbox"
                       checked={skipAlreadySent}
                       onChange={(e) => setSkipAlreadySent(e.target.checked)}
-                      className="accent-[#FFBD59] w-4 h-4 rounded cursor-pointer"
+                      className="accent-kclmc-gold w-4 h-4 rounded cursor-pointer"
                     />
                     <span className="text-zinc-200">
                       Skip Emailed ({alreadySentCount})
@@ -754,7 +754,7 @@ export default function BmcInsuranceAdminPage() {
                   <button
                     onClick={markFirst25AsSent}
                     disabled={alreadySentCount >= 25}
-                    className="px-3.5 py-2 bg-[#041F1E] hover:bg-[#084746] disabled:opacity-40 text-[#FFBD59] font-mono text-xs font-bold rounded-xl border border-[#FFBD59]/60 hover:border-[#FFBD59] transition-colors flex items-center gap-1.5 cursor-pointer disabled:cursor-not-allowed"
+                    className="px-3.5 py-2 bg-kclmc-pine hover:bg-kclmc-forest disabled:opacity-40 text-kclmc-gold font-mono text-xs font-bold rounded-xl border border-kclmc-gold/60 hover:border-kclmc-gold transition-colors flex items-center gap-1.5 cursor-pointer disabled:cursor-not-allowed"
                     title="Mark the first 25 alphabetical members (Adam Dridi Bouzid to Gil Julian) as dispatched from earlier run"
                   >
                     <span>⚡ Mark First 25 Sent</span>
@@ -763,7 +763,7 @@ export default function BmcInsuranceAdminPage() {
                   {/* Reconcile Manager Button */}
                   <button
                     onClick={() => setShowReconcileModal(true)}
-                    className="px-3 py-2 bg-[#041F1E] hover:bg-[#084746] text-zinc-300 font-mono text-xs font-bold rounded-xl border border-[#084746] transition-colors flex items-center gap-1.5 cursor-pointer"
+                    className="px-3 py-2 bg-kclmc-pine hover:bg-kclmc-forest text-zinc-300 font-mono text-xs font-bold rounded-xl border border-kclmc-forest transition-colors flex items-center gap-1.5 cursor-pointer"
                     title="Open Dispatch &amp; Anti-Duplicate Reconciler"
                   >
                     <span>🛠️ Reconcile</span>
@@ -776,7 +776,7 @@ export default function BmcInsuranceAdminPage() {
                       setConfirmCheckbox(false);
                     }}
                     disabled={targetRecipients.length === 0}
-                    className="px-4 py-2 bg-emerald-500 hover:bg-emerald-400 disabled:bg-zinc-800 disabled:text-zinc-500 text-[#041F1E] font-heading font-black text-xs uppercase tracking-wider rounded-xl transition-colors shadow-md flex items-center gap-2 cursor-pointer disabled:cursor-not-allowed"
+                    className="px-4 py-2 bg-emerald-500 hover:bg-emerald-400 disabled:bg-zinc-800 disabled:text-zinc-500 text-kclmc-pine font-heading font-black text-xs uppercase tracking-wider rounded-xl transition-colors shadow-md flex items-center gap-2 cursor-pointer disabled:cursor-not-allowed"
                   >
                     {targetRecipients.length === 0 ? (
                       <span>✓ All {recipients.length} Rec Members Emailed</span>
@@ -790,7 +790,7 @@ export default function BmcInsuranceAdminPage() {
                   {/* Sender Config Indicator / Override Drawer Toggle */}
                   <button
                     onClick={() => setShowSettings(!showSettings)}
-                    className={`px-3 py-2 bg-[#041F1E] hover:bg-[#084746] font-mono text-xs rounded-xl border transition-colors flex items-center gap-1.5 ${
+                    className={`px-3 py-2 bg-kclmc-pine hover:bg-kclmc-forest font-mono text-xs rounded-xl border transition-colors flex items-center gap-1.5 ${
                       smtpUser || serverSmtp?.isConfigured
                         ? 'text-emerald-400 border-emerald-800/80'
                         : 'text-amber-400 border-amber-800/80'
@@ -798,18 +798,18 @@ export default function BmcInsuranceAdminPage() {
                     title="Sender credentials configuration"
                   >
                     <span>⚙️ Sender: {smtpUser || serverSmtp?.senderEmail || 'kclmc.committee@gmail.com'}</span>
-                    <span className="text-[10px] bg-[#052322] px-1.5 py-0.5 rounded border border-current">
+                    <span className="text-[10px] bg-kclmc-green px-1.5 py-0.5 rounded border border-current">
                       {smtpUser ? 'Custom' : serverSmtp?.isConfigured ? 'Env ✓' : 'Setup'}
                     </span>
                   </button>
                 </div>
 
                 {/* Sub Tab Switcher */}
-                <div className="flex bg-[#041F1E] p-1 rounded-xl border border-[#084746]">
+                <div className="flex bg-kclmc-pine p-1 rounded-xl border border-kclmc-forest">
                   <button
                     onClick={() => setSubTab('recipients')}
                     className={`px-3 py-1.5 rounded-lg text-xs font-mono font-bold transition-colors ${
-                      subTab === 'recipients' ? 'bg-[#FFBD59] text-[#041F1E]' : 'text-zinc-400 hover:text-white'
+                      subTab === 'recipients' ? 'bg-kclmc-gold text-kclmc-pine' : 'text-zinc-400 hover:text-white'
                     }`}
                   >
                     Roster ({filteredRecipients.length})
@@ -817,7 +817,7 @@ export default function BmcInsuranceAdminPage() {
                   <button
                     onClick={() => setSubTab('preview')}
                     className={`px-3 py-1.5 rounded-lg text-xs font-mono font-bold transition-colors ${
-                      subTab === 'preview' ? 'bg-[#FFBD59] text-[#041F1E]' : 'text-zinc-400 hover:text-white'
+                      subTab === 'preview' ? 'bg-kclmc-gold text-kclmc-pine' : 'text-zinc-400 hover:text-white'
                     }`}
                   >
                     Email Preview
@@ -828,9 +828,9 @@ export default function BmcInsuranceAdminPage() {
 
             {/* Sender Credentials Drawer */}
             {showSettings && (
-              <div className="bg-[#052322] border border-[#FFBD59]/40 rounded-2xl p-6 shadow-xl mb-6 space-y-4">
+              <div className="bg-kclmc-green border border-kclmc-gold/40 rounded-2xl p-6 shadow-xl mb-6 space-y-4">
                 <div className="flex items-center justify-between">
-                  <h3 className="font-heading font-black text-xs uppercase tracking-wider text-[#FFBD59]">
+                  <h3 className="font-heading font-black text-xs uppercase tracking-wider text-kclmc-gold">
                     ⚙️ SMTP / Gmail Dispatch Credentials
                   </h3>
                   <button
@@ -851,7 +851,7 @@ export default function BmcInsuranceAdminPage() {
                       value={smtpUser}
                       onChange={(e) => setSmtpUser(e.target.value)}
                       placeholder="kclmc.committee@gmail.com"
-                      className="w-full bg-[#041F1E] border border-[#084746] rounded-xl px-4 py-2 text-xs font-mono text-white focus:outline-none focus:border-[#FFBD59]"
+                      className="w-full bg-kclmc-pine border border-kclmc-forest rounded-xl px-4 py-2 text-xs font-mono text-white focus:outline-none focus:border-kclmc-gold"
                     />
                   </div>
                   <div>
@@ -863,12 +863,12 @@ export default function BmcInsuranceAdminPage() {
                       value={smtpPass}
                       onChange={(e) => setSmtpPass(e.target.value)}
                       placeholder="abcd efgh ijkl mnop"
-                      className="w-full bg-[#041F1E] border border-[#084746] rounded-xl px-4 py-2 text-xs font-mono text-white focus:outline-none focus:border-[#FFBD59]"
+                      className="w-full bg-kclmc-pine border border-kclmc-forest rounded-xl px-4 py-2 text-xs font-mono text-white focus:outline-none focus:border-kclmc-gold"
                     />
                   </div>
                 </div>
                 <p className="text-[11px] text-zinc-400 font-mono">
-                  💡 Note: Regular passwords will fail with 2FA. Generate an App Password at <a href="https://myaccount.google.com/apppasswords" target="_blank" rel="noreferrer" className="text-[#FFBD59] underline">myaccount.google.com/apppasswords</a>.
+                  💡 Note: Regular passwords will fail with 2FA. Generate an App Password at <a href="https://myaccount.google.com/apppasswords" target="_blank" rel="noreferrer" className="text-kclmc-gold underline">myaccount.google.com/apppasswords</a>.
                 </p>
               </div>
             )}
@@ -893,22 +893,22 @@ export default function BmcInsuranceAdminPage() {
 
             {/* Recipient Roster View */}
             {recipients.length > 0 && subTab === 'recipients' && (
-              <div className="bg-[#052322] border border-[#084746] rounded-2xl p-6 shadow-xl space-y-4">
+              <div className="bg-kclmc-green border border-kclmc-forest rounded-2xl p-6 shadow-xl space-y-4">
                 <div className="flex flex-wrap items-center justify-between gap-4">
                   <input
                     type="text"
                     value={searchFilter}
                     onChange={(e) => setSearchFilter(e.target.value)}
                     placeholder="Search member name, K-number, or email..."
-                    className="bg-[#041F1E] border border-[#084746] rounded-xl px-4 py-2 text-xs font-mono text-white w-full max-w-sm focus:outline-none focus:border-[#FFBD59]"
+                    className="bg-kclmc-pine border border-kclmc-forest rounded-xl px-4 py-2 text-xs font-mono text-white w-full max-w-sm focus:outline-none focus:border-kclmc-gold"
                   />
 
                   <div className="flex items-center gap-2">
-                    <div className="flex bg-[#041F1E] p-1 rounded-xl border border-[#084746] text-xs font-mono">
+                    <div className="flex bg-kclmc-pine p-1 rounded-xl border border-kclmc-forest text-xs font-mono">
                       <button
                         onClick={() => setFilterSentStatus('all')}
                         className={`px-2.5 py-1 rounded-lg transition-colors ${
-                          filterSentStatus === 'all' ? 'bg-[#FFBD59] text-[#041F1E] font-bold' : 'text-zinc-400 hover:text-white'
+                          filterSentStatus === 'all' ? 'bg-kclmc-gold text-kclmc-pine font-bold' : 'text-zinc-400 hover:text-white'
                         }`}
                       >
                         All ({allEnriched.length})
@@ -916,7 +916,7 @@ export default function BmcInsuranceAdminPage() {
                       <button
                         onClick={() => setFilterSentStatus('unsent')}
                         className={`px-2.5 py-1 rounded-lg transition-colors ${
-                          filterSentStatus === 'unsent' ? 'bg-amber-400 text-[#041F1E] font-bold' : 'text-zinc-400 hover:text-white'
+                          filterSentStatus === 'unsent' ? 'bg-amber-400 text-kclmc-pine font-bold' : 'text-zinc-400 hover:text-white'
                         }`}
                       >
                         ⚡ New ({unsentCount})
@@ -924,7 +924,7 @@ export default function BmcInsuranceAdminPage() {
                       <button
                         onClick={() => setFilterSentStatus('sent')}
                         className={`px-2.5 py-1 rounded-lg transition-colors ${
-                          filterSentStatus === 'sent' ? 'bg-emerald-400 text-[#041F1E] font-bold' : 'text-zinc-400 hover:text-white'
+                          filterSentStatus === 'sent' ? 'bg-emerald-400 text-kclmc-pine font-bold' : 'text-zinc-400 hover:text-white'
                         }`}
                       >
                         ✉️ Emailed ({alreadySentCount})
@@ -937,9 +937,9 @@ export default function BmcInsuranceAdminPage() {
                   </div>
                 </div>
 
-                <div className="overflow-x-auto rounded-xl border border-[#084746]">
+                <div className="overflow-x-auto rounded-xl border border-kclmc-forest">
                   <table className="w-full text-left text-xs font-sans">
-                    <thead className="bg-[#041F1E] text-zinc-400 font-mono uppercase text-[10px] border-b border-[#084746]">
+                    <thead className="bg-kclmc-pine text-zinc-400 font-mono uppercase text-[10px] border-b border-kclmc-forest">
                       <tr>
                         <th className="py-3 px-4">Student ID</th>
                         <th className="py-3 px-4">Member Name</th>
@@ -950,12 +950,12 @@ export default function BmcInsuranceAdminPage() {
                         <th className="py-3 px-4 text-right">Action</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-[#084746] text-zinc-300">
+                    <tbody className="divide-y divide-kclmc-forest text-zinc-300">
                       {filteredRecipients.map((m) => (
-                        <tr key={m.cardNumber} className="hover:bg-[#084746]/40 transition-colors">
+                        <tr key={m.cardNumber} className="hover:bg-kclmc-forest/40 transition-colors">
                           <td className="py-3 px-4 font-mono font-bold text-white">{m.cardNumber}</td>
                           <td className="py-3 px-4 font-medium text-white">{m.formattedName}</td>
-                          <td className="py-3 px-4 font-mono text-[#FFBD59]">{m.email}</td>
+                          <td className="py-3 px-4 font-mono text-kclmc-gold">{m.email}</td>
                           <td className="py-3 px-4">
                             {m.isUpgradedFromSocial ? (
                               <span className="bg-amber-950 text-amber-300 border border-amber-800 text-[10px] font-mono px-2 py-0.5 rounded">
@@ -995,7 +995,7 @@ export default function BmcInsuranceAdminPage() {
                               onClick={() => toggleMemberDispatched(m)}
                               className={`px-2 py-1 rounded-lg text-[10px] font-mono border transition-colors cursor-pointer ${
                                 m.isSent
-                                  ? 'bg-[#041F1E] text-zinc-400 border-zinc-700 hover:text-white hover:border-zinc-500'
+                                  ? 'bg-kclmc-pine text-zinc-400 border-zinc-700 hover:text-white hover:border-zinc-500'
                                   : 'bg-emerald-950/80 text-emerald-300 border-emerald-800 hover:bg-emerald-900 hover:border-emerald-500 font-bold'
                               }`}
                               title={m.isSent ? 'Mark this member as unsent' : 'Mark this member as already dispatched'}
@@ -1015,15 +1015,15 @@ export default function BmcInsuranceAdminPage() {
             {recipients.length > 0 && subTab === 'preview' && sampleEmail && sampleMember && (
               <div className="space-y-6">
                 {/* Member Switcher Toolbar */}
-                <div className="bg-[#052322] border border-[#084746] rounded-2xl p-4 shadow-xl flex flex-wrap items-center justify-between gap-4">
+                <div className="bg-kclmc-green border border-kclmc-forest rounded-2xl p-4 shadow-xl flex flex-wrap items-center justify-between gap-4">
                   <div className="flex flex-wrap items-center gap-3">
-                    <span className="text-xs font-mono text-[#FFBD59] font-bold uppercase tracking-wider">
+                    <span className="text-xs font-mono text-kclmc-gold font-bold uppercase tracking-wider">
                       Select Member to Preview:
                     </span>
                     <button
                       onClick={() => setSelectedPreviewIndex(prev => Math.max(0, prev - 1))}
                       disabled={validPreviewIndex === 0}
-                      className="px-3 py-1.5 text-xs font-mono bg-[#041F1E] border border-[#084746] hover:border-[#FFBD59] rounded-xl disabled:opacity-40 text-white transition-colors flex items-center gap-1"
+                      className="px-3 py-1.5 text-xs font-mono bg-kclmc-pine border border-kclmc-forest hover:border-kclmc-gold rounded-xl disabled:opacity-40 text-white transition-colors flex items-center gap-1"
                       title="Previous member"
                     >
                       ◀ Prev
@@ -1031,7 +1031,7 @@ export default function BmcInsuranceAdminPage() {
                     <select
                       value={validPreviewIndex}
                       onChange={(e) => setSelectedPreviewIndex(parseInt(e.target.value, 10))}
-                      className="bg-[#041F1E] border border-[#084746] text-white text-xs font-mono rounded-xl px-3 py-1.5 focus:outline-none focus:border-[#FFBD59] max-w-[280px] sm:max-w-md truncate"
+                      className="bg-kclmc-pine border border-kclmc-forest text-white text-xs font-mono rounded-xl px-3 py-1.5 focus:outline-none focus:border-kclmc-gold max-w-[280px] sm:max-w-md truncate"
                     >
                       {recipients.map((r, idx) => (
                         <option key={r.cardNumber} value={idx}>
@@ -1042,7 +1042,7 @@ export default function BmcInsuranceAdminPage() {
                     <button
                       onClick={() => setSelectedPreviewIndex(prev => Math.min(recipients.length - 1, prev + 1))}
                       disabled={validPreviewIndex === recipients.length - 1}
-                      className="px-3 py-1.5 text-xs font-mono bg-[#041F1E] border border-[#084746] hover:border-[#FFBD59] rounded-xl disabled:opacity-40 text-white transition-colors flex items-center gap-1"
+                      className="px-3 py-1.5 text-xs font-mono bg-kclmc-pine border border-kclmc-forest hover:border-kclmc-gold rounded-xl disabled:opacity-40 text-white transition-colors flex items-center gap-1"
                       title="Next member"
                     >
                       Next ▶
@@ -1071,10 +1071,10 @@ export default function BmcInsuranceAdminPage() {
                 </div>
 
                 <div className="grid lg:grid-cols-12 gap-8 items-start">
-                  <div className="lg:col-span-8 bg-[#052322] border border-[#084746] rounded-2xl p-6 shadow-xl">
-                    <div className="border-b border-[#084746] pb-4 mb-4">
+                  <div className="lg:col-span-8 bg-kclmc-green border border-kclmc-forest rounded-2xl p-6 shadow-xl">
+                    <div className="border-b border-kclmc-forest pb-4 mb-4">
                       <div className="flex items-center justify-between">
-                        <span className="text-[10px] font-mono uppercase text-[#FFBD59]">Subject Line:</span>
+                        <span className="text-[10px] font-mono uppercase text-kclmc-gold">Subject Line:</span>
                         <span className="text-[11px] font-mono text-emerald-400">
                           Recipient: {sampleMember.email}
                         </span>
@@ -1082,7 +1082,7 @@ export default function BmcInsuranceAdminPage() {
                       <h3 className="text-base font-bold text-white mt-1">{sampleEmail.subject}</h3>
                     </div>
 
-                    <div className="rounded-xl overflow-hidden border border-[#084746] bg-slate-200">
+                    <div className="rounded-xl overflow-hidden border border-kclmc-forest bg-slate-200">
                       <iframe
                         srcDoc={sampleEmail.html}
                         title="Email Preview"
@@ -1091,19 +1091,19 @@ export default function BmcInsuranceAdminPage() {
                     </div>
                   </div>
 
-                  <div className="lg:col-span-4 bg-[#052322] border border-[#084746] rounded-2xl p-6 shadow-xl space-y-4">
-                    <h3 className="font-heading font-black text-sm uppercase text-[#FFBD59] tracking-wider">
+                  <div className="lg:col-span-4 bg-kclmc-green border border-kclmc-forest rounded-2xl p-6 shadow-xl space-y-4">
+                    <h3 className="font-heading font-black text-sm uppercase text-kclmc-gold tracking-wider">
                       🧪 Send Test Email
                     </h3>
                     <p className="text-xs text-zinc-300 leading-relaxed font-sans">
                       Verify the personalized template in your inbox before broadcasting to all members.
                     </p>
 
-                    <div className="bg-[#041F1E] p-3.5 rounded-xl border border-[#084746] text-xs font-mono space-y-1.5">
+                    <div className="bg-kclmc-pine p-3.5 rounded-xl border border-kclmc-forest text-xs font-mono space-y-1.5">
                       <div className="text-zinc-400 text-[10px] uppercase font-bold tracking-wider">
                         Active Sample Recipient:
                       </div>
-                      <div className="text-[#FFBD59] font-bold text-sm">
+                      <div className="text-kclmc-gold font-bold text-sm">
                         {sampleMember.formattedName}
                       </div>
                       <div className="text-[11px] text-zinc-300 flex justify-between">
@@ -1121,14 +1121,14 @@ export default function BmcInsuranceAdminPage() {
                         value={testEmail}
                         onChange={(e) => setTestEmail(e.target.value)}
                         placeholder="committee@kclmc.org"
-                        className="w-full bg-[#041F1E] border border-[#084746] rounded-xl px-4 py-2 text-xs font-mono text-white focus:outline-none focus:border-[#FFBD59]"
+                        className="w-full bg-kclmc-pine border border-kclmc-forest rounded-xl px-4 py-2 text-xs font-mono text-white focus:outline-none focus:border-kclmc-gold"
                       />
                     </div>
 
                     <button
                       onClick={sendTestEmail}
                       disabled={sendingTest}
-                      className="w-full py-2.5 bg-[#084746] hover:bg-[#0d5f5e] text-white font-mono font-bold text-xs rounded-xl border border-[#0D5F5E] transition-colors disabled:opacity-50"
+                      className="w-full py-2.5 bg-kclmc-forest hover:bg-kclmc-moss text-white font-mono font-bold text-xs rounded-xl border border-kclmc-moss transition-colors disabled:opacity-50"
                     >
                       {sendingTest
                         ? 'Sending via SMTP...'
@@ -1147,9 +1147,9 @@ export default function BmcInsuranceAdminPage() {
                       </div>
                     )}
 
-                    <div className="pt-4 border-t border-[#084746]">
+                    <div className="pt-4 border-t border-kclmc-forest">
                       <span className="text-[10px] font-mono text-zinc-400 uppercase">CLI Command Alternative:</span>
-                      <pre className="mt-2 p-3 bg-[#041F1E] rounded-xl text-[11px] font-mono text-[#FFBD59] overflow-x-auto">
+                      <pre className="mt-2 p-3 bg-kclmc-pine rounded-xl text-[11px] font-mono text-kclmc-gold overflow-x-auto">
                         npx tsx scripts/send_bmc_insurance_emails.ts --test your-email@kcl.ac.uk
                       </pre>
                     </div>
@@ -1164,15 +1164,15 @@ export default function BmcInsuranceAdminPage() {
         {mainTab === 'responses' && (
           <>
             {/* Responses Upload Card */}
-            <div className="bg-[#052322] border border-[#084746] rounded-2xl p-6 shadow-xl mb-8 space-y-4">
-              <label className="block text-xs font-mono font-bold uppercase tracking-wider text-[#FFBD59]">
+            <div className="bg-kclmc-green border border-kclmc-forest rounded-2xl p-6 shadow-xl mb-8 space-y-4">
+              <label className="block text-xs font-mono font-bold uppercase tracking-wider text-kclmc-gold">
                 Upload Google Form Responses (CSV)
               </label>
               <input
                 type="file"
                 accept=".csv"
                 onChange={handleResponseFileUpload}
-                className="block w-full text-xs text-zinc-300 file:mr-4 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-mono file:font-bold file:bg-[#FFBD59] file:text-[#041F1E] hover:file:bg-white cursor-pointer bg-[#041F1E] border border-[#084746] rounded-xl p-2"
+                className="block w-full text-xs text-zinc-300 file:mr-4 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-mono file:font-bold file:bg-kclmc-gold file:text-kclmc-pine hover:file:bg-white cursor-pointer bg-kclmc-pine border border-kclmc-forest rounded-xl p-2"
               />
               <p className="text-xs text-zinc-300 leading-relaxed font-sans">
                 Export responses from Google Forms (Responses → View in Sheets → Download as CSV), then drop the CSV here. The engine automatically matches Forenames &amp; Surnames to active Recreational members and extracts verified phone numbers.
@@ -1182,19 +1182,19 @@ export default function BmcInsuranceAdminPage() {
             {/* Response Metrics Ribbon */}
             {responseStats && (
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 mb-8">
-                <div className="bg-[#052322] border border-[#084746] p-4 rounded-xl">
+                <div className="bg-kclmc-green border border-kclmc-forest p-4 rounded-xl">
                   <p className="text-zinc-400 text-[10px] font-mono uppercase">Form Submissions</p>
                   <p className="text-2xl font-black font-heading text-white">{responseStats.totalResponses}</p>
                 </div>
-                <div className="bg-[#052322] border border-emerald-800 p-4 rounded-xl bg-emerald-950/20">
+                <div className="bg-kclmc-green border border-emerald-800 p-4 rounded-xl bg-emerald-950/20">
                   <p className="text-emerald-400 text-[10px] font-mono uppercase">Matched to Roster</p>
                   <p className="text-2xl font-black font-heading text-emerald-400">{responseStats.matchedCount}</p>
                 </div>
-                <div className="bg-[#052322] border border-cyan-800 p-4 rounded-xl bg-cyan-950/20">
+                <div className="bg-kclmc-green border border-cyan-800 p-4 rounded-xl bg-cyan-950/20">
                   <p className="text-cyan-400 text-[10px] font-mono uppercase">Phone Numbers Extracted</p>
                   <p className="text-2xl font-black font-heading text-cyan-400">{responseStats.phoneNumbersFound}</p>
                 </div>
-                <div className="bg-[#052322] border border-zinc-800 p-4 rounded-xl">
+                <div className="bg-kclmc-green border border-zinc-800 p-4 rounded-xl">
                   <p className="text-zinc-400 text-[10px] font-mono uppercase">Unmatched Names</p>
                   <p className="text-2xl font-black font-heading text-zinc-400">{responseStats.unmatchedCount}</p>
                 </div>
@@ -1203,7 +1203,7 @@ export default function BmcInsuranceAdminPage() {
 
             {/* Sync Action Header */}
             {responseRecords.length > 0 && (
-              <div className="flex flex-wrap items-center justify-between gap-4 mb-6 bg-[#052322] p-4 rounded-2xl border border-[#084746]">
+              <div className="flex flex-wrap items-center justify-between gap-4 mb-6 bg-kclmc-green p-4 rounded-2xl border border-kclmc-forest">
                 <div>
                   <h3 className="font-heading font-black text-sm uppercase text-white">
                     Sync Verified Responses to Database
@@ -1216,7 +1216,7 @@ export default function BmcInsuranceAdminPage() {
                 <button
                   onClick={syncResponsesToDb}
                   disabled={syncingDb}
-                  className="px-5 py-2.5 bg-emerald-500 hover:bg-emerald-400 text-[#041F1E] font-heading font-black text-xs uppercase tracking-wider rounded-xl transition-colors shadow-md disabled:opacity-50 flex items-center gap-2"
+                  className="px-5 py-2.5 bg-emerald-500 hover:bg-emerald-400 text-kclmc-pine font-heading font-black text-xs uppercase tracking-wider rounded-xl transition-colors shadow-md disabled:opacity-50 flex items-center gap-2"
                 >
                   <span>{syncingDb ? 'Syncing Passes...' : '⚡ Sync Verified Passes to Database'}</span>
                 </button>
@@ -1237,23 +1237,23 @@ export default function BmcInsuranceAdminPage() {
 
             {/* Responses Table */}
             {responseRecords.length > 0 && (
-              <div className="bg-[#052322] border border-[#084746] rounded-2xl p-6 shadow-xl space-y-4">
+              <div className="bg-kclmc-green border border-kclmc-forest rounded-2xl p-6 shadow-xl space-y-4">
                 <div className="flex items-center justify-between gap-4">
                   <input
                     type="text"
                     value={responseSearchFilter}
                     onChange={(e) => setResponseSearchFilter(e.target.value)}
                     placeholder="Filter responses by name or phone..."
-                    className="bg-[#041F1E] border border-[#084746] rounded-xl px-4 py-2 text-xs font-mono text-white w-full max-w-sm focus:outline-none focus:border-[#FFBD59]"
+                    className="bg-kclmc-pine border border-kclmc-forest rounded-xl px-4 py-2 text-xs font-mono text-white w-full max-w-sm focus:outline-none focus:border-kclmc-gold"
                   />
                   <span className="text-xs font-mono text-zinc-400">
                     Showing {filteredResponses.length} of {responseRecords.length} submissions
                   </span>
                 </div>
 
-                <div className="overflow-x-auto rounded-xl border border-[#084746]">
+                <div className="overflow-x-auto rounded-xl border border-kclmc-forest">
                   <table className="w-full text-left text-xs font-sans">
-                    <thead className="bg-[#041F1E] text-zinc-400 font-mono uppercase text-[10px] border-b border-[#084746]">
+                    <thead className="bg-kclmc-pine text-zinc-400 font-mono uppercase text-[10px] border-b border-kclmc-forest">
                       <tr>
                         <th className="py-3 px-4">Member Name</th>
                         <th className="py-3 px-4">Matched Student ID</th>
@@ -1262,11 +1262,11 @@ export default function BmcInsuranceAdminPage() {
                         <th className="py-3 px-4">Match Status</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-[#084746] text-zinc-300">
+                    <tbody className="divide-y divide-kclmc-forest text-zinc-300">
                       {filteredResponses.map((r, idx) => (
-                        <tr key={idx} className="hover:bg-[#084746]/40 transition-colors">
+                        <tr key={idx} className="hover:bg-kclmc-forest/40 transition-colors">
                           <td className="py-3 px-4 font-medium text-white">{r.fullName}</td>
-                          <td className="py-3 px-4 font-mono font-bold text-[#FFBD59]">
+                          <td className="py-3 px-4 font-mono font-bold text-kclmc-gold">
                             {r.studentId || '—'}
                           </td>
                           <td className="py-3 px-4 font-mono text-emerald-300">{r.mobile || '—'}</td>
@@ -1299,14 +1299,14 @@ export default function BmcInsuranceAdminPage() {
       {/* Broadcast Confirmation Modal */}
       {showBroadcastModal && (
         <div className="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-          <div className="bg-[#052322] border border-[#084746] rounded-2xl max-w-lg w-full p-6 shadow-2xl space-y-5">
+          <div className="bg-kclmc-green border border-kclmc-forest rounded-2xl max-w-lg w-full p-6 shadow-2xl space-y-5">
             <div className="flex items-center gap-3">
               <span className="text-2xl">⚠️</span>
               <div>
                 <h3 className="font-heading font-black text-lg text-white uppercase tracking-wide">
                   Confirm Mass Email Broadcast
                 </h3>
-                <p className="text-xs font-mono text-[#FFBD59]">Safety &amp; Compliance Dispatch</p>
+                <p className="text-xs font-mono text-kclmc-gold">Safety &amp; Compliance Dispatch</p>
               </div>
             </div>
 
@@ -1323,7 +1323,7 @@ export default function BmcInsuranceAdminPage() {
                 </div>
 
                 {/* Live Progress Bar */}
-                <div className="w-full bg-[#041F1E] h-3.5 rounded-full overflow-hidden border border-[#084746] p-0.5">
+                <div className="w-full bg-kclmc-pine h-3.5 rounded-full overflow-hidden border border-kclmc-forest p-0.5">
                   <div
                     className="bg-emerald-400 h-full rounded-full transition-all duration-300 shadow-sm"
                     style={{
@@ -1332,9 +1332,9 @@ export default function BmcInsuranceAdminPage() {
                   />
                 </div>
 
-                <div className="bg-[#041F1E] p-3.5 rounded-xl border border-[#084746] text-xs font-mono text-zinc-300 space-y-1">
+                <div className="bg-kclmc-pine p-3.5 rounded-xl border border-kclmc-forest text-xs font-mono text-zinc-300 space-y-1">
                   <p className="text-zinc-400 text-[10px] uppercase font-bold">Current Target:</p>
-                  <p className="text-[#FFBD59] font-medium truncate">
+                  <p className="text-kclmc-gold font-medium truncate">
                     {broadcastProgress.currentName || 'Dispatching batch...'}
                   </p>
                   <p className="text-[11px] text-zinc-500 pt-1">
@@ -1357,7 +1357,7 @@ export default function BmcInsuranceAdminPage() {
               </div>
             ) : (
               <>
-                <div className="bg-[#041F1E] p-4 rounded-xl border border-[#084746] space-y-2.5 text-xs font-mono">
+                <div className="bg-kclmc-pine p-4 rounded-xl border border-kclmc-forest space-y-2.5 text-xs font-mono">
                   <div className="flex justify-between">
                     <span className="text-zinc-400">Total in Uploaded Roster:</span>
                     <span className="text-white font-bold">{recipients.length} Rec Members</span>
@@ -1376,7 +1376,7 @@ export default function BmcInsuranceAdminPage() {
                   </div>
                   <div className="flex justify-between">
                     <span className="text-zinc-400">Sender Account:</span>
-                    <span className="text-[#FFBD59]">
+                    <span className="text-kclmc-gold">
                       {smtpUser || serverSmtp?.senderEmail || 'kclmc.committee@gmail.com'}
                       {serverSmtp?.isConfigured && !smtpUser ? ' (Server Env)' : ''}
                     </span>
@@ -1393,13 +1393,13 @@ export default function BmcInsuranceAdminPage() {
                 </p>
 
                 {/* Mandatory Confirmation Checkbox Gate */}
-                <div className="bg-[#041F1E] p-3.5 rounded-xl border border-[#FFBD59]/40">
+                <div className="bg-kclmc-pine p-3.5 rounded-xl border border-kclmc-gold/40">
                   <label className="flex items-start gap-3 cursor-pointer text-xs font-sans text-white select-none">
                     <input
                       type="checkbox"
                       checked={confirmCheckbox}
                       onChange={(e) => setConfirmCheckbox(e.target.checked)}
-                      className="mt-0.5 accent-[#FFBD59] w-4 h-4 rounded cursor-pointer"
+                      className="mt-0.5 accent-kclmc-gold w-4 h-4 rounded cursor-pointer"
                     />
                     <span className="leading-snug">
                       I confirm that I want to dispatch official BMC Insurance emails to these <strong>{targetRecipients.length} member(s)</strong>.
@@ -1414,14 +1414,14 @@ export default function BmcInsuranceAdminPage() {
                       setConfirmCheckbox(false);
                     }}
                     disabled={broadcasting}
-                    className="px-4 py-2 bg-[#041F1E] hover:bg-[#084746] text-zinc-300 font-mono text-xs rounded-xl border border-[#084746] transition-colors cursor-pointer"
+                    className="px-4 py-2 bg-kclmc-pine hover:bg-kclmc-forest text-zinc-300 font-mono text-xs rounded-xl border border-kclmc-forest transition-colors cursor-pointer"
                   >
                     Cancel
                   </button>
                   <button
                     onClick={handleBroadcast}
                     disabled={broadcasting || !confirmCheckbox || targetRecipients.length === 0}
-                    className="px-5 py-2.5 bg-emerald-500 hover:bg-emerald-400 disabled:bg-zinc-800 disabled:text-zinc-500 text-[#041F1E] font-heading font-black text-xs uppercase tracking-wider rounded-xl transition-colors shadow-md disabled:cursor-not-allowed flex items-center gap-2 cursor-pointer"
+                    className="px-5 py-2.5 bg-emerald-500 hover:bg-emerald-400 disabled:bg-zinc-800 disabled:text-zinc-500 text-kclmc-pine font-heading font-black text-xs uppercase tracking-wider rounded-xl transition-colors shadow-md disabled:cursor-not-allowed flex items-center gap-2 cursor-pointer"
                   >
                     <span>🚀 Confirm &amp; Dispatch to {targetRecipients.length} Members</span>
                   </button>
@@ -1435,7 +1435,7 @@ export default function BmcInsuranceAdminPage() {
       {/* Reconcile & Dispatch Management Modal */}
       {showReconcileModal && (
         <div className="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-          <div className="bg-[#052322] border border-[#084746] rounded-2xl max-w-xl w-full p-6 shadow-2xl space-y-5 max-h-[90vh] overflow-y-auto">
+          <div className="bg-kclmc-green border border-kclmc-forest rounded-2xl max-w-xl w-full p-6 shadow-2xl space-y-5 max-h-[90vh] overflow-y-auto">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-3">
                 <span className="text-2xl">🛠️</span>
@@ -1443,7 +1443,7 @@ export default function BmcInsuranceAdminPage() {
                   <h3 className="font-heading font-black text-lg text-white uppercase tracking-wide">
                     Reconcile Dispatches &amp; Anti-Duplicate Log
                   </h3>
-                  <p className="text-xs font-mono text-[#FFBD59]">Manage Sent / Unsent Member State</p>
+                  <p className="text-xs font-mono text-kclmc-gold">Manage Sent / Unsent Member State</p>
                 </div>
               </div>
               <button
@@ -1455,7 +1455,7 @@ export default function BmcInsuranceAdminPage() {
             </div>
 
             {/* Quick Action: Mark First 25 */}
-            <div className="bg-[#041F1E] p-4 rounded-xl border border-[#084746] space-y-3">
+            <div className="bg-kclmc-pine p-4 rounded-xl border border-kclmc-forest space-y-3">
               <div className="flex items-center justify-between gap-3">
                 <div>
                   <h4 className="text-xs font-mono font-bold text-white uppercase">
@@ -1467,21 +1467,21 @@ export default function BmcInsuranceAdminPage() {
                 </div>
                 <button
                   onClick={markFirst25AsSent}
-                  className="px-3.5 py-2 bg-emerald-500 hover:bg-emerald-400 text-[#041F1E] font-heading font-black text-xs uppercase tracking-wider rounded-xl transition-colors shrink-0 cursor-pointer"
+                  className="px-3.5 py-2 bg-emerald-500 hover:bg-emerald-400 text-kclmc-pine font-heading font-black text-xs uppercase tracking-wider rounded-xl transition-colors shrink-0 cursor-pointer"
                 >
                   Mark 25 Sent
                 </button>
               </div>
 
               {recipients.length >= 25 && (
-                <div className="text-[11px] font-mono text-zinc-400 bg-[#052322] p-2.5 rounded-lg border border-[#084746]/60">
+                <div className="text-[11px] font-mono text-zinc-400 bg-kclmc-green p-2.5 rounded-lg border border-kclmc-forest/60">
                   <span className="text-emerald-400 font-bold">Covers:</span> {recipients[0]?.formattedName} ({recipients[0]?.cardNumber}) ... to ... {recipients[24]?.formattedName} ({recipients[24]?.cardNumber})
                 </div>
               )}
             </div>
 
             {/* Paste Custom List */}
-            <div className="bg-[#041F1E] p-4 rounded-xl border border-[#084746] space-y-3">
+            <div className="bg-kclmc-pine p-4 rounded-xl border border-kclmc-forest space-y-3">
               <h4 className="text-xs font-mono font-bold text-white uppercase">
                 📋 Paste Custom Sent List (Student IDs or Emails)
               </h4>
@@ -1493,12 +1493,12 @@ export default function BmcInsuranceAdminPage() {
                 onChange={(e) => setReconcileInputText(e.target.value)}
                 placeholder="K26135219, k23164943@kcl.ac.uk&#10;K25008223..."
                 rows={3}
-                className="w-full bg-[#052322] border border-[#084746] rounded-xl p-2.5 text-xs font-mono text-white focus:outline-none focus:border-[#FFBD59]"
+                className="w-full bg-kclmc-green border border-kclmc-forest rounded-xl p-2.5 text-xs font-mono text-white focus:outline-none focus:border-kclmc-gold"
               />
               <button
                 onClick={() => markCustomIdsAsSent(reconcileInputText)}
                 disabled={!reconcileInputText.trim()}
-                className="px-4 py-2 bg-[#FFBD59] hover:bg-white text-[#041F1E] font-heading font-black text-xs uppercase tracking-wider rounded-xl transition-colors disabled:opacity-40 cursor-pointer"
+                className="px-4 py-2 bg-kclmc-gold hover:bg-white text-kclmc-pine font-heading font-black text-xs uppercase tracking-wider rounded-xl transition-colors disabled:opacity-40 cursor-pointer"
               >
                 Mark Pasted Members as Sent
               </button>
@@ -1525,7 +1525,7 @@ export default function BmcInsuranceAdminPage() {
             <div className="flex justify-end pt-2">
               <button
                 onClick={() => setShowReconcileModal(false)}
-                className="px-4 py-2 bg-[#041F1E] hover:bg-[#084746] text-zinc-300 font-mono text-xs rounded-xl border border-[#084746] transition-colors cursor-pointer"
+                className="px-4 py-2 bg-kclmc-pine hover:bg-kclmc-forest text-zinc-300 font-mono text-xs rounded-xl border border-kclmc-forest transition-colors cursor-pointer"
               >
                 Close
               </button>

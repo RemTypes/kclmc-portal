@@ -90,7 +90,7 @@ export default function RootLayout({
 }) {
   return (
     <html lang="en" className={`${barlowCondensed.variable} ${inter.variable} ${spaceMono.variable}`}>
-      <body className="min-h-screen bg-slate-50 text-slate-900 antialiased selection:bg-[#FFBD59] selection:text-[#052322] flex flex-col font-sans">
+      <body className="min-h-screen bg-slate-50 text-slate-900 antialiased selection:bg-kclmc-gold selection:text-kclmc-green flex flex-col font-sans">
         <Navigation />
         <main className="flex-1">
           {children}

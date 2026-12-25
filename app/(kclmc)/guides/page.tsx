@@ -225,12 +225,12 @@ export default async function GuidesPage() {
   const outdoor = guides.filter(g => g.category === 'crag');
 
   return (
-    <div className="min-h-screen bg-[#041F1E] text-[#F7F7F7] p-6 md:p-12 relative overflow-hidden font-sans topo-pattern">
+    <div className="min-h-screen bg-kclmc-pine text-kclmc-chalk p-6 md:p-12 relative overflow-hidden font-sans topo-pattern">
       <div className="max-w-4xl mx-auto relative z-10">
-        <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#084746] border border-[#FFBD59]/40 text-[#FFBD59] text-xs font-mono uppercase tracking-widest mb-4">
+        <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-kclmc-forest border border-kclmc-gold/40 text-kclmc-gold text-xs font-mono uppercase tracking-widest mb-4">
           Local Beta &amp; Discounts
         </div>
-        <h1 className="text-4xl md:text-5xl font-black font-heading uppercase tracking-tight text-[#FFBD59] mb-3">
+        <h1 className="text-4xl md:text-5xl font-black font-heading uppercase tracking-tight text-kclmc-gold mb-3">
           Crag &amp; Gym Guides
         </h1>
         <p className="text-zinc-300 text-sm md:text-base mb-8 max-w-xl font-sans leading-relaxed">
@@ -239,13 +239,13 @@ export default async function GuidesPage() {
         
         <div className="grid md:grid-cols-2 gap-8">
           {/* Indoor Climbing Centres */}
-          <div className="bg-[#084746]/70 backdrop-blur-md p-6 md:p-8 rounded-3xl border border-[#FFBD59]/25 shadow-xl flex flex-col justify-between">
+          <div className="bg-kclmc-forest/70 backdrop-blur-md p-6 md:p-8 rounded-3xl border border-kclmc-gold/25 shadow-xl flex flex-col justify-between">
             <div>
-              <div className="flex items-center gap-3 mb-6 border-b border-[#FFBD59]/20 pb-4">
+              <div className="flex items-center gap-3 mb-6 border-b border-kclmc-gold/20 pb-4">
                 <span className="text-2xl">🧗‍♂️</span>
                 <div>
                   <h2 className="text-2xl font-bold font-heading uppercase tracking-wide text-white">Indoor Walls</h2>
-                  <p className="text-xs text-[#FFBD59] font-mono">London Student Concessions</p>
+                  <p className="text-xs text-kclmc-gold font-mono">London Student Concessions</p>
                 </div>
               </div>
 
@@ -257,7 +257,7 @@ export default async function GuidesPage() {
                 ) : indoor.map((g, i) => (
                   <li key={g.id} className={i !== indoor.length - 1 ? "border-b border-white/10 pb-6" : ""}>
                     <div className="flex justify-between items-start gap-2 mb-1">
-                      <h3 className="font-bold text-lg text-[#FFBD59] font-heading uppercase tracking-wide">{g.title}</h3>
+                      <h3 className="font-bold text-lg text-kclmc-gold font-heading uppercase tracking-wide">{g.title}</h3>
                     </div>
                     
                     <p className="text-xs text-zinc-300 mb-3 leading-relaxed">{g.description}</p>
@@ -269,7 +269,7 @@ export default async function GuidesPage() {
                     )}
 
                     {g.discount_info && (
-                      <div className="mb-3 inline-flex items-center gap-1.5 px-2.5 py-1 rounded bg-[#041F1E] border border-emerald-500/40 text-emerald-400 text-xs font-mono">
+                      <div className="mb-3 inline-flex items-center gap-1.5 px-2.5 py-1 rounded bg-kclmc-pine border border-emerald-500/40 text-emerald-400 text-xs font-mono">
                         <span>🏷️ {g.discount_info}</span>
                       </div>
                     )}
@@ -281,7 +281,7 @@ export default async function GuidesPage() {
                           href={g.website_url}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="px-3 py-1.5 rounded-lg bg-[#041F1E] border border-[#FFBD59]/30 text-[#FFBD59] hover:bg-[#FFBD59] hover:text-[#052322] transition-colors flex items-center gap-1"
+                          className="px-3 py-1.5 rounded-lg bg-kclmc-pine border border-kclmc-gold/30 text-kclmc-gold hover:bg-kclmc-gold hover:text-kclmc-green transition-colors flex items-center gap-1"
                         >
                           <span>Official Website</span>
                           <span>↗</span>
@@ -291,7 +291,7 @@ export default async function GuidesPage() {
                         href={g.map_url}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="px-3 py-1.5 rounded-lg bg-[#041F1E] border border-zinc-700 text-zinc-300 hover:text-white hover:border-zinc-500 transition-colors flex items-center gap-1"
+                        className="px-3 py-1.5 rounded-lg bg-kclmc-pine border border-zinc-700 text-zinc-300 hover:text-white hover:border-zinc-500 transition-colors flex items-center gap-1"
                       >
                         <span>Google Maps</span>
                         <span>↗</span>
@@ -304,13 +304,13 @@ export default async function GuidesPage() {
           </div>
 
           {/* Outdoor Crags */}
-          <div className="bg-[#084746]/70 backdrop-blur-md p-6 md:p-8 rounded-3xl border border-[#FFBD59]/25 shadow-xl flex flex-col justify-between">
+          <div className="bg-kclmc-forest/70 backdrop-blur-md p-6 md:p-8 rounded-3xl border border-kclmc-gold/25 shadow-xl flex flex-col justify-between">
             <div>
-              <div className="flex items-center gap-3 mb-6 border-b border-[#FFBD59]/20 pb-4">
+              <div className="flex items-center gap-3 mb-6 border-b border-kclmc-gold/20 pb-4">
                 <span className="text-2xl">🪨</span>
                 <div>
                   <h2 className="text-2xl font-bold font-heading uppercase tracking-wide text-white">Outdoor Crags</h2>
-                  <p className="text-xs text-[#FFBD59] font-mono">UK Trad &amp; Sport Destinations</p>
+                  <p className="text-xs text-kclmc-gold font-mono">UK Trad &amp; Sport Destinations</p>
                 </div>
               </div>
 
@@ -322,9 +322,9 @@ export default async function GuidesPage() {
                 ) : outdoor.map((g, i) => (
                   <li key={g.id} className={i !== outdoor.length - 1 ? "border-b border-white/10 pb-6" : ""}>
                     <div className="flex justify-between items-start gap-2 mb-1">
-                      <h3 className="font-bold text-lg text-[#FFBD59] font-heading uppercase tracking-wide">{g.title}</h3>
+                      <h3 className="font-bold text-lg text-kclmc-gold font-heading uppercase tracking-wide">{g.title}</h3>
                       {g.grade_range && (
-                        <span className="text-[10px] font-mono text-[#FFBD59] bg-[#041F1E] px-2 py-0.5 rounded border border-[#FFBD59]/30 shrink-0">
+                        <span className="text-[10px] font-mono text-kclmc-gold bg-kclmc-pine px-2 py-0.5 rounded border border-kclmc-gold/30 shrink-0">
                           {g.grade_range}
                         </span>
                       )}
@@ -345,7 +345,7 @@ export default async function GuidesPage() {
                           href={g.topo_url}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="px-3 py-1.5 rounded-lg bg-[#041F1E] border border-[#FFBD59]/30 text-[#FFBD59] hover:bg-[#FFBD59] hover:text-[#052322] transition-colors flex items-center gap-1"
+                          className="px-3 py-1.5 rounded-lg bg-kclmc-pine border border-kclmc-gold/30 text-kclmc-gold hover:bg-kclmc-gold hover:text-kclmc-green transition-colors flex items-center gap-1"
                         >
                           <span>UKC Topo &amp; Logbook</span>
                           <span>↗</span>
@@ -356,7 +356,7 @@ export default async function GuidesPage() {
                           href={g.website_url}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="px-3 py-1.5 rounded-lg bg-[#041F1E] border border-zinc-700 text-zinc-300 hover:text-white hover:border-zinc-500 transition-colors flex items-center gap-1"
+                          className="px-3 py-1.5 rounded-lg bg-kclmc-pine border border-zinc-700 text-zinc-300 hover:text-white hover:border-zinc-500 transition-colors flex items-center gap-1"
                         >
                           <span>
                             {g.website_url.includes('thebmc.co.uk')
@@ -372,7 +372,7 @@ export default async function GuidesPage() {
                         href={g.map_url}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="px-3 py-1.5 rounded-lg bg-[#041F1E] border border-zinc-700 text-zinc-300 hover:text-white hover:border-zinc-500 transition-colors flex items-center gap-1"
+                        className="px-3 py-1.5 rounded-lg bg-kclmc-pine border border-zinc-700 text-zinc-300 hover:text-white hover:border-zinc-500 transition-colors flex items-center gap-1"
                       >
                         <span>Directions</span>
                         <span>↗</span>

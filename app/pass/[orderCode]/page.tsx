@@ -45,7 +45,7 @@ export default function DigitalPass() {
   
   return (
     <div className="min-h-screen bg-neutral-950 flex items-center justify-center p-4 font-mono">
-      <div className="bg-[#121212] max-w-md w-full rounded-2xl shadow-2xl overflow-hidden border border-[#F5F5F0]/20 text-[#F5F5F0]">
+      <div className="bg-lube-asphalt max-w-md w-full rounded-2xl shadow-2xl overflow-hidden border border-lube-chalk/20 text-lube-chalk">
         {/* Status banner */}
         <div className={`p-6 text-center ${statusInfo.bg} ${statusInfo.text}`}>
           <h2 className="text-xs uppercase tracking-widest font-bold">Verification Status</h2>
@@ -103,7 +103,7 @@ export default function DigitalPass() {
             <Link href="/" className="text-zinc-400 hover:text-white underline">
               ← Return Home
             </Link>
-            <Link href="/drops/kclmc" className="text-[#FFBD59] hover:underline font-bold">
+            <Link href="/drops/kclmc" className="text-kclmc-gold hover:underline font-bold">
               Browse Club Merch →
             </Link>
           </div>

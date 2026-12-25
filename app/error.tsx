@@ -18,7 +18,7 @@ export default function GlobalError({
   }, [error]);
 
   return (
-    <div className="min-h-[75vh] flex items-center justify-center px-6 py-20 bg-[#052322] text-white">
+    <div className="min-h-[75vh] flex items-center justify-center px-6 py-20 bg-kclmc-green text-white">
       <div className="max-w-md w-full text-center space-y-6">
         <div className="w-20 h-20 mx-auto rounded-2xl bg-amber-500/10 border border-amber-500/30 flex items-center justify-center text-4xl shadow-xl shadow-black/40">
           ⚠️
@@ -51,17 +51,17 @@ export default function GlobalError({
           </button>
           <Link
             href="/"
-            className="py-3 px-5 rounded bg-[#084746] border border-[#FFBD59]/30 text-white hover:text-[#FFBD59] hover:border-[#FFBD59] transition-colors text-sm font-heading uppercase tracking-wider font-semibold flex items-center justify-center"
+            className="py-3 px-5 rounded bg-kclmc-forest border border-kclmc-gold/30 text-white hover:text-kclmc-gold hover:border-kclmc-gold transition-colors text-sm font-heading uppercase tracking-wider font-semibold flex items-center justify-center"
           >
             Return to Club Hub
           </Link>
         </div>
 
-        <div className="pt-8 border-t border-[#084746]/60 text-xs text-zinc-400 font-sans">
+        <div className="pt-8 border-t border-kclmc-forest/60 text-xs text-zinc-400 font-sans">
           If this issue persists, please report it to{' '}
           <a
             href={`mailto:${CLUB_CONFIG.committeeEmail}`}
-            className="text-[#FFBD59] hover:underline"
+            className="text-kclmc-gold hover:underline"
           >
             {CLUB_CONFIG.committeeEmail}
           </a>

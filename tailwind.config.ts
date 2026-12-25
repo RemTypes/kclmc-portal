@@ -10,40 +10,36 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
-        background: '#0B0F17',
-        foreground: '#F8FAFC',
+        background: 'var(--background)',
+        foreground: 'var(--foreground)',
         kclmc: {
-          pine: '#041F1E',        // Deep Alpine Pine (Top bar, hero overlay)
-          green: '#052322',       // Primary Club Green (from Instagram branding)
-          forest: '#084746',      // Mid-tone Forest Green
-          moss: '#0D5F5E',        // Accent & Border Green
-          gold: '#FFBD59',        // Official Warm Summit Gold
-          goldLight: '#FFE0A3',   // Interactive Gold Hover
-          goldDark: '#E5A844',    // Muted Gold
-          chalk: '#F8FAFC',       // Off-white Clean Surface
-          sandstone: '#E2E8F0',   // Light Stone Borders
-          slateText: '#1E293B',   // High-contrast readable body text
-          darkText: '#0F172A',
-        },
-        kcl: {
-          pine: '#041F1E',
-          greenDark: '#052322',
-          green: '#084746',
-          greenLight: '#0D5F5E',
-          gold: '#FFBD59',
-          goldLight: '#FFE0A3',
-          goldDark: '#E5A844',
-          crimson: '#D40026',
-          navy: '#142647',
+          pineDeep: 'rgb(var(--kclmc-pine-deep-rgb) / <alpha-value>)',
+          pine: 'rgb(var(--kclmc-pine-rgb) / <alpha-value>)',
+          green: 'rgb(var(--kclmc-green-rgb) / <alpha-value>)',
+          forest: 'rgb(var(--kclmc-forest-rgb) / <alpha-value>)',
+          moss: 'rgb(var(--kclmc-moss-rgb) / <alpha-value>)',
+          gold: 'rgb(var(--kclmc-gold-rgb) / <alpha-value>)',
+          goldLight: 'rgb(var(--kclmc-gold-light-rgb) / <alpha-value>)',
+          goldDark: 'rgb(var(--kclmc-gold-dark-rgb) / <alpha-value>)',
+          chalk: 'rgb(var(--kclmc-chalk-rgb) / <alpha-value>)',
+          sandstone: 'rgb(var(--kclmc-sandstone-rgb) / <alpha-value>)',
+          slateText: 'rgb(var(--kclmc-slate-text-rgb) / <alpha-value>)',
+          darkText: 'rgb(var(--kclmc-dark-text-rgb) / <alpha-value>)',
+          crimson: 'rgb(var(--kclmc-crimson-rgb) / <alpha-value>)',
+          navy: 'rgb(var(--kclmc-navy-rgb) / <alpha-value>)',
         },
         lube: {
-          black: '#0A0A0A',
-          asphalt: '#121212',
-          chalk: '#F5F5F0',
-          electric: '#00FF66',
-          tapeOrange: '#FF5500',
-          tapePink: '#FF007F',
-        }
+          black: 'rgb(var(--lube-black-rgb) / <alpha-value>)',
+          asphalt: 'rgb(var(--lube-asphalt-rgb) / <alpha-value>)',
+          chalk: 'rgb(var(--lube-chalk-rgb) / <alpha-value>)',
+          electric: 'rgb(var(--lube-electric-rgb) / <alpha-value>)',
+          tapeOrange: 'rgb(var(--lube-tape-orange-rgb) / <alpha-value>)',
+          tapePink: 'rgb(var(--lube-tape-pink-rgb) / <alpha-value>)',
+        },
+        whatsapp: {
+          DEFAULT: 'rgb(var(--brand-whatsapp-rgb) / <alpha-value>)',
+          dark: 'rgb(var(--brand-whatsapp-dark-rgb) / <alpha-value>)',
+        },
       },
       fontFamily: {
         heading: ['var(--font-barlow-condensed)', 'sans-serif'],

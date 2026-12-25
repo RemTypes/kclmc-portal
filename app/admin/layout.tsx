@@ -27,7 +27,7 @@ export default async function AdminLayout({
     }
 
     return (
-      <div className="min-h-screen bg-[#041F1E] text-slate-100 flex flex-col font-sans">
+      <div className="min-h-screen bg-kclmc-pine text-slate-100 flex flex-col font-sans">
         <AdminNav userRole={user.role} />
         <div className="flex-1">
           {children}

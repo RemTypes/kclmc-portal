@@ -10,15 +10,15 @@ export default function SafetyPage() {
   const lastUpdated = "September 30, 2026";
 
   return (
-    <div className="min-h-screen bg-[#041F1E] text-slate-100 py-12 px-6 md:px-12 font-sans topo-pattern">
-      <div className="max-w-4xl mx-auto bg-[#052322] border-2 border-amber-500/40 rounded-3xl p-6 sm:p-12 shadow-2xl relative z-10 space-y-10">
+    <div className="min-h-screen bg-kclmc-pine text-slate-100 py-12 px-6 md:px-12 font-sans topo-pattern">
+      <div className="max-w-4xl mx-auto bg-kclmc-green border-2 border-amber-500/40 rounded-3xl p-6 sm:p-12 shadow-2xl relative z-10 space-y-10">
         
         {/* Header */}
-        <div className="border-b border-[#084746] pb-8">
+        <div className="border-b border-kclmc-forest pb-8">
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-500/20 border border-amber-500/40 text-amber-300 font-heading font-bold text-xs uppercase tracking-wider mb-4">
             ⚠️ British Mountaineering Council (BMC) Policy
           </div>
-          <h1 className="text-3xl sm:text-5xl font-black font-heading uppercase tracking-tight text-[#FFBD59]">
+          <h1 className="text-3xl sm:text-5xl font-black font-heading uppercase tracking-tight text-kclmc-gold">
             Climbing Safety &amp; Risk Notice
           </h1>
           <p className="text-xs sm:text-sm text-zinc-400 font-mono mt-2">
@@ -27,7 +27,7 @@ export default function SafetyPage() {
         </div>
 
         {/* BMC Statement Highlight Box */}
-        <div className="p-6 sm:p-8 bg-[#041F1E] border-2 border-amber-500/50 rounded-2xl shadow-xl space-y-4">
+        <div className="p-6 sm:p-8 bg-kclmc-pine border-2 border-amber-500/50 rounded-2xl shadow-xl space-y-4">
           <div className="font-heading font-black text-xl uppercase tracking-wider text-amber-400 flex items-center gap-2">
             <span>🧗</span> The BMC Participation Statement
           </div>
@@ -42,25 +42,25 @@ export default function SafetyPage() {
         {/* Section 1: Inherent Hazards */}
         <section className="space-y-3">
           <h2 className="text-xl sm:text-2xl font-bold font-heading uppercase text-white tracking-wide flex items-center gap-2">
-            <span className="text-[#FFBD59]">1.</span> Inherent Hazards of the Sport
+            <span className="text-kclmc-gold">1.</span> Inherent Hazards of the Sport
           </h2>
           <p className="text-xs sm:text-sm text-zinc-300 leading-relaxed">
             Climbing in all forms—including indoor bouldering, sport leading, traditional gritstone cragging, sea cliff climbing, and Scottish winter mountaineering—involves unavoidable risks that no amount of care, equipment, or supervision can completely eliminate:
           </p>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs text-zinc-300">
-            <div className="p-4 bg-[#041F1E] rounded-xl border border-[#084746] space-y-1">
+            <div className="p-4 bg-kclmc-pine rounded-xl border border-kclmc-forest space-y-1">
               <strong className="text-white">Falls &amp; Impact Hazards:</strong>
               <p>Ground falls, ledge falls, swinging impact into rock faces, bouldering pad misses, and finger tendon or ligament injuries.</p>
             </div>
-            <div className="p-4 bg-[#041F1E] rounded-xl border border-[#084746] space-y-1">
+            <div className="p-4 bg-kclmc-pine rounded-xl border border-kclmc-forest space-y-1">
               <strong className="text-white">Objective Mountain Dangers:</strong>
               <p>Spontaneous rockfall, loose holds, crumbling vegetation, tidal cutoffs, icefall, cornice collapse, and snowpack avalanches.</p>
             </div>
-            <div className="p-4 bg-[#041F1E] rounded-xl border border-[#084746] space-y-1">
+            <div className="p-4 bg-kclmc-pine rounded-xl border border-kclmc-forest space-y-1">
               <strong className="text-white">Severe Mountain Weather:</strong>
               <p>Sudden temperature drops, high winds, hypothermia, lightning strikes, disorienting fog/whiteouts, and rapid nightfall.</p>
             </div>
-            <div className="p-4 bg-[#041F1E] rounded-xl border border-[#084746] space-y-1">
+            <div className="p-4 bg-kclmc-pine rounded-xl border border-kclmc-forest space-y-1">
               <strong className="text-white">Human &amp; Equipment Factors:</strong>
               <p>Belayer distraction, knot errors, marginal gear placements, edge abrasion on ropes, or anchor misconfiguration.</p>
             </div>
@@ -70,16 +70,16 @@ export default function SafetyPage() {
         {/* Section 2: Topo Guides Disclaimer */}
         <section className="space-y-3">
           <h2 className="text-xl sm:text-2xl font-bold font-heading uppercase text-white tracking-wide flex items-center gap-2">
-            <span className="text-[#FFBD59]">2.</span> Disclaimer of Route Guides &amp; Topos (&ldquo;Beta&rdquo;)
+            <span className="text-kclmc-gold">2.</span> Disclaimer of Route Guides &amp; Topos (&ldquo;Beta&rdquo;)
           </h2>
-          <div className="p-4 bg-[#041F1E] rounded-xl border border-[#084746] text-xs sm:text-sm text-zinc-300 leading-relaxed space-y-2">
+          <div className="p-4 bg-kclmc-pine rounded-xl border border-kclmc-forest text-xs sm:text-sm text-zinc-300 leading-relaxed space-y-2">
             <p>
-              All crag information, route descriptions, topo diagrams, grade assessments, and access information provided on this platform (including <Link href="/guides" className="text-[#FFBD59] underline">Where We Climb</Link>) are for <strong>informational and educational guidance only</strong>.
+              All crag information, route descriptions, topo diagrams, grade assessments, and access information provided on this platform (including <Link href="/guides" className="text-kclmc-gold underline">Where We Climb</Link>) are for <strong>informational and educational guidance only</strong>.
             </p>
             <ul className="list-disc list-inside space-y-1 text-xs">
               <li>Grades are subjective opinions and vary widely based on individual morphology, climbing style, and seasonal humidity.</li>
               <li>Crags are dynamic natural environments: key holds snap, fixed gear rusts, abseil tat degrades, and access agreements change.</li>
-              <li>You must always carry up-to-date definitive paper guidebooks (e.g. BMC, CC, or Rockfax guides), check the official <a href="https://services.thebmc.co.uk/modules/rad/" target="_blank" rel="noopener noreferrer" className="text-[#FFBD59] underline">BMC Regional Access Database (RAD) ↗</a> for seasonal bird nesting closures, and conduct your own dynamic on-site risk assessment before committing to a route.</li>
+              <li>You must always carry up-to-date definitive paper guidebooks (e.g. BMC, CC, or Rockfax guides), check the official <a href="https://services.thebmc.co.uk/modules/rad/" target="_blank" rel="noopener noreferrer" className="text-kclmc-gold underline">BMC Regional Access Database (RAD) ↗</a> for seasonal bird nesting closures, and conduct your own dynamic on-site risk assessment before committing to a route.</li>
             </ul>
           </div>
         </section>
@@ -87,7 +87,7 @@ export default function SafetyPage() {
         {/* Section 3: Safety Gear */}
         <section className="space-y-3">
           <h2 className="text-xl sm:text-2xl font-bold font-heading uppercase text-white tracking-wide flex items-center gap-2">
-            <span className="text-[#FFBD59]">3.</span> Helmets &amp; Protective Equipment
+            <span className="text-kclmc-gold">3.</span> Helmets &amp; Protective Equipment
           </h2>
           <p className="text-xs sm:text-sm text-zinc-300 leading-relaxed">
             KCLMC <strong>strongly advocates the use of climbing helmets</strong> on all outdoor trad crags, sea cliffs, scrambles, and mountain routes. While senior members and committee officers are available to mentor and offer advice, each climber remains personally responsible for inspecting and verifying their own tie-in knots, harness buckles, and belay systems.
@@ -97,9 +97,9 @@ export default function SafetyPage() {
         {/* Section 4: Insurance */}
         <section className="space-y-3">
           <h2 className="text-xl sm:text-2xl font-bold font-heading uppercase text-white tracking-wide flex items-center gap-2">
-            <span className="text-[#FFBD59]">4.</span> Personal Insurance Notice
+            <span className="text-kclmc-gold">4.</span> Personal Insurance Notice
           </h2>
-          <div className="p-4 bg-[#041F1E] border border-amber-500/30 rounded-2xl text-xs space-y-2 text-zinc-300">
+          <div className="p-4 bg-kclmc-pine border border-amber-500/30 rounded-2xl text-xs space-y-2 text-zinc-300">
             <p>
               While KCLSU holds standard student society public liability insurance, this does <strong>NOT</strong> provide comprehensive personal accident coverage, emergency dental repair, private repatriation, or equipment damage coverage.
             </p>
@@ -112,14 +112,14 @@ export default function SafetyPage() {
         {/* Section 5: Adaptive Climbing & Sensory Safety */}
         <section className="space-y-3">
           <h2 className="text-xl sm:text-2xl font-bold font-heading uppercase text-white tracking-wide flex items-center gap-2">
-            <span className="text-[#FFBD59]">5.</span> Adaptive Climbing &amp; Paraclimbing Protocols
+            <span className="text-kclmc-gold">5.</span> Adaptive Climbing &amp; Paraclimbing Protocols
           </h2>
-          <div className="p-4 bg-[#041F1E] border border-[#084746] rounded-2xl text-xs sm:text-sm text-zinc-300 leading-relaxed space-y-2">
+          <div className="p-4 bg-kclmc-pine border border-kclmc-forest rounded-2xl text-xs sm:text-sm text-zinc-300 leading-relaxed space-y-2">
             <p>
               In line with the <strong>Equality Act 2010</strong>, KCLMC actively accommodates climbers with sensory impairments (blind / low vision, deaf / hard-of-hearing, mute / non-verbal), physical disabilities, and neurodiversity.
             </p>
             <p>
-              We employ standardized sight-calling protocols (clockface direction system), tactile rope-tug systems (3 tugs = Safe/Off Belay, 2 = Slack, 4 = Take), and assisted-braking belay devices (Grigri) to maintain maximum safety without compromising autonomy. For full operational guidance and accommodation requests, view our <Link href="/accessibility" className="text-[#FFBD59] underline font-bold">Accessibility &amp; Disability Policy</Link>.
+              We employ standardized sight-calling protocols (clockface direction system), tactile rope-tug systems (3 tugs = Safe/Off Belay, 2 = Slack, 4 = Take), and assisted-braking belay devices (Grigri) to maintain maximum safety without compromising autonomy. For full operational guidance and accommodation requests, view our <Link href="/accessibility" className="text-kclmc-gold underline font-bold">Accessibility &amp; Disability Policy</Link>.
             </p>
           </div>
         </section>
@@ -127,9 +127,9 @@ export default function SafetyPage() {
         {/* Section 6: Incident & Near-Miss Reporting */}
         <section className="space-y-3">
           <h2 className="text-xl sm:text-2xl font-bold font-heading uppercase text-white tracking-wide flex items-center gap-2">
-            <span className="text-[#FFBD59]">6.</span> Incident, Injury &amp; Near-Miss Reporting (RIDDOR)
+            <span className="text-kclmc-gold">6.</span> Incident, Injury &amp; Near-Miss Reporting (RIDDOR)
           </h2>
-          <div className="p-4 bg-[#041F1E] border border-amber-500/30 rounded-2xl text-xs sm:text-sm text-zinc-300 leading-relaxed space-y-2">
+          <div className="p-4 bg-kclmc-pine border border-amber-500/30 rounded-2xl text-xs sm:text-sm text-zinc-300 leading-relaxed space-y-2">
             <p>
               To maintain an evidence-backed standard of care and ensure continuous safety improvement:
             </p>
@@ -142,16 +142,16 @@ export default function SafetyPage() {
         </section>
 
         {/* Footer Navigation */}
-        <div className="border-t border-[#084746] pt-6 flex flex-col sm:flex-row justify-between items-center text-xs text-zinc-400 font-heading uppercase tracking-wider gap-4">
+        <div className="border-t border-kclmc-forest pt-6 flex flex-col sm:flex-row justify-between items-center text-xs text-zinc-400 font-heading uppercase tracking-wider gap-4">
           <Link href="/accessibility" className="text-emerald-400 hover:underline flex items-center gap-1">
             <span>♿ Accessibility Policy</span>
             <span>→</span>
           </Link>
-          <Link href="/terms" className="text-[#FFBD59] hover:underline flex items-center gap-1">
+          <Link href="/terms" className="text-kclmc-gold hover:underline flex items-center gap-1">
             <span>Read Terms of Service</span>
             <span>→</span>
           </Link>
-          <Link href="/privacy" className="text-[#FFBD59] hover:underline flex items-center gap-1">
+          <Link href="/privacy" className="text-kclmc-gold hover:underline flex items-center gap-1">
             <span>Read Privacy Policy</span>
             <span>→</span>
           </Link>

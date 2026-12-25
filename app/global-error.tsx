@@ -17,7 +17,7 @@ export default function GlobalError({
 
   return (
     <html lang="en">
-      <body className="min-h-screen bg-[#052322] text-white flex items-center justify-center p-6 font-sans">
+      <body className="min-h-screen bg-kclmc-green text-white flex items-center justify-center p-6 font-sans">
         <div className="max-w-md w-full text-center space-y-6">
           <div className="w-20 h-20 mx-auto rounded-2xl bg-amber-500/10 border border-amber-500/30 flex items-center justify-center text-4xl shadow-xl">
             ⚠️
@@ -41,7 +41,7 @@ export default function GlobalError({
           <div className="pt-4 flex gap-3 justify-center">
             <button
               onClick={() => reset()}
-              className="px-6 py-3 bg-[#FFBD59] text-[#052322] font-bold rounded-xl hover:bg-[#FFE0A3] transition-all text-sm uppercase tracking-wider"
+              className="px-6 py-3 bg-kclmc-gold text-kclmc-green font-bold rounded-xl hover:bg-kclmc-goldLight transition-all text-sm uppercase tracking-wider"
             >
               Restart Platform ↺
             </button>

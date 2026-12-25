@@ -8,6 +8,46 @@
     --foreground: #f8fafc;
     --font-bitter: 'Bitter', Georgia, Cambria, serif;
     --font-mono: 'Space Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, monospace;
+
+    /* ========================================================================
+       SINGLE SOURCE OF TRUTH — BRAND DESIGN TOKENS (RGB channels for Tailwind)
+       Update a triplet here to re-theme both Tailwind classes and CSS rules.
+       ======================================================================== */
+    --kclmc-pine-deep-rgb: 3 24 23;      /* #031817 */
+    --kclmc-pine-rgb: 4 31 30;           /* #041F1E */
+    --kclmc-green-rgb: 5 35 34;          /* #052322 */
+    --kclmc-forest-rgb: 8 71 70;         /* #084746 */
+    --kclmc-moss-rgb: 13 95 94;          /* #0D5F5E */
+    --kclmc-gold-rgb: 255 189 89;        /* #FFBD59 */
+    --kclmc-gold-light-rgb: 255 224 163; /* #FFE0A3 */
+    --kclmc-gold-dark-rgb: 229 168 68;   /* #E5A844 */
+    --kclmc-chalk-rgb: 248 250 252;      /* #F8FAFC */
+    --kclmc-sandstone-rgb: 226 232 240;  /* #E2E8F0 */
+    --kclmc-slate-text-rgb: 30 41 59;    /* #1E293B */
+    --kclmc-dark-text-rgb: 15 23 42;     /* #0F172A */
+    --kclmc-crimson-rgb: 212 0 38;       /* #D40026 */
+    --kclmc-navy-rgb: 20 38 71;          /* #142647 */
+
+    /* LUBE sub-brand tokens */
+    --lube-black-rgb: 10 10 10;          /* #0A0A0A */
+    --lube-asphalt-rgb: 18 18 18;        /* #121212 */
+    --lube-chalk-rgb: 245 245 240;       /* #F5F5F0 */
+    --lube-electric-rgb: 0 255 102;      /* #00FF66 */
+    --lube-tape-orange-rgb: 255 85 0;    /* #FF5500 */
+    --lube-tape-pink-rgb: 255 0 127;     /* #FF007F */
+
+    /* External partner brand tokens */
+    --brand-whatsapp-rgb: 37 211 102;    /* #25D366 */
+    --brand-whatsapp-dark-rgb: 32 189 90;/* #20BD5A */
+
+    /* Semantic CSS aliases */
+    --surface-card: #FFFFFF;
+    --border-card: rgb(var(--kclmc-sandstone-rgb));
+    --color-pine: rgb(var(--kclmc-pine-rgb));
+    --color-green: rgb(var(--kclmc-green-rgb));
+    --color-forest: rgb(var(--kclmc-forest-rgb));
+    --color-gold: rgb(var(--kclmc-gold-rgb));
+    --color-gold-light: rgb(var(--kclmc-gold-light-rgb));
   }
 }
 
@@ -23,40 +63,40 @@ body {
 
 /* Topographic Contour Background */
 .topo-pattern {
-  background-image: radial-gradient(rgba(255, 189, 89, 0.08) 1px, transparent 1px),
+  background-image: radial-gradient(rgb(var(--kclmc-gold-rgb) / 0.08) 1px, transparent 1px),
     url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160' viewBox='0 0 160 160'%3E%3Cpath d='M0 20c40-10 60 20 100 10s40-30 60-20M0 60c30 0 70 30 110 10s30-20 50-10M0 100c50-20 70 20 120 0s30 10 40 20M0 140c20 10 60-20 100 0s40 10 60 0' fill='none' stroke='rgba(255,189,89,0.06)' stroke-width='1.5' stroke-linecap='round'/%3E%3C/svg%3E");
   background-size: 24px 24px, 160px 160px;
 }
 
 /* Subtle Chalk Texture */
 .chalk-texture {
-  background-image: 
-    radial-gradient(circle at 50% 30%, rgba(245, 245, 240, 0.04) 0%, transparent 60%),
+  background-image:
+    radial-gradient(circle at 50% 30%, rgb(var(--lube-chalk-rgb) / 0.04) 0%, transparent 60%),
     url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)' opacity='0.03'/%3E%3C/svg%3E");
 }
 
 /* Clean Editorial Card */
 .kclmc-card {
-  background-color: #FFFFFF;
-  border: 1px solid #E2E8F0;
+  background-color: var(--surface-card);
+  border: 1px solid var(--border-card);
   border-radius: 0.75rem;
   box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.06), 0 1px 2px 0 rgba(0, 0, 0, 0.04);
   transition: all 0.2s ease-in-out;
 }
 .kclmc-card:hover {
-  border-color: #084746;
-  box-shadow: 0 4px 12px -2px rgba(5, 35, 34, 0.08), 0 2px 6px -1px rgba(5, 35, 34, 0.04);
+  border-color: var(--color-forest);
+  box-shadow: 0 4px 12px -2px rgb(var(--kclmc-green-rgb) / 0.08), 0 2px 6px -1px rgb(var(--kclmc-green-rgb) / 0.04);
 }
 
 /* Alpine Dark Card (For Hero/Feature blocks) */
 .kclmc-dark-card {
-  background-color: #052322;
-  border: 1px solid rgba(255, 189, 89, 0.25);
+  background-color: var(--color-green);
+  border: 1px solid rgb(var(--kclmc-gold-rgb) / 0.25);
   border-radius: 0.75rem;
   transition: all 0.2s ease-in-out;
 }
 .kclmc-dark-card:hover {
-  border-color: #FFBD59;
+  border-color: var(--color-gold);
 }
 
 /* Official Badges */
@@ -70,8 +110,8 @@ body {
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.08em;
-  background-color: #FFBD59;
-  color: #052322;
+  background-color: var(--color-gold);
+  color: var(--color-green);
   border-radius: 9999px;
 }
 
@@ -85,9 +125,9 @@ body {
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.08em;
-  background-color: #052322;
-  color: #FFBD59;
-  border: 1px solid rgba(255, 189, 89, 0.3);
+  background-color: var(--color-green);
+  color: var(--color-gold);
+  border: 1px solid rgb(var(--kclmc-gold-rgb) / 0.3);
   border-radius: 9999px;
 }
 
@@ -103,14 +143,14 @@ body {
   font-weight: 800;
   text-transform: uppercase;
   letter-spacing: 0.08em;
-  background-color: #FFBD59;
-  color: #052322;
+  background-color: var(--color-gold);
+  color: var(--color-green);
   border-radius: 0.375rem;
   transition: all 0.15s ease-in-out;
   box-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
 }
 .kclmc-btn-primary:hover {
-  background-color: #FFE0A3;
+  background-color: var(--color-gold-light);
   transform: translateY(-1px);
   box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
 }
@@ -127,14 +167,14 @@ body {
   text-transform: uppercase;
   letter-spacing: 0.08em;
   background-color: transparent;
-  color: #FFBD59;
-  border: 2px solid #FFBD59;
+  color: var(--color-gold);
+  border: 2px solid var(--color-gold);
   border-radius: 0.375rem;
   transition: all 0.15s ease-in-out;
 }
 .kclmc-btn-outline:hover {
-  background-color: #FFBD59;
-  color: #052322;
+  background-color: var(--color-gold);
+  color: var(--color-green);
 }
 
 .kclmc-btn-forest {
@@ -148,12 +188,11 @@ body {
   font-weight: 800;
   text-transform: uppercase;
   letter-spacing: 0.08em;
-  background-color: #052322;
+  background-color: var(--color-green);
   color: #FFFFFF;
   border-radius: 0.375rem;
   transition: all 0.15s ease-in-out;
 }
 .kclmc-btn-forest:hover {
-  background-color: #084746;
+  background-color: var(--color-forest);
 }
-

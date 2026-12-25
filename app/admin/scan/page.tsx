@@ -178,22 +178,22 @@ export default function ScanPage() {
   };
 
   return (
-    <div className="min-h-screen bg-[#041F1E] text-slate-100 p-6 md:p-10 font-sans flex flex-col items-center justify-center relative overflow-hidden topo-pattern">
+    <div className="min-h-screen bg-kclmc-pine text-slate-100 p-6 md:p-10 font-sans flex flex-col items-center justify-center relative overflow-hidden topo-pattern">
       <div className="w-full max-w-md relative z-10">
-        <div className="flex justify-between items-center mb-6 border-b border-[#084746] pb-3">
+        <div className="flex justify-between items-center mb-6 border-b border-kclmc-forest pb-3">
           <div>
-            <span className="text-[10px] font-mono uppercase tracking-wider text-[#FFBD59]">At The Wall</span>
+            <span className="text-[10px] font-mono uppercase tracking-wider text-kclmc-gold">At The Wall</span>
             <h1 className="text-2xl font-black font-heading uppercase text-white tracking-wide">
               Pass &amp; ID Scanner
             </h1>
           </div>
-          <Link href="/admin" className="text-xs font-mono text-zinc-400 hover:text-[#FFBD59] transition-colors">
+          <Link href="/admin" className="text-xs font-mono text-zinc-400 hover:text-kclmc-gold transition-colors">
             ← Dashboard
           </Link>
         </div>
 
         {!data ? (
-          <div className="w-full aspect-square bg-[#052322] border-2 border-[#084746] rounded-3xl mb-4 flex items-center justify-center relative overflow-hidden shadow-2xl">
+          <div className="w-full aspect-square bg-kclmc-green border-2 border-kclmc-forest rounded-3xl mb-4 flex items-center justify-center relative overflow-hidden shadow-2xl">
             {cameraActive ? (
               <>
                 <video
@@ -203,28 +203,28 @@ export default function ScanPage() {
                   autoPlay
                   className="absolute inset-0 w-full h-full object-cover"
                 />
-                <div className="absolute inset-0 border-2 border-[#FFBD59]/60 m-8 rounded-2xl pointer-events-none"></div>
-                <div className="absolute w-full h-1 bg-[#FFBD59] shadow-[0_0_20px_#FFBD59] animate-[scan_2s_ease-in-out_infinite] pointer-events-none"></div>
+                <div className="absolute inset-0 border-2 border-kclmc-gold/60 m-8 rounded-2xl pointer-events-none"></div>
+                <div className="absolute w-full h-1 bg-kclmc-gold shadow-[0_0_20px_#FFBD59] animate-[scan_2s_ease-in-out_infinite] pointer-events-none"></div>
                 <button
                   type="button"
                   onClick={stopCamera}
-                  className="absolute bottom-4 z-10 bg-[#041F1E]/90 hover:bg-[#084746] text-[#FFBD59] border border-[#FFBD59]/50 px-4 py-2 rounded-xl text-xs font-mono font-bold uppercase tracking-wider transition-colors"
+                  className="absolute bottom-4 z-10 bg-kclmc-pine/90 hover:bg-kclmc-forest text-kclmc-gold border border-kclmc-gold/50 px-4 py-2 rounded-xl text-xs font-mono font-bold uppercase tracking-wider transition-colors"
                 >
                   Stop Camera
                 </button>
               </>
             ) : (
               <>
-                <div className="absolute inset-0 border-2 border-[#FFBD59]/30 m-8 rounded-2xl opacity-40"></div>
-                <div className="absolute w-full h-1 bg-[#FFBD59] shadow-[0_0_20px_#FFBD59] animate-[scan_2s_ease-in-out_infinite]"></div>
-                <div className="text-center z-10 bg-[#041F1E]/90 px-5 py-4 rounded-2xl border border-[#084746] space-y-2">
+                <div className="absolute inset-0 border-2 border-kclmc-gold/30 m-8 rounded-2xl opacity-40"></div>
+                <div className="absolute w-full h-1 bg-kclmc-gold shadow-[0_0_20px_#FFBD59] animate-[scan_2s_ease-in-out_infinite]"></div>
+                <div className="text-center z-10 bg-kclmc-pine/90 px-5 py-4 rounded-2xl border border-kclmc-forest space-y-2">
                   <span className="text-2xl block">📷</span>
                   <p className="text-xs text-white font-heading font-bold uppercase tracking-wider">Awaiting Input</p>
                   <p className="text-[11px] text-zinc-400 font-mono">Scan QR or enter pass code below</p>
                   <button
                     type="button"
                     onClick={startCamera}
-                    className="mt-1 bg-[#FFBD59] hover:bg-[#FFE0A3] text-[#052322] px-4 py-2 rounded-xl text-xs font-heading font-black uppercase tracking-wider transition-colors shadow-md"
+                    className="mt-1 bg-kclmc-gold hover:bg-kclmc-goldLight text-kclmc-green px-4 py-2 rounded-xl text-xs font-heading font-black uppercase tracking-wider transition-colors shadow-md"
                   >
                     Enable Camera Scanner
                   </button>
@@ -234,7 +234,7 @@ export default function ScanPage() {
           </div>
         ) : resultType === 'membership' ? (
           /* Membership verification card */
-          <div className="w-full bg-[#052322] rounded-3xl mb-6 overflow-hidden border-2 border-[#084746] shadow-2xl">
+          <div className="w-full bg-kclmc-green rounded-3xl mb-6 overflow-hidden border-2 border-kclmc-forest shadow-2xl">
             <div className={`p-4 text-center font-heading font-black text-sm uppercase tracking-wider ${
               data.valid ? 'bg-emerald-700 text-white' : 'bg-red-700 text-white'
             }`}>
@@ -247,19 +247,19 @@ export default function ScanPage() {
               </div>
 
               <div className="grid grid-cols-2 gap-4 text-xs font-mono">
-                <div className="bg-[#084746]/40 p-2.5 rounded-xl border border-[#0D5F5E]">
+                <div className="bg-kclmc-forest/40 p-2.5 rounded-xl border border-kclmc-moss">
                   <span className="text-[10px] uppercase text-zinc-400 block mb-0.5">Membership No</span>
-                  <p className="font-bold text-[#FFBD59]">{data.member.membership_number}</p>
+                  <p className="font-bold text-kclmc-gold">{data.member.membership_number}</p>
                 </div>
-                <div className="bg-[#084746]/40 p-2.5 rounded-xl border border-[#0D5F5E]">
+                <div className="bg-kclmc-forest/40 p-2.5 rounded-xl border border-kclmc-moss">
                   <span className="text-[10px] uppercase text-zinc-400 block mb-0.5">Tier</span>
                   <p className="font-bold uppercase text-emerald-400">{data.member.tier}</p>
                 </div>
-                <div className="bg-[#084746]/40 p-2.5 rounded-xl border border-[#0D5F5E]">
+                <div className="bg-kclmc-forest/40 p-2.5 rounded-xl border border-kclmc-moss">
                   <span className="text-[10px] uppercase text-zinc-400 block mb-0.5">Student ID</span>
                   <p className="text-zinc-200">{data.member.student_id || 'N/A'}</p>
                 </div>
-                <div className="bg-[#084746]/40 p-2.5 rounded-xl border border-[#0D5F5E]">
+                <div className="bg-kclmc-forest/40 p-2.5 rounded-xl border border-kclmc-moss">
                   <span className="text-[10px] uppercase text-zinc-400 block mb-0.5">Valid Until</span>
                   <p className="text-zinc-200">{data.member.expires}</p>
                 </div>
@@ -267,7 +267,7 @@ export default function ScanPage() {
 
               <button
                 onClick={() => { setData(null); setCode(''); }}
-                className="w-full mt-4 bg-[#084746] hover:bg-[#0D5F5E] text-white py-3 rounded-xl font-heading font-bold text-xs uppercase tracking-wider transition-colors"
+                className="w-full mt-4 bg-kclmc-forest hover:bg-kclmc-moss text-white py-3 rounded-xl font-heading font-bold text-xs uppercase tracking-wider transition-colors"
               >
                 Scan Another Code
               </button>
@@ -275,23 +275,23 @@ export default function ScanPage() {
           </div>
         ) : (
           /* Merch order verification card */
-          <div className="w-full bg-[#052322] rounded-3xl mb-6 overflow-hidden border-2 border-[#084746] shadow-2xl">
+          <div className="w-full bg-kclmc-green rounded-3xl mb-6 overflow-hidden border-2 border-kclmc-forest shadow-2xl">
             <div className={`p-4 text-center font-heading font-black text-sm uppercase tracking-wider ${
-              data.status === 'COLLECTED' ? 'bg-[#084746] text-[#FFBD59]' :
+              data.status === 'COLLECTED' ? 'bg-kclmc-forest text-kclmc-gold' :
               data.status === 'PAID' ? 'bg-emerald-700 text-white' : 'bg-amber-600 text-white'
             }`}>
               ORDER STATUS: {data.status}
             </div>
             <div className="p-6">
-              <h2 className="text-2xl font-mono font-bold text-[#FFBD59] mb-1">{data.orderCode}</h2>
+              <h2 className="text-2xl font-mono font-bold text-kclmc-gold mb-1">{data.orderCode}</h2>
               <p className="text-zinc-300 text-sm mb-6">{data.customerName}</p>
 
               <h3 className="font-heading font-bold mb-2 text-xs text-zinc-400 uppercase tracking-wider">Line Items</h3>
               <ul className="mb-6 space-y-2">
                 {data.items?.map((item: any, i: number) => (
-                  <li key={i} className="flex justify-between bg-[#041F1E] p-3 rounded-xl border border-[#084746] text-xs font-mono">
+                  <li key={i} className="flex justify-between bg-kclmc-pine p-3 rounded-xl border border-kclmc-forest text-xs font-mono">
                     <span className="text-white">{item.name}</span>
-                    <span className="font-bold text-[#FFBD59]">Size: {item.size}</span>
+                    <span className="font-bold text-kclmc-gold">Size: {item.size}</span>
                   </li>
                 ))}
               </ul>
@@ -299,7 +299,7 @@ export default function ScanPage() {
               {data.status === 'PAID' && (
                 <button
                   onClick={markCollected}
-                  className="w-full bg-[#FFBD59] hover:bg-[#FFE0A3] text-[#052322] font-heading font-black py-3 rounded-xl transition-colors text-xs uppercase tracking-wider mb-3 shadow-md"
+                  className="w-full bg-kclmc-gold hover:bg-kclmc-goldLight text-kclmc-green font-heading font-black py-3 rounded-xl transition-colors text-xs uppercase tracking-wider mb-3 shadow-md"
                 >
                   Mark as Collected
                 </button>
@@ -307,7 +307,7 @@ export default function ScanPage() {
 
               <button
                 onClick={() => { setData(null); setCode(''); }}
-                className="w-full bg-[#084746] hover:bg-[#0D5F5E] text-white py-2.5 rounded-xl font-heading font-bold transition-colors text-xs uppercase tracking-wider"
+                className="w-full bg-kclmc-forest hover:bg-kclmc-moss text-white py-2.5 rounded-xl font-heading font-bold transition-colors text-xs uppercase tracking-wider"
               >
                 Scan Another Code
               </button>
@@ -332,13 +332,13 @@ export default function ScanPage() {
                 value={code}
                 onChange={e => setCode(e.target.value)}
                 onKeyDown={e => e.key === 'Enter' && lookup()}
-                className="flex-1 bg-[#052322] border border-[#084746] rounded-xl px-4 py-3 text-sm font-mono text-white placeholder-zinc-500 focus:outline-none focus:border-[#FFBD59] uppercase"
+                className="flex-1 bg-kclmc-green border border-kclmc-forest rounded-xl px-4 py-3 text-sm font-mono text-white placeholder-zinc-500 focus:outline-none focus:border-kclmc-gold uppercase"
                 placeholder="e.g. K25008223 or KCLMC-25-0042"
               />
               <button
                 onClick={() => lookup()}
                 disabled={loading}
-                className="bg-[#FFBD59] hover:bg-[#FFE0A3] text-[#052322] px-5 py-3 rounded-xl font-heading font-black transition-colors disabled:opacity-50 text-xs uppercase tracking-wider shadow-md"
+                className="bg-kclmc-gold hover:bg-kclmc-goldLight text-kclmc-green px-5 py-3 rounded-xl font-heading font-black transition-colors disabled:opacity-50 text-xs uppercase tracking-wider shadow-md"
               >
                 {loading ? '...' : 'Verify'}
               </button>
