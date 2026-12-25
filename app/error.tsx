@@ -2,6 +2,7 @@
 
 import React, { useEffect } from 'react';
 import Link from 'next/link';
+import { CLUB_CONFIG } from '@/config/club.config';
 import { captureException } from '@/lib/monitoring';
 
 export default function GlobalError({
@@ -59,10 +60,10 @@ export default function GlobalError({
         <div className="pt-8 border-t border-[#084746]/60 text-xs text-zinc-400 font-sans">
           If this issue persists, please report it to{' '}
           <a
-            href="mailto:kclmc.committee@gmail.com"
+            href={`mailto:${CLUB_CONFIG.committeeEmail}`}
             className="text-[#FFBD59] hover:underline"
           >
-            kclmc.committee@gmail.com
+            {CLUB_CONFIG.committeeEmail}
           </a>
         </div>
       </div>

@@ -9,6 +9,7 @@
  *   PostgresRosterAdapter (Supabase fallback), and InMemoryRosterAdapter (tests).
  */
 
+import { CLUB_CONFIG, getMembershipProductLabel } from '@/config/club.config';
 import {
   KclsuMemberRecord,
   findMemberByCardNumber,
@@ -208,8 +209,8 @@ export class MemberRosterService {
             user_id: user.id,
             membership_number: suRecord.cardNumber,
             tier: suRecord.tier,
-            valid_from: '2026-09-01',
-            valid_until: '2027-08-31',
+            valid_from: CLUB_CONFIG.season.validFrom,
+            valid_until: CLUB_CONFIG.season.validUntil,
             payment_reference: suRecord.transactionId,
             is_active: Boolean(safetyCheck.isComplete),
             created_at: new Date().toISOString(),
@@ -295,7 +296,7 @@ export class MemberRosterService {
         return {
           success: false,
           statusCode: 409,
-          error: `Student ID "${safeDisplayId}" is already linked to another KCLMC account. If this is your student ID, please contact kclmc.committee@gmail.com.`,
+          error: `Student ID "${safeDisplayId}" is already linked to another KCLMC account. If this is your student ID, please contact ${CLUB_CONFIG.committeeEmail}.`,
         };
       }
 
@@ -305,7 +306,7 @@ export class MemberRosterService {
         return {
           success: false,
           statusCode: 409,
-          error: `Student ID "${safeDisplayId}" is already linked to another KCLMC account. If this is your student ID, please contact kclmc.committee@gmail.com.`,
+          error: `Student ID "${safeDisplayId}" is already linked to another KCLMC account. If this is your student ID, please contact ${CLUB_CONFIG.committeeEmail}.`,
         };
       }
 
@@ -319,7 +320,7 @@ export class MemberRosterService {
         return {
           success: false,
           statusCode: 404,
-          error: `Student ID "${cleanId}" was not found in the official KCLSU purchase list. Please ensure you have purchased a 2026/27 membership on the KCLSU shop or received a valid Associate ID from the Committee.`,
+          error: `Student ID "${cleanId}" was not found in the official KCLSU purchase list. Please ensure you have purchased a ${CLUB_CONFIG.season.academicYear} membership on the KCLSU shop or received a valid Associate ID from the Committee.`,
         };
       }
 
@@ -327,7 +328,7 @@ export class MemberRosterService {
         return {
           success: false,
           statusCode: 403,
-          error: `Membership ID "${safeDisplayId}" has been revoked. Please contact kclmc.committee@gmail.com.`,
+          error: `Membership ID "${safeDisplayId}" has been revoked. Please contact ${CLUB_CONFIG.committeeEmail}.`,
         };
       }
 
@@ -348,7 +349,7 @@ export class MemberRosterService {
         cardNumber: cleanId,
         tier: memberRecord.tier,
         isAssociate: Boolean(memberRecord.isAssociate),
-        academicYear: '2026/27',
+        academicYear: CLUB_CONFIG.season.academicYear,
       }).catch(() => {});
 
       return {
@@ -505,9 +506,7 @@ export class MemberRosterService {
       const cleanName = input.fullName.trim();
       const tier: 'social' | 'recreational' = input.tier === 'recreational' ? 'recreational' : 'social';
       const suStatus: SuProcessingStatus = input.suStatus || 'awaiting_su';
-      const productName = tier === 'recreational'
-        ? 'KCL Mountaineering Associate Recreational Membership 2026/27'
-        : 'KCL Mountaineering Associate Social Membership 2026/27';
+      const productName = getMembershipProductLabel(tier, true);
       const txId = input.transactionId?.trim() || `MANUAL-${cardNumber}`;
       const purchaseDate = new Date().toLocaleDateString('en-GB');
 

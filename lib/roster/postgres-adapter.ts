@@ -9,6 +9,7 @@ import {
   upsertRosterToSupabase,
   isCompleteFullName,
 } from '@/lib/roster';
+import { CLUB_CONFIG } from '@/config/club.config';
 import { sanitizeUniversity, isAssociateId, sanitizeEmail } from '@/lib/auth';
 import type { Profile, SuProcessingStatus } from '@/types/database';
 import { createClient, createAdminClient, isSupabaseConfigured } from '@/lib/supabase/server';
@@ -171,7 +172,7 @@ export class PostgresRosterAdapter implements RosterStorageAdapter {
         product_name: memberData.productName,
         transaction_id: memberData.transactionId,
         purchase_date: memberData.purchaseDate,
-        academic_year: '2026/27',
+        academic_year: CLUB_CONFIG.season.academicYear,
         user_id: userId,
       };
 
@@ -315,7 +316,7 @@ export class PostgresRosterAdapter implements RosterStorageAdapter {
               tier: rosterData.tier,
               membership_number: rosterData.card_number,
               student_id: rosterData.card_number,
-              expires: '2027-08-31',
+              expires: CLUB_CONFIG.season.validUntil,
               transaction_id: rosterData.transaction_id,
               product_name: rosterData.product_name,
               source: 'Supabase KCLSU Database',
@@ -368,7 +369,7 @@ export class PostgresRosterAdapter implements RosterStorageAdapter {
           tier: fallback.tier,
           membership_number: fallback.cardNumber,
           student_id: fallback.cardNumber,
-          expires: '2027-08-31',
+          expires: CLUB_CONFIG.season.validUntil,
           transaction_id: fallback.transactionId,
           product_name: fallback.productName,
           source: 'KCLSU Official Roster (Local)',
@@ -437,7 +438,7 @@ export class PostgresRosterAdapter implements RosterStorageAdapter {
         product_name: record.productName,
         transaction_id: record.transactionId,
         purchase_date: record.purchaseDate,
-        academic_year: '2026/27',
+        academic_year: CLUB_CONFIG.season.academicYear,
         is_associate: true,
         member_email: record.email || null,
         university: record.university || 'Alumni / Associate / Guest',

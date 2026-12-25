@@ -6,6 +6,8 @@
  * - Accessible typography, fallback plain text, SPF/DKIM spam-optimized headers
  */
 
+import { CLUB_CONFIG, getSiteUrl, getSiteHost } from '@/config/club.config';
+
 function escapeHtml(value: string): string {
   return String(value ?? '')
     .replace(/&/g, '&amp;')
@@ -83,7 +85,7 @@ kclmc.org`;
           <tr>
             <td style="background-color: #041b1a; padding: 20px 40px; text-align: center; border-top: 1px solid rgba(255, 255, 255, 0.05);">
               <p style="margin: 0; color: #64748b; font-size: 12px;">
-                King's College London Mountaineering Club • <a href="https://kclmc.org" style="color: #FFBD59; text-decoration: none;">kclmc.org</a>
+                ${CLUB_CONFIG.fullName} • <a href="${getSiteUrl()}" style="color: #FFBD59; text-decoration: none;">${getSiteHost()}</a>
               </p>
             </td>
           </tr>
@@ -161,7 +163,7 @@ kclmc.org`;
           <tr>
             <td style="background-color: #041b1a; padding: 20px 40px; text-align: center; border-top: 1px solid rgba(255, 255, 255, 0.05);">
               <p style="margin: 0; color: #64748b; font-size: 12px;">
-                King's College London Mountaineering Club • <a href="https://kclmc.org" style="color: #FFBD59; text-decoration: none;">kclmc.org</a>
+                ${CLUB_CONFIG.fullName} • <a href="${getSiteUrl()}" style="color: #FFBD59; text-decoration: none;">${getSiteHost()}</a>
               </p>
             </td>
           </tr>

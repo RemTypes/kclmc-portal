@@ -5,6 +5,7 @@
  */
 
 import tls from 'tls';
+import { CLUB_CONFIG } from '@/config/club.config';
 
 export interface SmtpEmailOptions {
   host: string;
@@ -123,7 +124,7 @@ export async function sendSmtpEmail(
         const rawMessage = [
           `From: ${displayFrom}`,
           `To: ${rawTo}`,
-          `Reply-To: kclmc.committee@gmail.com`,
+          `Reply-To: ${CLUB_CONFIG.committeeEmail}`,
           `Subject: ${subject}`,
           'MIME-Version: 1.0',
           `Content-Type: multipart/alternative; boundary="${boundary}"`,

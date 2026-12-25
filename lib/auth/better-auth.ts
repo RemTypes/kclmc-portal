@@ -9,6 +9,8 @@
  * - JIT (Just-In-Time) Supabase Password Auto-Bumping for migrated accounts
  */
 
+import { getSiteUrl } from "@/config/club.config";
+
 import crypto from "crypto";
 import { betterAuth } from "better-auth";
 import { magicLink } from "better-auth/plugins";
@@ -67,17 +69,18 @@ export function createBetterAuth(env: BetterAuthEnv) {
   }
   const secret = validSecret || getEphemeralDevAuthSecret();
 
+  const canonicalSiteUrl = getSiteUrl(env);
   const baseURL =
     env.BETTER_AUTH_URL ||
     process.env.BETTER_AUTH_URL ||
     process.env.NEXT_PUBLIC_APP_URL ||
-    "https://kclmc.org";
+    canonicalSiteUrl;
 
   const previewOrigin = env.TRUSTED_PREVIEW_ORIGIN || process.env.TRUSTED_PREVIEW_ORIGIN;
   const trustedOrigins = Array.from(
     new Set(
       [
-        "https://kclmc.org",
+        canonicalSiteUrl.startsWith("https://") ? canonicalSiteUrl : undefined,
         baseURL.startsWith("https://") ? baseURL : undefined,
         previewOrigin && previewOrigin.startsWith("https://") ? previewOrigin : undefined,
         ...(process.env.NODE_ENV !== "production"

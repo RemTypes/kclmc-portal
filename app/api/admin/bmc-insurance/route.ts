@@ -12,6 +12,7 @@ import {
 } from '@/lib/bmc_insurance';
 import { sendSmtpEmail } from '@/lib/bmc_smtp';
 import { verifyCsrfOrigin } from '@/lib/security/request-guards';
+import { CLUB_CONFIG } from '@/config/club.config';
 import { getCloudflareEnv, getD1Database, D1PreparedStatement } from '@/lib/db/d1';
 
 const MAX_BMC_SEND_PER_INVOCATION = 25;
@@ -140,14 +141,14 @@ export async function POST(request: Request) {
     const smtpPort = parseInt(String(cfEnv?.SMTP_PORT || process.env.SMTP_PORT || '465'), 10);
     const smtpUser = gmailUser || cfEnv?.SMTP_USER || process.env.SMTP_USER || '';
     const smtpPass = gmailAppPass || cfEnv?.SMTP_PASS || process.env.SMTP_PASS || '';
-    const smtpFrom = cfEnv?.SMTP_FROM || process.env.SMTP_FROM || smtpUser || 'kclmc.committee@gmail.com';
+    const smtpFrom = cfEnv?.SMTP_FROM || process.env.SMTP_FROM || smtpUser || CLUB_CONFIG.committeeEmail;
 
     // ACTION: Status & SMTP readiness check
     if (action === 'status') {
       return NextResponse.json({
         success: true,
         isSmtpConfigured: Boolean(smtpUser && smtpPass),
-        senderEmail: smtpUser || smtpFrom || 'kclmc.committee@gmail.com',
+        senderEmail: smtpUser || smtpFrom || CLUB_CONFIG.committeeEmail,
         smtpHost,
         smtpPort,
       });
@@ -624,12 +625,12 @@ export async function GET(request: Request) {
     const smtpPort = parseInt(String(cfEnv?.SMTP_PORT || process.env.SMTP_PORT || '465'), 10);
     const smtpUser = gmailUser || cfEnv?.SMTP_USER || process.env.SMTP_USER || '';
     const smtpPass = gmailAppPass || cfEnv?.SMTP_PASS || process.env.SMTP_PASS || '';
-    const smtpFrom = cfEnv?.SMTP_FROM || process.env.SMTP_FROM || smtpUser || 'kclmc.committee@gmail.com';
+    const smtpFrom = cfEnv?.SMTP_FROM || process.env.SMTP_FROM || smtpUser || CLUB_CONFIG.committeeEmail;
 
     return NextResponse.json({
       success: true,
       isSmtpConfigured: Boolean(smtpUser && smtpPass),
-      senderEmail: smtpUser || smtpFrom || 'kclmc.committee@gmail.com',
+      senderEmail: smtpUser || smtpFrom || CLUB_CONFIG.committeeEmail,
       smtpHost,
       smtpPort,
     });

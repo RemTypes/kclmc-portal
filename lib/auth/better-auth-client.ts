@@ -10,13 +10,14 @@
 
 import { createAuthClient } from "better-auth/client";
 import { magicLinkClient } from "better-auth/client/plugins";
+import { getSiteUrl } from "@/config/club.config";
 
 export const authClient = createAuthClient({
   baseURL:
     process.env.NEXT_PUBLIC_APP_URL ||
     (typeof window !== "undefined"
       ? window.location.origin
-      : "https://kclmc-portal.remy-preston.workers.dev"),
+      : getSiteUrl()),
   plugins: [
     magicLinkClient(),
   ],

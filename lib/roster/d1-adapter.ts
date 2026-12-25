@@ -19,6 +19,7 @@ import {
   getHigherTier,
 } from '@/lib/roster';
 import type { Profile, SuProcessingStatus } from '@/types/database';
+import { CLUB_CONFIG } from '@/config/club.config';
 import { D1Database, D1PreparedStatement, getD1Database } from '@/lib/db/d1';
 import { isAssociateId } from '@/lib/auth';
 
@@ -333,7 +334,7 @@ export class D1RosterAdapter implements RosterStorageAdapter {
         tier: row.tier,
         membership_number: row.card_number,
         student_id: row.card_number,
-        expires: '2027-08-31',
+        expires: CLUB_CONFIG.season.validUntil,
         product_name: row.product_name,
         source: 'cloudflare_d1',
         isAssociate: isAssoc,
@@ -477,7 +478,7 @@ export class D1RosterAdapter implements RosterStorageAdapter {
         product_name: preferredProduct,
         transaction_id: resolvedTx,
         purchase_date: resolvedPurchaseDate,
-        academic_year: '2026/27',
+        academic_year: CLUB_CONFIG.season.academicYear,
         is_associate: isFinalAssoc ? 1 : 0,
         member_email: resolvedEmail,
         university: resolvedUniversity,
@@ -497,7 +498,7 @@ export class D1RosterAdapter implements RosterStorageAdapter {
             product_name, transaction_id, purchase_date, academic_year,
             is_associate, member_email, university, su_status,
             created_at, updated_at
-          ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, '2026/27', ?, ?, ?, ?, ?, ?)
+          ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, '${CLUB_CONFIG.season.academicYear}', ?, ?, ?, ?, ?, ?)
           ON CONFLICT(card_number) DO UPDATE SET
             full_name = excluded.full_name,
             raw_purchaser = excluded.raw_purchaser,
@@ -575,7 +576,7 @@ export class D1RosterAdapter implements RosterStorageAdapter {
           product_name, transaction_id, purchase_date, academic_year,
           is_associate, member_email, university, su_status,
           created_at, updated_at
-        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, '2026/27', 1, ?, ?, ?, ?, ?)
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, '${CLUB_CONFIG.season.academicYear}', 1, ?, ?, ?, ?, ?)
       `)
       .bind(
         crypto.randomUUID(), cleanId, record.name, record.rawPurchaser,

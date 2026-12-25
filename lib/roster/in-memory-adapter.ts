@@ -8,6 +8,7 @@ import {
   isCompleteFullName,
   formatPurchaserName,
 } from '@/lib/roster';
+import { CLUB_CONFIG, getMembershipProductLabel } from '@/config/club.config';
 import type { Profile } from '@/types/database';
 import {
   RosterStorageAdapter,
@@ -133,7 +134,7 @@ export class InMemoryRosterAdapter implements RosterStorageAdapter {
           tier: record.tier,
           membership_number: record.cardNumber,
           student_id: record.cardNumber,
-          expires: '2027-08-31',
+          expires: CLUB_CONFIG.season.validUntil,
           transaction_id: record.transactionId,
           product_name: record.productName,
           source: 'In-Memory Test Adapter',
@@ -225,13 +226,7 @@ export class InMemoryRosterAdapter implements RosterStorageAdapter {
     if (updates.fullName !== undefined) updated.name = updates.fullName.trim();
     if (updates.tier !== undefined) {
       updated.tier = updates.tier;
-      updated.productName = updated.isAssociate
-        ? (updates.tier === 'recreational'
-            ? 'KCL Mountaineering Associate Recreational Membership 2026/27'
-            : 'KCL Mountaineering Associate Social Membership 2026/27')
-        : (updates.tier === 'recreational'
-            ? 'KCL Mountaineering Club Recreational Membership 2026/27'
-            : 'KCL Mountaineering Club Social Membership 2026/27');
+      updated.productName = getMembershipProductLabel(updates.tier, Boolean(updated.isAssociate));
     }
     if (updates.email !== undefined) updated.email = updates.email?.trim() || null;
     if (updates.university !== undefined) updated.university = updates.university?.trim() || null;
